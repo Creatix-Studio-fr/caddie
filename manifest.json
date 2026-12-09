@@ -1,0 +1,19 @@
+{
+  "name": "Caddie — Menus & courses au budget",
+  "short_name": "Caddie",
+  "description": "Compose tes menus de la semaine selon ton budget, ton matériel et les prix réels de ton magasin.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F7F3",
+  "theme_color": "#0A7B54",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='46' fill='%230A7B54'/%3E%3Cg transform='translate(32 36) scale(5.3)' fill='none' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6.2'/%3E%3Ccircle cx='9' cy='19.2' r='1.35' fill='%23ffffff'/%3E%3Ccircle cx='17' cy='19.2' r='1.35' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

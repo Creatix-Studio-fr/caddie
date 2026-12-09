@@ -59,7 +59,10 @@ Le site utilise maintenant les prix réellement relevés par la communauté sur 
 ## Réglages utiles
 - `GEMINI_MODEL` (variable facultative) : modèle principal. Par défaut `gemini-3.5-flash-lite`.
 - `GEMINI_FALLBACK_MODEL` (facultative, vide par défaut) : modèle de secours essayé uniquement après 3 échecs temporaires du modèle principal. Ne l'active qu'après avoir vérifié qu'il est disponible pour ton projet et consulté son tarif/quotas. Il peut consommer un quota différent ou être payant.
-- En cas de 500/503 ou de timeout, le serveur effectue jusqu'à 3 tentatives avec attente progressive. Les erreurs 429 (quota) ne sont pas répétées automatiquement.
+- `GROQ_API_KEY` (facultative, gratuit) : si définie, sert de secours automatique gratuit (jusqu'à ~1 000 requêtes/jour supplémentaires) lorsque Gemini renvoie `429` (quota atteint) ou `503`. Variable associée facultative : `GROQ_MODEL` (par défaut `llama-3.3-70b-versatile`).
+- En cas de 500/503 ou de timeout, le serveur effectue jusqu'à 3 tentatives avec attente progressive. Les erreurs 429 (quota) ne sont pas répétées automatiquement sur Gemini et basculent directement sur Groq si `GROQ_API_KEY` est configurée.
+- `api/menus.js` intègre désormais un cache léger en mémoire d'instance (15 min) pour éviter de consommer du quota sur des profils identiques lors d'un pic de trafic (contourné automatiquement par « Recomposer »), et utilise le format structuré `responseMimeType` + `responseJsonSchema` de Gemini v1beta.
+- `api/prix.js` arrondit les coordonnées au pas de `0,15°` (≈ 16 km, cohérent avec le rayon de 40 km d'Open Prices) avec un cache CDN de 12 h (`stale-while-revalidate` 48 h) pour protéger l'API Open Prices et économiser le temps CPU Vercel.
 - `vercel.json` fixe la durée maximale de la fonction IA à 60 secondes ; vérifie que ton offre Vercel autorise cette durée. Comme l'IA écrit maintenant le double de recettes avec leurs étapes, une génération prend de 10 à 30 secondes. Le serveur arrête de relancer Gemini avant la limite des 60 s, et le site retombe alors sur ses recettes intégrées (qui ont aussi leurs étapes).
 - Ajouter un ingrédient : ajoute-le dans la liste `RAW` de `index.html` ET dans `lib/catalogue.js`.
 - Après chaque modification d'une variable d'environnement, il faut redéployer.

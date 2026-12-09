@@ -2,19 +2,32 @@
 /* Serveur IA de Caddie.
    Le site envoie les préférences ici ; ce fichier interroge Gemini avec la clé secrète (jamais visible du navigateur),
    revérifie tout ce que l'IA répond, puis renvoie des recettes au format du site.
-   Les prix ne passent jamais par l'IA : le site les calcule lui-même. */
+   Les prix ne passent jamais par l'IA : le site les calcule lui-même.
+   Optimisations gratuites intégrées :
+   - Format structuré Gemini v1beta correct (responseMimeType + responseJsonSchema) -> évite un aller-retour 400 inutile.
+   - Cache mémoire d'instance (15 min) sur profils normalisés (sauf « Tout recomposer ») -> absorbe les pics gratuits.
+   - Secours gratuit optionnel via Groq (GROQ_API_KEY) en cas de 429/503 Gemini -> triple la capacité gratuite quotidienne. */
 const crypto = require('crypto');
 const { INGREDIENTS } = require('../lib/catalogue.js');
 
 /* gemini-3.5-flash-lite : gratuit avec une limite quotidienne bien plus haute que gemini-3.8-flash. */
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-/* Secours facultatif : à définir dans Vercel uniquement après avoir vérifié son accès et son coût. */
+/* Secours facultatif Gemini : à définir dans Vercel uniquement après avoir vérifié son accès et son coût. */
 const FALLBACK_MODEL = (process.env.GEMINI_FALLBACK_MODEL || '').trim();
-const REQUEST_TIMEOUT_MS = 38000; // le double de recettes détaillées demande plus de temps de génération
-const TOTAL_BUDGET_MS = 56000;    // reste sous la limite de 60 s de Vercel (voir vercel.json)
-const MIN_ATTEMPT_MS = 6000;      // on ne relance pas s'il reste moins de temps que ça
-const RETRY_DELAYS_MS = [1200, 2800]; // 3 tentatives maximum au total
+/* Secours gratuit optionnel Groq (30 RPM / 1 000 RPD gratuits) : activé uniquement si GROQ_API_KEY est défini. */
+const GROQ_KEY = (process.env.GROQ_API_KEY || '').trim();
+const GROQ_MODEL = (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim();
+
+const REQUEST_TIMEOUT_MS = 38000;
+const TOTAL_BUDGET_MS = 56000;
+const MIN_ATTEMPT_MS = 6000;
+const RETRY_DELAYS_MS = [1200, 2800];
 const IDS = Object.keys(INGREDIENTS);
+
+/* Cache léger d'instance (15 min, max 60 profils) pour éviter de consommer le quota sur des profils identiques. */
+const WARM_CACHE = new Map();
+const CACHE_TTL_MS = 15 * 60 * 1000;
+const CACHE_MAX = 60;
 
 /* Matériel de cuisine : mêmes identifiants que le site. */
 const EQUIP_LABELS = {
@@ -26,7 +39,6 @@ const DEFAULT_EQUIP = ['plaques', 'four', 'micro'];
 const MAX_RECIPES = 28; // 2 × 14 repas
 
 const STORES = ['leclerc', 'intermarche', 'auchan', 'carrefour', 'systemeu', 'lidl', 'aldi'];
-/* Même coefficients que le site : prix du catalogue (référence E.Leclerc) -> prix estimé dans l'enseigne. */
 const STORE_K = { leclerc: 1, intermarche: 1.04, auchan: 1.06, carrefour: 1.08, systemeu: 1.07, lidl: 0.94, aldi: 0.93 };
 const TASTE_LABELS = {
   rapide: 'rapide (25 min max)', eco: 'petit prix', leger: 'léger', confort: 'réconfortant', cremeux: 'crémeux',
@@ -42,10 +54,8 @@ const AVOID_LABELS = {
   tomate: 'pas de tomate (ni coulis, ni tomates concassées)', legumineuses: 'pas de légumineuses (lentilles, pois chiches, haricots rouges)',
   coco: 'pas de lait de coco', epice: 'pas de plats épicés'
 };
-/* Étiquettes que l'IA a le droit d'ajouter. Les autres (poulet, bœuf, épice du curry) sont déduites des ingrédients. */
 const AI_TAGS = ['cremeux', 'leger', 'confort', 'italien', 'francais', 'mexicain', 'curry', 'mediterraneen', 'oeufs', 'legumineuses', 'four', 'epice'];
 
-/* Mêmes règles que le site, pour ne jamais renvoyer une recette qui viole un « à éviter ». */
 const has = (r, ids) => r.ids.some(i => ids.includes(i));
 const AVOID_TEST = {
   viande: r => r.d === 'viande', poisson: r => r.d === 'poisson', porc: r => r.c.includes('porc'),
@@ -56,7 +66,7 @@ const AVOID_TEST = {
   coco: r => has(r, ['laitcoco']), epice: r => r.g.includes('epice')
 };
 
-/* Limiteur très simple (par instance du serveur) : freine un abus sans base de données. */
+/* Limiteur simple par instance : freine les rafales sans base de données. */
 const hits = new Map();
 function tooMany(ip) {
   const now = Date.now();
@@ -82,8 +92,6 @@ function cleanPrefs(p) {
   };
 }
 
-/* Prix réels envoyés par le site (relevés Open Prices, prix du paquet dans l'enseigne choisie).
-   Seuls des nombres plausibles sont gardés : aucun texte venant d'Open Prices n'entre jamais dans le prompt. */
 function cleanPrices(raw, store) {
   const out = {};
   if (!raw || typeof raw !== 'object') return out;
@@ -95,16 +103,43 @@ function cleanPrices(raw, store) {
   return out;
 }
 
+function cacheKeyOf(p) {
+  const perMealBucket = Math.round((p.budget / Math.max(1, p.meals * p.people)) * 2) / 2;
+  return JSON.stringify({
+    s: p.store,
+    m: p.meals,
+    pm: Math.min(8, Math.max(0.5, perMealBucket)),
+    t: [...p.tastes].sort(),
+    a: [...p.avoid].sort(),
+    e: [...p.equip].sort()
+  });
+}
+
+function getCached(key) {
+  const entry = WARM_CACHE.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.at > CACHE_TTL_MS) { WARM_CACHE.delete(key); return null; }
+  return entry;
+}
+
+function setCached(key, recipes, model) {
+  if (WARM_CACHE.size >= CACHE_MAX) {
+    const oldest = WARM_CACHE.keys().next().value;
+    if (oldest) WARM_CACHE.delete(oldest);
+  }
+  WARM_CACHE.set(key, { at: Date.now(), recipes, model });
+}
+
 function buildPrompt(p) {
   p.want = Math.min(MAX_RECIPES, p.meals * 2);
   const perMeal = Math.round((p.budget / (p.meals * p.people)) * 100) / 100;
+  /* Format compact (~20% de tokens en moins) tout en restant sans ambiguïté. */
   const catalogue = IDS.map(id => {
     const g = INGREDIENTS[id];
-    const unit = g.unit === 'pc' ? `pièces (${g.noun})` : g.unit;
+    const unit = g.unit === 'pc' ? `pc (${g.noun})` : g.unit;
     const price = p.prices[id] != null ? p.prices[id] : Math.round(g.price * STORE_K[p.store] * 100) / 100;
-    return `${id} | ${g.name} | quantité en ${unit} | paquet de ${g.pack} à ${price} €`;
+    return `${id}|${g.name}|${unit}|paquet ${g.pack}=${price}€`;
   }).join('\n');
-  /* Bons plans et ingrédients chers du moment, d'après l'écart avec le prix habituel : sert à composer de meilleures recettes pour le budget. */
   const ratio = id => p.prices[id] / (INGREDIENTS[id].price * STORE_K[p.store]);
   const live = Object.keys(p.prices);
   const deals = live.filter(id => ratio(id) <= 0.88).sort((a, b) => ratio(a) - ratio(b)).slice(0, 8);
@@ -135,7 +170,7 @@ function buildPrompt(p) {
     deals.length ? `Bons plans du moment (moins chers que d'habitude) : ${deals.map(id => INGREDIENTS[id].name + ' (' + id + ')').join(', ')}.` : '',
     dear.length ? `Plus chers que d'habitude : ${dear.map(id => INGREDIENTS[id].name + ' (' + id + ')').join(', ')}.` : '',
     '',
-    'Ingrédients autorisés (identifiant | nom | unité | paquet) :',
+    'Ingrédients autorisés (id|nom|unité|paquet=prix) :',
     catalogue
   ].join('\n');
   return { system, user };
@@ -177,10 +212,9 @@ async function callGemini(model, body, timeoutMs) {
       body: JSON.stringify(body),
       signal: ctrl.signal
     });
-    // Lire le corps avant de couper le timeout : Google y place le vrai motif d'échec.
     const raw = await response.text();
     let data = null;
-    try { data = raw ? JSON.parse(raw) : null; } catch (_) { /* réponse non JSON */ }
+    try { data = raw ? JSON.parse(raw) : null; } catch (_) {}
     return {
       status: response.status,
       ok: response.ok,
@@ -191,9 +225,34 @@ async function callGemini(model, body, timeoutMs) {
   } finally { clearTimeout(timer); }
 }
 
-function wait(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+/* Secours gratuit optionnel via Groq (API compatible OpenAI, JSON mode natif). */
+async function callGroq(system, user, timeoutMs) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 20000);
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${GROQ_KEY}` },
+      body: JSON.stringify({
+        model: GROQ_MODEL,
+        temperature: 0.85,
+        max_tokens: 7500,
+        response_format: { type: 'json_object' },
+        messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
+      }),
+      signal: ctrl.signal
+    });
+    const raw = await response.text();
+    let data = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch (_) {}
+    const text = ((((data && data.choices) || [])[0] || {}).message || {}).content || '';
+    return { status: response.status, ok: response.ok && !!text, text, raw: raw.slice(0, 1200) };
+  } catch (e) {
+    return { status: 0, ok: false, text: '', raw: String(e && e.message || e) };
+  } finally { clearTimeout(timer); }
 }
+
+function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
 function retryDelay(result, retryIndex) {
   const header = result && result.retryAfter;
@@ -208,7 +267,6 @@ function retryDelay(result, retryIndex) {
 
 function logGeminiFailure(model, status, data, raw, attempt, errorName) {
   const providerError = data && data.error ? data.error : {};
-  // Ne jamais journaliser la clé API ni le prompt envoyé à Google.
   console.error('Gemini request failed', JSON.stringify({
     model,
     status: status || null,
@@ -219,18 +277,22 @@ function logGeminiFailure(model, status, data, raw, attempt, errorName) {
   }));
 }
 
-async function generateWithModel(model, withSchema, base, deadline) {
+async function generateWithModel(model, withSchema, jsonOnly, base, deadline) {
   let payload = withSchema;
   let last = null;
-  /* Temps accordé à un appel : jamais plus que ce qu'il reste avant la limite de la fonction. */
   const slot = () => Math.min(REQUEST_TIMEOUT_MS, deadline - Date.now() - 1500);
   for (let attempt = 0; attempt < 3; attempt++) {
     const ms = slot();
     if (ms < MIN_ATTEMPT_MS) break;
     try {
       let result = await callGemini(model, payload, ms);
-      // Si le format structuré est refusé, on retente une fois sans schéma.
+      /* Repli propre si le schéma strict est refusé (400) : d'abord JSON simple, puis texte brut. */
       if (result.status === 400 && payload === withSchema && slot() >= MIN_ATTEMPT_MS) {
+        logGeminiFailure(model, result.status, result.data, result.raw, attempt + 1);
+        payload = jsonOnly;
+        result = await callGemini(model, payload, slot());
+      }
+      if (result.status === 400 && payload === jsonOnly && slot() >= MIN_ATTEMPT_MS) {
         logGeminiFailure(model, result.status, result.data, result.raw, attempt + 1);
         payload = base;
         result = await callGemini(model, payload, slot());
@@ -254,13 +316,12 @@ async function generateWithModel(model, withSchema, base, deadline) {
 
 function extractJson(text) {
   const t = String(text || '').replace(/```json|```/gi, '').trim();
-  try { return JSON.parse(t); } catch (e) { /* on tente d'isoler l'objet */ }
+  try { return JSON.parse(t); } catch (e) {}
   const a = t.indexOf('{'), b = t.lastIndexOf('}');
-  if (a > -1 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { /* abandon */ } }
+  if (a > -1 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) {} }
   return null;
 }
 
-/* Vérifie une recette de l'IA et la convertit au format du site. Renvoie null si elle n'est pas fiable. */
 function convert(raw, prefs) {
   if (!raw || typeof raw !== 'object') return null;
   const name = String(raw.name || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim().slice(0, 80);
@@ -277,13 +338,10 @@ function convert(raw, prefs) {
   const ids = Object.keys(i);
   if (ids.length < 2 || ids.length > 8) return null;
   const clean = x => String(x || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim();
-  /* étapes : indispensables pour afficher la recette */
   const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(x => clean(x).slice(0, 280)).filter(x => x.length >= 5).slice(0, 8);
   if (steps.length < 2) return null;
-  /* matériel : uniquement celui que la personne possède */
   const equipment = [...new Set((Array.isArray(raw.equipment) ? raw.equipment : []).map(String))];
   if (equipment.some(e => !EQUIP_IDS.includes(e) || !prefs.equip.includes(e))) return null;
-  /* temps : préparation + cuisson, ou l'ancien champ « minutes » à défaut */
   const hasPC = raw.prep != null || raw.cook != null;
   const prep = Math.min(60, Math.max(0, Math.round(Number(raw.prep) || 0)));
   const cook = Math.min(150, Math.max(0, Math.round(Number(raw.cook) || 0)));
@@ -308,10 +366,17 @@ function convert(raw, prefs) {
   return { id, ...r };
 }
 
+function parseRecipes(text, prefs) {
+  const parsed = extractJson(text);
+  const list = parsed && Array.isArray(parsed.recipes) ? parsed.recipes : [];
+  const seen = new Set();
+  return list.map(x => convert(x, prefs)).filter(x => x && !seen.has(x.id) && seen.add(x.id)).slice(0, prefs.want);
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-  if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: 'cle_manquante' });
+  if (!process.env.GEMINI_API_KEY && !GROQ_KEY) return res.status(500).json({ error: 'cle_manquante' });
   const ip = String((req.headers && (req.headers['x-forwarded-for'] || '')) || '').split(',')[0].trim() || 'inconnue';
   if (tooMany(ip)) return res.status(429).json({ error: 'trop_de_demandes' });
 
@@ -319,6 +384,16 @@ module.exports = async function handler(req, res) {
   try { if (typeof body === 'string') body = JSON.parse(body); } catch (e) { return res.status(400).json({ error: 'json' }); }
   const prefs = cleanPrefs(body && body.prefs);
   prefs.prices = cleanPrices(body && body.prices, prefs.store);
+  const wantsFresh = !!(body && body.fresh);
+  const ckey = cacheKeyOf(prefs);
+
+  if (!wantsFresh) {
+    const cached = getCached(ckey);
+    if (cached && cached.recipes.length) {
+      return res.status(200).json({ recipes: cached.recipes, model: cached.model, cached: true });
+    }
+  }
+
   const { system, user } = buildPrompt(prefs);
   const deadline = Date.now() + TOTAL_BUDGET_MS;
 
@@ -327,46 +402,70 @@ module.exports = async function handler(req, res) {
     contents: [{ role: 'user', parts: [{ text: user }] }],
     generationConfig: { temperature: 0.9, maxOutputTokens: 16000 }
   };
+  const jsonOnly = {
+    ...base,
+    generationConfig: { ...base.generationConfig, responseMimeType: 'application/json' }
+  };
+  const withSchema = {
+    ...base,
+    generationConfig: { ...base.generationConfig, responseMimeType: 'application/json', responseJsonSchema: SCHEMA }
+  };
+
   try {
-    /* Gemini peut renvoyer 503 en période de surcharge : 3 essais avec attente progressive. */
-    const withSchema = {
-      ...base,
-      generationConfig: { ...base.generationConfig, responseFormat: { text: { mimeType: 'APPLICATION_JSON', schema: SCHEMA } } }
-    };
+    let text = '';
+    let usedModel = MODEL;
+    let status = 502;
+    let data = {};
 
-    let outcome = await generateWithModel(MODEL, withSchema, base, deadline);
-    let r = outcome.result;
+    if (process.env.GEMINI_API_KEY) {
+      let outcome = await generateWithModel(MODEL, withSchema, jsonOnly, base, deadline);
+      let r = outcome.result;
+      usedModel = outcome.model;
 
-    // Modèle de secours désactivé par défaut. Il faut le configurer explicitement dans Vercel.
-    if ((!r || !r.ok) && FALLBACK_MODEL && FALLBACK_MODEL !== MODEL && [0, 500, 503].includes(r && r.status)) {
-      console.warn('Gemini primary unavailable; trying configured fallback model', JSON.stringify({ primary: MODEL, fallback: FALLBACK_MODEL, status: r && r.status }));
-      outcome = await generateWithModel(FALLBACK_MODEL, withSchema, base, deadline);
-      r = outcome.result;
+      if ((!r || !r.ok) && FALLBACK_MODEL && FALLBACK_MODEL !== MODEL && [0, 500, 503].includes(r && r.status)) {
+        console.warn('Gemini primary unavailable; trying configured fallback model', JSON.stringify({ primary: MODEL, fallback: FALLBACK_MODEL, status: r && r.status }));
+        outcome = await generateWithModel(FALLBACK_MODEL, withSchema, jsonOnly, base, deadline);
+        r = outcome.result;
+        usedModel = outcome.model;
+      }
+
+      if (r && r.ok) {
+        data = r.data || {};
+        text = ((((data.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+      } else {
+        status = r && r.status;
+      }
     }
 
-    if (!r || !r.ok) {
-      const status = r && r.status;
+    /* Repli gratuit sur Groq si configuré et si Gemini a échoué (ex. quota 429 ou surcharge 503). */
+    if (!text && GROQ_KEY && (deadline - Date.now()) >= MIN_ATTEMPT_MS) {
+      const gr = await callGroq(system, user, Math.min(24000, deadline - Date.now() - 1500));
+      if (gr.ok) {
+        text = gr.text;
+        usedModel = 'groq:' + GROQ_MODEL;
+      } else {
+        console.error('Groq fallback failed', JSON.stringify({ status: gr.status, raw: gr.raw }));
+      }
+    }
+
+    if (!text) {
       if (status === 429) return res.status(429).json({ error: 'quota' });
       return res.status(502).json({ error: status === 503 ? 'service_indisponible' : 'ia_indisponible' });
     }
 
-    const data = r.data || {};
-    const text = ((((data.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
-    const parsed = extractJson(text);
-    const list = parsed && Array.isArray(parsed.recipes) ? parsed.recipes : [];
-    const seen = new Set();
-    const recipes = list.map(x => convert(x, prefs)).filter(x => x && !seen.has(x.id) && seen.add(x.id)).slice(0, prefs.want);
+    const recipes = parseRecipes(text, prefs);
     if (!recipes.length) {
       const candidate = (data.candidates || [])[0] || {};
-      console.error('Gemini returned no usable recipes', JSON.stringify({
-        model: outcome.model,
+      console.error('AI returned no usable recipes', JSON.stringify({
+        model: usedModel,
         finishReason: candidate.finishReason || null,
         blockReason: data.promptFeedback && data.promptFeedback.blockReason || null,
         responseTextLength: text.length
       }));
       return res.status(502).json({ error: 'reponse_inutilisable' });
     }
-    return res.status(200).json({ recipes, model: outcome.model });
+    setCached(ckey, recipes, usedModel);
+    return res.status(200).json({ recipes, model: usedModel });
   } catch (e) {
     console.error('Erreur IA inattendue', JSON.stringify({ name: e && e.name, message: String(e && e.message || 'Erreur inconnue').slice(0, 500) }));
     return res.status(502).json({ error: 'ia_indisponible' });
