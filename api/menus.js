@@ -1,20 +1,12 @@
 'use strict';
 /* Serveur IA de Caddie.
-   Le site envoie les préférences ici ; ce fichier interroge Gemini avec la clé secrète (jamais visible du navigateur),
-   revérifie tout ce que l'IA répond, puis renvoie des recettes au format du site.
-   Les prix ne passent jamais par l'IA : le site les calcule lui-même.
-   Optimisations gratuites intégrées :
-   - Format structuré Gemini v1beta correct (responseMimeType + responseJsonSchema) -> évite un aller-retour 400 inutile.
-   - Cache mémoire d'instance (15 min) sur profils normalisés (sauf « Tout recomposer ») -> absorbe les pics gratuits.
-   - Secours gratuit optionnel via Groq (GROQ_API_KEY) en cas de 429/503 Gemini -> triple la capacité gratuite quotidienne. */
+   Gère le mode Semaine (3 paliers de budget : éco / équilibré / gourmet) et le mode Noël (Entrée + Plat + Dessert).
+   Revérifie strictement chaque recette renvoyée par l'IA ; les prix restent calculés côté client. */
 const crypto = require('crypto');
 const { INGREDIENTS } = require('../lib/catalogue.js');
 
-/* gemini-3.5-flash-lite : gratuit avec une limite quotidienne bien plus haute que gemini-3.8-flash. */
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-/* Secours facultatif Gemini : à définir dans Vercel uniquement après avoir vérifié son accès et son coût. */
 const FALLBACK_MODEL = (process.env.GEMINI_FALLBACK_MODEL || '').trim();
-/* Secours gratuit optionnel Groq (30 RPM / 1 000 RPD gratuits) : activé uniquement si GROQ_API_KEY est défini. */
 const GROQ_KEY = (process.env.GROQ_API_KEY || '').trim();
 const GROQ_MODEL = (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim();
 
@@ -24,19 +16,18 @@ const MIN_ATTEMPT_MS = 6000;
 const RETRY_DELAYS_MS = [1200, 2800];
 const IDS = Object.keys(INGREDIENTS);
 
-/* Cache léger d'instance (15 min, max 60 profils) pour éviter de consommer le quota sur des profils identiques. */
 const WARM_CACHE = new Map();
 const CACHE_TTL_MS = 15 * 60 * 1000;
 const CACHE_MAX = 60;
 
-/* Matériel de cuisine : mêmes identifiants que le site. */
 const EQUIP_LABELS = {
   plaques: 'plaques de cuisson', four: 'four', micro: 'micro-ondes', airfryer: 'air fryer', cocotte: 'cocotte-minute',
   robot: 'robot cuiseur (type Cookeo ou Monsieur Cuisine)', mijoteuse: 'mijoteuse', cuiseurriz: 'cuiseur à riz', mixeur: 'mixeur ou blender'
 };
 const EQUIP_IDS = Object.keys(EQUIP_LABELS);
 const DEFAULT_EQUIP = ['plaques', 'four', 'micro'];
-const MAX_RECIPES = 28; // 2 × 14 repas
+const MAX_RECIPES = 28;
+const COURSES = ['entree', 'plat', 'dessert'];
 
 const STORES = ['leclerc', 'intermarche', 'auchan', 'carrefour', 'systemeu', 'lidl', 'aldi'];
 const STORE_K = { leclerc: 1, intermarche: 1.04, auchan: 1.06, carrefour: 1.08, systemeu: 1.07, lidl: 0.94, aldi: 0.93 };
@@ -45,28 +36,68 @@ const TASTE_LABELS = {
   epice: 'épicé', four: 'gratins et plats au four', pates: 'pâtes', riz: 'riz', pdt: 'pommes de terre', oeufs: 'œufs',
   poulet: 'poulet', boeuf: 'bœuf', poisson: 'poisson', vegetarien: 'végétarien', legumineuses: 'légumineuses',
   francais: 'cuisine française', italien: 'cuisine italienne', mexicain: 'cuisine tex-mex', curry: 'curry',
-  mediterraneen: 'cuisine méditerranéenne'
+  mediterraneen: 'cuisine méditerranéenne', festif: 'festif et raffiné'
 };
 const AVOID_LABELS = {
   viande: 'aucune viande', porc: 'pas de porc (ni lardons, jambon, saucisses)', boeuf: 'pas de bœuf', poulet: 'pas de poulet',
-  poisson: 'aucun poisson', lactose: 'pas de produits laitiers', gluten: 'pas de gluten (ni pâtes, semoule, tortillas)',
+  poisson: 'aucun poisson ni fruits de mer', lactose: 'pas de produits laitiers ni beurre', gluten: 'pas de gluten (ni pâtes, semoule, tortillas, pâte feuilletée, pain d’épices)',
   oeuf: 'pas d’œufs', champignons: 'pas de champignons', oignons: 'ni oignons ni ail', poivrons: 'pas de poivrons',
-  tomate: 'pas de tomate (ni coulis, ni tomates concassées)', legumineuses: 'pas de légumineuses (lentilles, pois chiches, haricots rouges)',
+  tomate: 'pas de tomate (ni coulis, ni tomates concassées)', legumineuses: 'pas de légumineuses (lentilles, pois chiches, haricots)',
   coco: 'pas de lait de coco', epice: 'pas de plats épicés'
 };
-const AI_TAGS = ['cremeux', 'leger', 'confort', 'italien', 'francais', 'mexicain', 'curry', 'mediterraneen', 'oeufs', 'legumineuses', 'four', 'epice'];
+const AI_TAGS = ['cremeux', 'leger', 'confort', 'italien', 'francais', 'mexicain', 'curry', 'mediterraneen', 'oeufs', 'legumineuses', 'four', 'epice', 'festif'];
 
 const has = (r, ids) => r.ids.some(i => ids.includes(i));
+const AVOID_IDS = {
+  champignons: ['champis', 'pleurotes', 'shiitake', 'cepessecs', 'champiforest'],
+  oignons: ['oignons', 'oignonrouge', 'echalote', 'cebette', 'ail', 'confitoignon', 'ailfinesherbes', 'pdtpersillade'],
+  poivrons: ['poivrons', 'poivronrouge', 'poivronjaune', 'ratatouillesurg'],
+  tomate: ['tomates', 'tomcerise', 'passata', 'tomconc', 'tomsechees', 'concentretom', 'pestorosso', 'ratatouillesurg'],
+  legumineuses: ['lentilles', 'lentcorail', 'lentbeluga', 'poischiches', 'harirouges', 'hariblancs', 'flageolets', 'poiscasses', 'houmous', 'edamame', 'feves'],
+  coco: ['laitcoco', 'cremecoco', 'cocorapee']
+};
 const AVOID_TEST = {
   viande: r => r.d === 'viande', poisson: r => r.d === 'poisson', porc: r => r.c.includes('porc'),
   boeuf: r => r.g.includes('boeuf'), poulet: r => r.g.includes('poulet'),
   lactose: r => r.c.includes('lactose'), gluten: r => r.c.includes('gluten'), oeuf: r => r.c.includes('oeuf'),
-  champignons: r => has(r, ['champis']), oignons: r => has(r, ['oignons', 'ail']), poivrons: r => has(r, ['poivrons']),
-  tomate: r => has(r, ['tomates', 'passata', 'tomconc']), legumineuses: r => has(r, ['lentilles', 'poischiches', 'harirouges']),
-  coco: r => has(r, ['laitcoco']), epice: r => r.g.includes('epice')
+  champignons: r => has(r, AVOID_IDS.champignons), oignons: r => has(r, AVOID_IDS.oignons), poivrons: r => has(r, AVOID_IDS.poivrons),
+  tomate: r => has(r, AVOID_IDS.tomate),
+  legumineuses: r => has(r, AVOID_IDS.legumineuses),
+  coco: r => has(r, AVOID_IDS.coco), epice: r => r.g.includes('epice')
 };
+const BASE_PATES = ['pates', 'tagliatelles', 'lasagnes'];
+const BASE_RIZ = ['riz', 'rizbasmati', 'rizarborio', 'rizcomplet'];
+const BASE_PDT = ['pdt', 'pdtgrenaille', 'pommesnoisettes', 'frites', 'pdtpersillade'];
+const NOEL_CASUAL_SKIP = new Set(['surimi', 'merguez', 'painburger', 'frites', 'ramen', 'chipolatas', 'rillettes', 'maquereauxboite', 'sardines', 'cornichons', 'painmie', 'beurrecacahuete']);
+const SEMAINE_NOEL_ONLY = new Set(['foiegras', 'huitres', 'oeufstruite', 'chapondinde', 'pintade', 'sourisagneau', 'boudinblanc', 'painepices', 'crememarrons', 'confitoignon', 'confitfigue', 'blinis', 'cremeanglaise', 'chocolatblanc']);
 
-/* Limiteur simple par instance : freine les rafales sans base de données. */
+function ingForbidden(id, avoid) {
+  const g = INGREDIENTS[id];
+  if (!g) return true;
+  for (const a of avoid) {
+    if (a === 'viande' && g.d === 'viande') return true;
+    if (a === 'poisson' && g.d === 'poisson') return true;
+    if ((a === 'porc' || a === 'lactose' || a === 'gluten' || a === 'oeuf') && g.c.includes(a)) return true;
+    if ((a === 'boeuf' || a === 'poulet' || a === 'epice') && g.t.includes(a)) return true;
+    if (AVOID_IDS[a] && AVOID_IDS[a].includes(id)) return true;
+  }
+  return false;
+}
+
+function allowedIngredientIds(p, tier, dealsSet) {
+  const isNoel = p.mode === 'noel';
+  const base = IDS.filter(id => !ingForbidden(id, p.avoid));
+  const filtered = base.filter(id => {
+    const g = INGREDIENTS[id];
+    if (dealsSet && dealsSet.has(id)) return true;
+    if (isNoel) return !NOEL_CASUAL_SKIP.has(id);
+    if (tier === 'eco') return (g.tier === 'eco' || g.tier === 'std') && !SEMAINE_NOEL_ONLY.has(id);
+    if (tier === 'equilibre') return !SEMAINE_NOEL_ONLY.has(id);
+    return !['foiegras', 'huitres', 'oeufstruite', 'chapondinde', 'painepices'].includes(id);
+  });
+  return filtered.length >= 35 ? filtered : base;
+}
+
 const hits = new Map();
 function tooMany(ip) {
   const now = Date.now();
@@ -80,10 +111,12 @@ function tooMany(ip) {
 function cleanPrefs(p) {
   p = p && typeof p === 'object' ? p : {};
   const num = (v, min, max, def) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def; };
+  const mode = p.mode === 'noel' ? 'noel' : 'semaine';
   return {
-    people: Math.round(num(p.people, 1, 12, 2)),
-    meals: Math.round(num(p.meals, 1, 14, 6)),
-    budget: num(p.budget, 1, 1000, 40),
+    mode,
+    people: Math.round(num(p.people, 1, 12, mode === 'noel' ? 4 : 2)),
+    meals: mode === 'noel' ? 3 : Math.round(num(p.meals, 1, 14, 6)),
+    budget: num(p.budget, 1, 1500, mode === 'noel' ? 75 : 40),
     store: STORES.includes(p.store) ? p.store : 'leclerc',
     tastes: (Array.isArray(p.tastes) ? p.tastes : []).filter(x => TASTE_LABELS[x]).slice(0, 12),
     avoid: (Array.isArray(p.avoid) ? p.avoid : []).filter(x => AVOID_TEST[x]).slice(0, 15),
@@ -103,12 +136,24 @@ function cleanPrices(raw, store) {
   return out;
 }
 
+function budgetTierOf(p) {
+  if (p.mode === 'noel') {
+    const perGuest = p.budget / Math.max(1, p.people);
+    return perGuest < 8 ? 'eco' : perGuest <= 18 ? 'equilibre' : 'gourmet';
+  }
+  const perMeal = p.budget / Math.max(1, p.meals * p.people);
+  return perMeal <= 2.2 ? 'eco' : perMeal <= 4.5 ? 'equilibre' : 'gourmet';
+}
+
 function cacheKeyOf(p) {
-  const perMealBucket = Math.round((p.budget / Math.max(1, p.meals * p.people)) * 2) / 2;
+  const unit = p.mode === 'noel' ? (p.budget / Math.max(1, p.people)) : (p.budget / Math.max(1, p.meals * p.people));
+  const step = p.mode === 'noel' ? 2 : 0.5;
+  const bucket = Math.round(unit / step) * step;
   return JSON.stringify({
+    md: p.mode,
     s: p.store,
     m: p.meals,
-    pm: Math.min(8, Math.max(0.5, perMealBucket)),
+    pm: Math.min(40, Math.max(0.5, bucket)),
     t: [...p.tastes].sort(),
     a: [...p.avoid].sort(),
     e: [...p.equip].sort()
@@ -131,76 +176,103 @@ function setCached(key, recipes, model) {
 }
 
 function buildPrompt(p) {
-  p.want = Math.min(MAX_RECIPES, p.meals * 2);
+  const isNoel = p.mode === 'noel';
+  const tier = budgetTierOf(p);
+  p.want = isNoel ? 9 : Math.min(MAX_RECIPES, p.meals * 2);
   const perMeal = Math.round((p.budget / (p.meals * p.people)) * 100) / 100;
-  /* Format compact (~20% de tokens en moins) tout en restant sans ambiguïté. */
-  const catalogue = IDS.map(id => {
-    const g = INGREDIENTS[id];
-    const unit = g.unit === 'pc' ? `pc (${g.noun})` : g.unit;
-    const price = p.prices[id] != null ? p.prices[id] : Math.round(g.price * STORE_K[p.store] * 100) / 100;
-    return `${id}|${g.name}|${unit}|paquet ${g.pack}=${price}€`;
-  }).join('\n');
+  const perGuest = Math.round((p.budget / p.people) * 100) / 100;
+
   const ratio = id => p.prices[id] / (INGREDIENTS[id].price * STORE_K[p.store]);
-  const live = Object.keys(p.prices);
+  const live = Object.keys(p.prices).filter(id => !ingForbidden(id, p.avoid));
   const deals = live.filter(id => ratio(id) <= 0.88).sort((a, b) => ratio(a) - ratio(b)).slice(0, 8);
   const dear = live.filter(id => ratio(id) >= 1.2).sort((a, b) => ratio(b) - ratio(a)).slice(0, 6);
+  const allowedIds = allowedIngredientIds(p, tier, new Set(deals));
+
+  const catalogue = allowedIds.map(id => {
+    const g = INGREDIENTS[id];
+    const unit = g.unit === 'pc' ? `pc(${g.noun})` : g.unit;
+    const price = p.prices[id] != null ? p.prices[id] : Math.round(g.price * STORE_K[p.store] * 100) / 100;
+    return `${id}|${g.name}|${unit}|${g.pack}=${price}€`;
+  }).join('\n');
+
+  const tierGuidance = tier === 'eco'
+    ? (isNoel
+      ? '- MODE RÉVEILLON MALIN (petit budget) : propose un menu de fête chaleureux et bluffant avec des ingrédients abordables (pâte feuilletée, marrons, potimarron, volaille, boudin blanc, légumes d’hiver, poires, pommes, spéculoos, chocolat noir). Réutilise les mêmes ingrédients entre entrée, plat et dessert pour limiter les paquets achetés.'
+      : '- MODE PETIT BUDGET / ANTI-INFLATION : réutilise au maximum les mêmes ingrédients de base d’une recette à l’autre (oignons, carottes, poireaux, chou, courges, pâtes, gnocchis, riz, boulgour, lentilles, œufs, tofu, pommes de terre) pour minimiser le nombre de paquets à acheter et éviter tout dépassement.')
+    : tier === 'gourmet'
+      ? (isNoel
+        ? '- MODE GRAND RÉVEILLON GASTRONOMIQUE (budget généreux) : la personne souhaite un vrai repas de fête raffiné qui profite de son budget ! Exploite la richesse des produits nobles du catalogue (foie gras, huîtres, Saint-Jacques, saumon fumé, gambas, magret de canard, pintade, chapon/dinde festive, souris d’agneau, cèpes, champignons forestiers, marrons, confit de figues, mascarpone, chocolat, fruits rouges) avec de belles sauces maison.'
+        : '- MODE GOURMET / BUDGET LARGE : la personne a un budget confortable et veut se faire plaisir avec des plats plus sophistiqués et variés ! NE fais pas des plats basiques trop bon marché : vise 80 % à 95 % de l’objectif par repas en exploitant la diversité du catalogue (magret, entrecôte, rumsteck, veau, agneau, filet mignon, dorade, bar, saumon, gambas, Saint-Jacques, burrata, comté, reblochon, halloumi, asperges, pleurotes, shiitake, risotto arborio, noisettes, pignons, vins, herbes fraîches) avec des sauces maison et garnitures soignées.')
+      : (isNoel
+        ? '- MODE RÉVEILLON FESTIF ÉQUILIBRÉ : compose un menu de Noël gourmand, élégant et maîtrisé (produits de fête bien dosés sans dépasser le budget).'
+        : '- MODE ÉQUILIBRÉ : vise un coût moyen par personne et par repas proche de l’objectif, varié (cuisine française, italienne, asiatique, méditerranéenne, végétarienne…) et sans le dépasser.');
+
   const system = [
-    'Tu es un cuisinier français qui compose des menus simples, variés et économiques.',
+    isNoel
+      ? 'Tu es un chef français qui compose des menus de Noël (Entrée, Plat, Dessert) gourmands, faisables à la maison et calés sur le budget.'
+      : 'Tu es un cuisinier français qui compose des menus simples ou gourmets selon le budget, variés et bien calculés.',
     'Règles strictes :',
     '- Tu utilises UNIQUEMENT les ingrédients de la liste fournie, avec leur identifiant exact.',
     '- Les quantités sont PAR PERSONNE : en g ou ml pour les ingrédients en g ou ml, en nombre de pièces sinon (0,5 est possible).',
-    '- Chaque recette a 3 à 7 ingrédients. Jamais de sel, poivre, huile, beurre, sucre, farine ni épices de base : ils sont déjà dans le placard.',
-    '- Recettes réalisables en 15 à 60 minutes, avec un nom de plat clair en français.',
-    '- Tu n’utilises QUE le matériel de cuisine disponible indiqué par la personne, jamais un autre appareil. Varie les modes de cuisson en profitant des appareils disponibles.',
-    '- Chaque recette a 3 à 6 étapes courtes (une phrase, 25 mots maximum), claires pour un débutant, avec températures et durées de cuisson. Elles citent les ingrédients par leur nom, sans identifiant.',
-    '- « prep » est le temps de préparation en minutes, « cook » le temps de cuisson en minutes. « equipment » liste les identifiants du matériel réellement utilisé.',
-    '- Les recettes sont toutes différentes, avec au plus deux plats ayant la même base (pâtes, riz ou pommes de terre).',
+    '- Chaque recette a 3 à 7 ingrédients. Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, etc. qui sont dans la liste).',
+    isNoel
+      ? '- Tu génères EXACTEMENT 9 recettes : 3 entrées ("course":"entree"), 3 plats principaux de fête ("course":"plat") et 3 desserts festifs ("course":"dessert"). Chaque plat doit avoir un nom élégant et appétissant en français.'
+      : '- Recettes réalisables en 15 à 60 minutes, avec un nom de plat clair en français. Les recettes sont toutes différentes, avec au plus deux plats ayant la même base (pâtes, riz ou pommes de terre).',
+    '- Tu n’utilises QUE le matériel de cuisine disponible indiqué par la personne, jamais un autre appareil.',
+    '- Chaque recette a 3 à 6 étapes courtes (une phrase, 25 mots maximum), claires avec températures et durées. Elles citent les ingrédients par leur nom, sans identifiant.',
+    '- « prep » = minutes de préparation, « cook » = minutes de cuisson. « equipment » liste uniquement les identifiants du matériel utilisé.',
     '- Tu respectes strictement les aliments à éviter.',
-    '- Tu vises un coût moyen par personne et par repas proche de l’objectif, sans le dépasser, en t’aidant des prix des paquets.',
-    live.length ? '- Les prix des paquets sont des prix réels relevés récemment pour l’enseigne choisie : fie-toi à eux. Privilégie les bons plans indiqués et évite autant que possible les ingrédients devenus chers.' : '- Les prix des paquets sont des estimations.',
-    '- Tu réponds uniquement par un objet JSON de la forme {"recipes":[{"name":"...","prep":10,"cook":20,"equipment":["plaques"],"tags":["..."],"ingredients":[{"id":"...","qty":100}],"steps":["..."]}]}, sans aucun texte autour.',
+    tierGuidance,
+    live.length ? '- Les prix des paquets sont des prix réels relevés récemment pour l’enseigne choisie : fie-toi à eux.' : '- Les prix des paquets sont des estimations.',
+    isNoel
+      ? '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","course":"entree|plat|dessert","prep":15,"cook":20,"equipment":["four"],"tags":["festif"],"ingredients":[{"id":"...","qty":80}],"steps":["..."]}]}, sans aucun texte autour.'
+      : '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","prep":10,"cook":20,"equipment":["plaques"],"tags":["..."],"ingredients":[{"id":"...","qty":100}],"steps":["..."]}]}, sans aucun texte autour.',
     `- Tags possibles : ${AI_TAGS.join(', ')}.`
   ].join('\n');
+
   const user = [
-    `Compose exactement ${p.want} recettes différentes (le double des ${p.meals} repas demandés, pour que la personne puisse en changer certaines), pour ${p.people} personne(s).`,
+    isNoel
+      ? `Compose un choix de Réveillon de Noël pour ${p.people} convive(s) : EXACTEMENT 3 entrées (course="entree"), 3 plats de fête (course="plat") et 3 desserts de Noël (course="dessert"), soit 9 recettes différentes au total.`
+      : `Compose exactement ${p.want} recettes différentes (le double des ${p.meals} repas demandés), pour ${p.people} personne(s).`,
     `Matériel disponible : ${p.equip.length ? p.equip.map(e => `${e} (${EQUIP_LABELS[e]})`).join(', ') : 'aucun appareil de cuisson, uniquement des préparations froides'}.`,
-    `Objectif de coût : environ ${perMeal} € par personne et par repas.`,
-    p.tastes.length ? `Envies : ${p.tastes.map(t => TASTE_LABELS[t]).join(', ')}.` : 'Envies : aucune préférence, varie les plats.',
+    isNoel
+      ? `Budget total visé : ${p.budget} € pour le repas complet (environ ${perGuest} € par convive pour Entrée + Plat + Dessert · niveau ${tier}).`
+      : `Objectif de coût : environ ${perMeal} € par personne et par repas (niveau ${tier}).`,
+    p.tastes.length ? `Envies : ${p.tastes.map(t => TASTE_LABELS[t]).join(', ')}.` : 'Envies : aucune préférence, varie les plaisirs.',
     p.avoid.length ? `À éviter absolument : ${p.avoid.map(a => AVOID_LABELS[a]).join(' ; ')}.` : 'À éviter : rien.',
-    deals.length ? `Bons plans du moment (moins chers que d'habitude) : ${deals.map(id => INGREDIENTS[id].name + ' (' + id + ')').join(', ')}.` : '',
+    deals.length ? `Bons plans du moment : ${deals.map(id => INGREDIENTS[id].name + ' (' + id + ')').join(', ')}.` : '',
     dear.length ? `Plus chers que d'habitude : ${dear.map(id => INGREDIENTS[id].name + ' (' + id + ')').join(', ')}.` : '',
     '',
     'Ingrédients autorisés (id|nom|unité|paquet=prix) :',
     catalogue
   ].join('\n');
-  return { system, user };
+  return { system, user, tier };
 }
 
-const SCHEMA = {
-  type: 'object',
-  properties: {
-    recipes: {
+function buildSchema(isNoel) {
+  const props = {
+    name: { type: 'string' },
+    prep: { type: 'integer' },
+    cook: { type: 'integer' },
+    equipment: { type: 'array', items: { type: 'string', enum: EQUIP_IDS } },
+    steps: { type: 'array', items: { type: 'string' } },
+    tags: { type: 'array', items: { type: 'string' } },
+    ingredients: {
       type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          name: { type: 'string' },
-          prep: { type: 'integer' },
-          cook: { type: 'integer' },
-          equipment: { type: 'array', items: { type: 'string', enum: EQUIP_IDS } },
-          steps: { type: 'array', items: { type: 'string' } },
-          tags: { type: 'array', items: { type: 'string' } },
-          ingredients: {
-            type: 'array',
-            items: { type: 'object', properties: { id: { type: 'string', enum: IDS }, qty: { type: 'number' } }, required: ['id', 'qty'] }
-          }
-        },
-        required: ['name', 'prep', 'cook', 'equipment', 'ingredients', 'steps']
-      }
+      items: { type: 'object', properties: { id: { type: 'string' }, qty: { type: 'number' } }, required: ['id', 'qty'] }
     }
-  },
-  required: ['recipes']
-};
+  };
+  const req = ['name', 'prep', 'cook', 'equipment', 'ingredients', 'steps'];
+  if (isNoel) {
+    props.course = { type: 'string', enum: COURSES };
+    req.push('course');
+  }
+  return {
+    type: 'object',
+    properties: { recipes: { type: 'array', items: { type: 'object', properties: props, required: req } } },
+    required: ['recipes']
+  };
+}
 
 async function callGemini(model, body, timeoutMs) {
   const ctrl = new AbortController();
@@ -216,16 +288,12 @@ async function callGemini(model, body, timeoutMs) {
     let data = null;
     try { data = raw ? JSON.parse(raw) : null; } catch (_) {}
     return {
-      status: response.status,
-      ok: response.ok,
-      data,
-      raw: raw.slice(0, 4000),
-      retryAfter: response.headers.get('retry-after')
+      status: response.status, ok: response.ok, data,
+      raw: raw.slice(0, 4000), retryAfter: response.headers.get('retry-after')
     };
   } finally { clearTimeout(timer); }
 }
 
-/* Secours gratuit optionnel via Groq (API compatible OpenAI, JSON mode natif). */
 async function callGroq(system, user, timeoutMs) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs || 20000);
@@ -234,9 +302,7 @@ async function callGroq(system, user, timeoutMs) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${GROQ_KEY}` },
       body: JSON.stringify({
-        model: GROQ_MODEL,
-        temperature: 0.85,
-        max_tokens: 7500,
+        model: GROQ_MODEL, temperature: 0.85, max_tokens: 7500,
         response_format: { type: 'json_object' },
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
       }),
@@ -268,12 +334,9 @@ function retryDelay(result, retryIndex) {
 function logGeminiFailure(model, status, data, raw, attempt, errorName) {
   const providerError = data && data.error ? data.error : {};
   console.error('Gemini request failed', JSON.stringify({
-    model,
-    status: status || null,
-    providerStatus: providerError.status || null,
+    model, status: status || null, providerStatus: providerError.status || null,
     message: String(providerError.message || raw || errorName || 'Erreur inconnue').slice(0, 1200),
-    attempt,
-    errorName: errorName || null
+    attempt, errorName: errorName || null
   }));
 }
 
@@ -286,7 +349,6 @@ async function generateWithModel(model, withSchema, jsonOnly, base, deadline) {
     if (ms < MIN_ATTEMPT_MS) break;
     try {
       let result = await callGemini(model, payload, ms);
-      /* Repli propre si le schéma strict est refusé (400) : d'abord JSON simple, puis texte brut. */
       if (result.status === 400 && payload === withSchema && slot() >= MIN_ATTEMPT_MS) {
         logGeminiFailure(model, result.status, result.data, result.raw, attempt + 1);
         payload = jsonOnly;
@@ -331,7 +393,7 @@ function convert(raw, prefs) {
     const g = it && INGREDIENTS[it.id];
     const qty = Number(it && it.qty);
     if (!g || !Number.isFinite(qty) || qty <= 0) return null;
-    const max = g.unit === 'pc' ? 4 : 400;
+    const max = g.unit === 'pc' ? (g.pack >= 10 ? 12 : 4) : 450;
     if (qty > max) return null;
     i[it.id] = Math.round(qty * 100) / 100;
   }
@@ -342,6 +404,8 @@ function convert(raw, prefs) {
   if (steps.length < 2) return null;
   const equipment = [...new Set((Array.isArray(raw.equipment) ? raw.equipment : []).map(String))];
   if (equipment.some(e => !EQUIP_IDS.includes(e) || !prefs.equip.includes(e))) return null;
+  const course = prefs.mode === 'noel' ? (COURSES.includes(raw.course) ? raw.course : null) : null;
+  if (prefs.mode === 'noel' && !course) return null;
   const hasPC = raw.prep != null || raw.cook != null;
   const prep = Math.min(60, Math.max(0, Math.round(Number(raw.prep) || 0)));
   const cook = Math.min(150, Math.max(0, Math.round(Number(raw.cook) || 0)));
@@ -349,19 +413,16 @@ function convert(raw, prefs) {
   const prepOut = hasPC ? Math.min(prep, total) : Math.min(10, total);
   const metas = ids.map(id => INGREDIENTS[id]);
   const r = {
-    n: name,
-    t: total,
-    p: prepOut,
-    s: steps,
-    eq: equipment,
+    n: name, t: total, p: prepOut, s: steps, eq: equipment,
     d: metas.some(m => m.d === 'viande') ? 'viande' : metas.some(m => m.d === 'poisson') ? 'poisson' : 'vegetarien',
-    b: ids.includes('pates') ? 'pates' : ids.includes('riz') ? 'riz' : ids.includes('pdt') ? 'pdt' : 'autre',
+    b: ids.some(x => BASE_PATES.includes(x)) ? 'pates' : ids.some(x => BASE_RIZ.includes(x)) ? 'riz' : ids.some(x => BASE_PDT.includes(x)) ? 'pdt' : 'autre',
     c: [...new Set(metas.flatMap(m => m.c))],
     g: [...new Set([...metas.flatMap(m => m.t), ...(Array.isArray(raw.tags) ? raw.tags : []).filter(x => AI_TAGS.includes(x))])],
     i, ids
   };
+  if (course) { r.course = course; r.noel = true; }
   if (prefs.avoid.some(a => AVOID_TEST[a](r))) return null;
-  const id = 'ia-' + crypto.createHash('sha1').update(name + JSON.stringify(i)).digest('hex').slice(0, 10);
+  const id = 'ia-' + crypto.createHash('sha1').update((course || '') + name + JSON.stringify(i)).digest('hex').slice(0, 10);
   delete r.ids;
   return { id, ...r };
 }
@@ -373,7 +434,7 @@ function parseRecipes(text, prefs) {
   return list.map(x => convert(x, prefs)).filter(x => x && !seen.has(x.id) && seen.add(x.id)).slice(0, prefs.want);
 }
 
-module.exports = async function handler(req, res) {
+async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   if (!process.env.GEMINI_API_KEY && !GROQ_KEY) return res.status(500).json({ error: 'cle_manquante' });
@@ -390,26 +451,21 @@ module.exports = async function handler(req, res) {
   if (!wantsFresh) {
     const cached = getCached(ckey);
     if (cached && cached.recipes.length) {
-      return res.status(200).json({ recipes: cached.recipes, model: cached.model, cached: true });
+      return res.status(200).json({ recipes: cached.recipes, model: cached.model, tier: budgetTierOf(prefs), cached: true });
     }
   }
 
-  const { system, user } = buildPrompt(prefs);
+  const { system, user, tier } = buildPrompt(prefs);
   const deadline = Date.now() + TOTAL_BUDGET_MS;
+  const schema = buildSchema(prefs.mode === 'noel');
 
   const base = {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: 'user', parts: [{ text: user }] }],
     generationConfig: { temperature: 0.9, maxOutputTokens: 16000 }
   };
-  const jsonOnly = {
-    ...base,
-    generationConfig: { ...base.generationConfig, responseMimeType: 'application/json' }
-  };
-  const withSchema = {
-    ...base,
-    generationConfig: { ...base.generationConfig, responseMimeType: 'application/json', responseJsonSchema: SCHEMA }
-  };
+  const jsonOnly = { ...base, generationConfig: { ...base.generationConfig, responseMimeType: 'application/json' } };
+  const withSchema = { ...base, generationConfig: { ...base.generationConfig, responseMimeType: 'application/json', responseJsonSchema: schema } };
 
   try {
     let text = '';
@@ -437,7 +493,6 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    /* Repli gratuit sur Groq si configuré et si Gemini a échoué (ex. quota 429 ou surcharge 503). */
     if (!text && GROQ_KEY && (deadline - Date.now()) >= MIN_ATTEMPT_MS) {
       const gr = await callGroq(system, user, Math.min(24000, deadline - Date.now() - 1500));
       if (gr.ok) {
@@ -457,17 +512,17 @@ module.exports = async function handler(req, res) {
     if (!recipes.length) {
       const candidate = (data.candidates || [])[0] || {};
       console.error('AI returned no usable recipes', JSON.stringify({
-        model: usedModel,
-        finishReason: candidate.finishReason || null,
-        blockReason: data.promptFeedback && data.promptFeedback.blockReason || null,
-        responseTextLength: text.length
+        model: usedModel, finishReason: candidate.finishReason || null,
+        blockReason: data.promptFeedback && data.promptFeedback.blockReason || null, responseTextLength: text.length
       }));
       return res.status(502).json({ error: 'reponse_inutilisable' });
     }
     setCached(ckey, recipes, usedModel);
-    return res.status(200).json({ recipes, model: usedModel });
+    return res.status(200).json({ recipes, model: usedModel, tier });
   } catch (e) {
     console.error('Erreur IA inattendue', JSON.stringify({ name: e && e.name, message: String(e && e.message || 'Erreur inconnue').slice(0, 500) }));
     return res.status(502).json({ error: 'ia_indisponible' });
   }
-};
+}
+handler._internal = { allowedIngredientIds, buildPrompt, buildSchema, convert, AVOID_TEST, IDS, cleanPrefs };
+module.exports = handler;

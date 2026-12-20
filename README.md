@@ -34,6 +34,12 @@ Ouvre l'adresse, fais le parcours jusqu'à « Composer mes menus ». Les recette
 Si aucune pastille n'apparaît, le site a utilisé ses recettes de secours. Voir « Si ça ne marche pas ».
 
 ## Nouveautés
+- **Mode Réveillon de Noël** : choix direct sur l'accueil entre *Semaine* et *Noël* (Entrée + Plat de fête + Dessert pour 2 à 12 convives, flocons légers désactivables, palette sapin/or, et **carte du menu de Noël téléchargeable/partageable en PNG sans les prix** pour les invités).
+- **Budget intelligent (3 paliers)** : catalogue étendu à **294 ingrédients** de supermarché français (fruits & légumes, herbes, boucherie, poissonnerie, fromages & crémerie, épicerie du monde, surgelés, fêtes). En **petit budget**, l'algorithme et l'IA mutualisent les paquets pour éviter le gaspillage ; en **budget large (Gourmet)**, ils visent 80–95 % du budget avec des recettes plus sophistiquées (magret, Saint-Jacques, burrata, dorade, veau, sauces maison…). Le prompt IA pré-filtre automatiquement les exclusions et adapte la liste selon le mode pour rester rapide et gratuit.
+- **Statistiques 100 % gratuites (Umami Cloud)** : suivi sans cookies des vues, étapes du parcours, clics, générations IA vs locales, partages et cartes de Noël.
+  1. Crée un compte gratuit sur https://cloud.umami.is (100 000 événements/mois gratuits, sans carte bancaire).
+  2. Ajoute ton site dans Umami et copie ton `Website ID`.
+  3. Dans **Vercel → Settings → Environment Variables**, ajoute `UMAMI_WEBSITE_ID` = ton ID (optionnel : `UMAMI_SCRIPT_URL`), puis redéploie. `/api/config` active le tracking automatiquement.
 - **Matériel** : une étape du questionnaire (après « À éviter ») où l'on coche ce que l'on possède : plaques, four, micro-ondes, air fryer, cocotte-minute, robot cuiseur, mijoteuse, cuiseur à riz, mixeur. Les recettes qui demandent un appareil absent sont écartées, et l'IA ne peut utiliser que le matériel coché.
 - **Le double de recettes** : l'IA génère 2 fois plus de recettes que de repas demandés (28 maximum). Le site garde les meilleures pour le budget ; les autres sont des « idées de réserve » utilisées par « Autre idée » et « Ajouter une recette ».
 - **Détail d'une recette** : toucher une recette du menu ouvre une fiche (préparation, cuisson, temps total, quantités pour le nombre de personnes, matériel, étapes, allergènes).
