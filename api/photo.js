@@ -1,9 +1,10 @@
 'use strict';
-/* Recherche de photos culinaires HD via Pexels API (200 req/h, 20 000/mois gratuits)
-   et Unsplash API (50 req/h gratuits) en complément / secours automatique.
-   Variables d'environnement Vercel (au moins une, ou les deux pour cumuler les quotas) :
-   - PEXELS_API_KEY
+/* Recherche de photos culinaires HD via Unsplash API (50 req/h gratuit),
+   Pixabay API (100 req/min = 6 000/h gratuit, inscription ouverte) et Pexels API (si clé existante).
+   Variables d'environnement Vercel (une ou plusieurs pour cumuler les quotas) :
    - UNSPLASH_ACCESS_KEY
+   - PIXABAY_API_KEY
+   - PEXELS_API_KEY
    Cache CDN Vercel 7 jours + cache mémoire pour préserver les quotas gratuits. */
 
 const CACHE = new Map();
@@ -83,16 +84,32 @@ async function searchUnsplash(q, key) {
   };
 }
 
+async function searchPixabay(q, key) {
+  const url = `https://pixabay.com/api/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&category=food&image_type=photo&orientation=horizontal&safesearch=true&per_page=5`;
+  const r = await fetchWithTimeout(url, {});
+  if (!r.ok || !r.json || !Array.isArray(r.json.hits) || !r.json.hits.length) return null;
+  const p = r.json.hits.find(x => x && (x.webformatURL || x.largeImageURL)) || r.json.hits[0];
+  const imgUrl = p && (p.webformatURL || p.largeImageURL);
+  if (!imgUrl) return null;
+  return {
+    url: imgUrl,
+    source: 'Pixabay',
+    credit: p.user || 'Pixabay',
+    link: p.pageURL || 'https://pixabay.com'
+  };
+}
+
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=604800, stale-while-revalidate=2592000');
   if (req.method !== 'GET') return res.status(405).json({ error: 'method' });
 
   const pexelsKey = (process.env.PEXELS_API_KEY || '').trim();
   const unsplashKey = (process.env.UNSPLASH_ACCESS_KEY || '').trim();
+  const pixabayKey = (process.env.PIXABAY_API_KEY || '').trim();
   const q = cleanQuery((req.query && req.query.q) || '');
 
   if (!q || q.length < 2) return res.status(400).json({ url: null, reason: 'empty_query' });
-  if (!pexelsKey && !unsplashKey) {
+  if (!pexelsKey && !unsplashKey && !pixabayKey) {
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=1800');
     return res.status(200).json({ url: null, configured: false });
   }
@@ -101,18 +118,20 @@ async function handler(req, res) {
   const hit = getCached(key);
   if (hit) return res.status(200).json({ ...hit, configured: true, cached: true });
 
-  // Si les deux clés sont configurées : Pexels en priorité (200 req/h) + bascule auto sur Unsplash (50 req/h) si besoin.
-  // Une requête sur 5 peut aussi utiliser Unsplash en premier pour répartir naturellement la charge entre les 2 quotas gratuits.
+  // Ordre intelligent : Unsplash (qualité éditoriale top) + Pexels + Pixabay (100 req/min gratuit en secours massif)
+  const providers = [];
+  if (unsplashKey) providers.push(() => searchUnsplash(q, unsplashKey));
+  if (pexelsKey) providers.push(() => searchPexels(q, pexelsKey));
+  if (pixabayKey) providers.push(() => searchPixabay(q, pixabayKey));
+
+  // Si plusieurs providers actifs, répartition légère pour ne pas épuiser un seul quota
   const hash = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0);
-  const preferUnsplash = !!unsplashKey && (!pexelsKey || (hash % 5 === 0));
+  if (providers.length > 1 && (hash % 3 === 0)) providers.push(providers.shift());
 
   let result = null;
-  if (preferUnsplash) {
-    result = await searchUnsplash(q, unsplashKey);
-    if (!result && pexelsKey) result = await searchPexels(q, pexelsKey);
-  } else {
-    if (pexelsKey) result = await searchPexels(q, pexelsKey);
-    if (!result && unsplashKey) result = await searchUnsplash(q, unsplashKey);
+  for (const run of providers) {
+    result = await run();
+    if (result) break;
   }
 
   if (result) {
@@ -123,5 +142,5 @@ async function handler(req, res) {
   return res.status(200).json({ url: null, configured: true });
 }
 
-handler._internal = { cleanQuery, searchPexels, searchUnsplash };
+handler._internal = { cleanQuery, searchPexels, searchUnsplash, searchPixabay };
 module.exports = handler;

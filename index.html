@@ -1295,7 +1295,7 @@ function applyPhotoResult(img,res){
 }
 function hydratePhotos(root){
   if(photoApiDisabled||!root) return;
-  const imgs=[...root.querySelectorAll('img[data-pq]')];
+  const imgs=[...root.querySelectorAll('img[data-pq]')].filter(img=>!img.closest('.drawer:not(.open)'));
   imgs.forEach(img=>{
     const q=(img.dataset.pq||'').trim();
     if(!q) return;
@@ -2773,6 +2773,7 @@ document.addEventListener('click',e=>{
       save(); fresh=id; refresh(); flash(isNoel()?'Plat remplacé dans le menu':'Recette ajoutée au menu'); return;
     }
     case 'more': {haptic(7); drawerOpen=!drawerOpen; const d=$('#drawer'); d.classList.toggle('open',drawerOpen); d.inert=!drawerOpen;
+      if(drawerOpen) hydratePhotos(d);
       el.setAttribute('aria-expanded',String(drawerOpen)); $('#morelabel').textContent=drawerOpen?'Masquer les autres idées':'Voir d’autres idées'; return;}
     case 'check': {haptic(el.checked?10:5); if(el.checked) S.checked[id]=true; else delete S.checked[id]; save();
       const row=el.closest('.row'); row.classList.toggle('done',el.checked); if(el.checked) burst(row.querySelector('.box')); updateChecked(); return;}
