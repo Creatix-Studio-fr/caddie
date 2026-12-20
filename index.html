@@ -81,6 +81,7 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{overflow-x:clip}
 body{
   margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);
   font:16.5px/1.5 var(--f-body);font-variant-numeric:tabular-nums;
@@ -88,7 +89,7 @@ body{
   padding-bottom:max(24px,env(safe-area-inset-bottom,0px));
   padding-left:max(16px,env(safe-area-inset-left,0px));
   padding-right:max(16px,env(safe-area-inset-right,0px));
-  overflow-x:hidden;
+  overflow-x:clip;
   transition:background-color .35s var(--ease-out),color .25s var(--ease-out);
 }
 .glow{
@@ -442,7 +443,7 @@ button{cursor:pointer;touch-action:manipulation;user-select:none}
 .btns{display:flex;gap:7px;flex-wrap:wrap}
 .chipbtn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  border:1.5px solid var(--line);background:var(--surface);border-radius:999px;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;border-radius:999px;
   padding:8px 14px;min-height:38px;font-weight:600;font-size:14px;
   transition:transform .18s var(--spring),border-color .2s,background-color .2s,color .2s;
 }
@@ -498,30 +499,42 @@ button{cursor:pointer;touch-action:manipulation;user-select:none}
 .drive-banner{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 14%,var(--surface)),color-mix(in srgb,var(--gold) 12%,var(--surface)));border:1.5px solid color-mix(in srgb,var(--brand) 38%,var(--line));border-radius:20px;padding:16px 18px;box-shadow:var(--shadow)}
 .drive-banner div{min-width:0;flex:1 1 220px} .drive-banner b{display:block;font:700 17px var(--f-head)} .drive-banner small{color:var(--muted);font-size:13.5px;line-height:1.35}
 .drive-banner .btn{height:44px;padding:0 18px;font-size:14.5px}
-.drv-box{display:grid;gap:15px}
-.drv-box h2{font-size:clamp(21px,4.8vw,27px);line-height:1.15}
-.drv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:999px}
-.drv-tabs button{border:0;background:none;border-radius:999px;height:40px;font-weight:700;font-size:14px;color:var(--muted);transition:background-color .2s,color .2s,box-shadow .2s}
+.drv-box{display:grid;gap:14px;min-width:0;max-width:100%}
+.drv-box>*{min-width:0;max-width:100%}
+.drv-box h2{font-size:clamp(21px,4.6vw,27px);line-height:1.15}
+.drv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--soft);padding:4px;border-radius:999px;min-width:0}
+.drv-tabs button{border:0;background:none;border-radius:999px;height:40px;font-weight:700;font-size:14px;color:var(--muted);padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;transition:background-color .2s,color .2s,box-shadow .2s}
 .drv-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(13,31,22,.12)}
-.drv-slide{display:grid;gap:11px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:12px}
-.drv-slide img{width:100%;height:auto;border-radius:14px;display:block;border:1px solid var(--line)}
-.drv-slide h3{font-size:18px;line-height:1.2}
-.drv-slide p{font-size:14.5px;color:var(--muted);line-height:1.45}
-.drv-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.drv-dots{display:flex;gap:7px;align-items:center}
-.drv-dots button{width:10px;height:10px;border-radius:999px;border:0;padding:0;background:var(--line-strong);transition:width .25s var(--spring),background-color .2s}
-.drv-dots button[aria-current="true"]{width:26px;background:var(--brand)}
-.drv-note{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:13.5px;color:var(--muted);line-height:1.4}
-.drv-tools{display:flex;gap:8px;flex-wrap:wrap}
-.drv-prog{display:grid;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.drv-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700}
-.drv-list{display:grid;gap:8px;max-height:42dvh;overflow-y:auto;padding-right:2px}
-.drv-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line);transition:border-color .2s,opacity .25s,background-color .2s}
-.drv-item.opened{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--bg))}
-.drv-item.done{opacity:.58;border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.drv-steps-stack{display:grid;gap:12px;min-width:0}
+.drv-slide{display:grid;gap:9px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px;min-width:0}
+.drv-slide img{width:100%;height:auto;border-radius:12px;display:block;border:1px solid var(--line)}
+.drv-slide h3{font-size:16.5px;line-height:1.25}
+.drv-slide p{font-size:14px;color:var(--muted);line-height:1.42}
+.drv-focus{display:grid;gap:11px;padding:16px 18px;border-radius:20px;min-width:0;background:linear-gradient(155deg,color-mix(in srgb,var(--brand) 12%,var(--bg)),color-mix(in srgb,var(--gold) 10%,var(--bg)));border:1.5px solid color-mix(in srgb,var(--gold) 55%,var(--line));box-shadow:var(--shadow)}
+.drv-focus-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.drv-focus h3{font-size:clamp(22px,5vw,27px);line-height:1.12;overflow-wrap:anywhere}
+.drv-focus-qty{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--gold-soft);color:var(--gold-ink)}
+.drv-focus-sub{font-size:14px;color:var(--muted);line-height:1.38}
+.drv-focus-btns{display:grid;gap:8px;margin-top:2px;min-width:0}
+.drv-focus-btns .btn{width:100%;height:auto;min-height:48px;padding:11px 16px;font-size:15px;line-height:1.28;white-space:normal;text-align:center;text-decoration:none}
+.btn.drv-ok{background:#128258;color:#fff;box-shadow:0 10px 24px -10px rgba(18,130,88,.55)}
+.btn.drv-ok:hover{background:#0E6B47}
+.drv-skip{background:none;border:0;color:var(--muted);font-size:13.5px;font-weight:600;padding:4px 0;text-align:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.drv-skip:hover{color:var(--ink)}
+.drv-done-card{display:grid;gap:10px;text-align:center;justify-items:center;padding:22px 18px;border-radius:20px;background:var(--soft);border:1.5px solid color-mix(in srgb,var(--brand) 42%,transparent)}
+.drv-done-card h3{font-size:22px;color:var(--brand)}
+.drv-done-card p{font-size:14.5px;color:var(--muted);max-width:36ch}
+.drv-note{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:13.5px;color:var(--muted);line-height:1.42}
+.drv-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.drv-prog{display:grid;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:11px 14px}
+.drv-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;font-weight:700}
+.drv-list{display:grid;gap:7px;max-height:28dvh;overflow-y:auto;padding-right:2px}
+.drv-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--line);cursor:pointer;transition:border-color .2s,opacity .25s,background-color .2s}
+.drv-item.cur{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--bg))}
+.drv-item.done{opacity:.56;border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
 .drv-item.done b{text-decoration:line-through;color:var(--muted)}
 .drv-item-info{min-width:0;flex:1}
-.drv-item-info b{display:block;font-size:15px;line-height:1.25}
+.drv-item-info b{display:block;font-size:14.5px;line-height:1.25}
 .drv-item-info small{display:block;font-size:12.5px;color:var(--muted)}
 .drv-item-act{display:flex;gap:6px;flex:none}
 .drv-item-act .chipbtn{min-height:36px;padding:6px 11px;font-size:13px}
@@ -570,7 +583,7 @@ dialog.rmodal.closing::backdrop{animation:fadeOut .2s ease forwards}
 .rm-handle{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);width:42px;height:5px;border-radius:99px;background:var(--line-strong)}
 .rm-x{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface-2);display:grid;place-items:center;font-size:21px;line-height:1;transition:transform .18s var(--spring),border-color .2s}
 .rm-x:hover{border-color:var(--brand)} .rm-x:active{transform:scale(.88)}
-.rm-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 24px 24px;overscroll-behavior:contain}
+.rm-body{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:4px 24px 24px;overscroll-behavior:contain}
 .rm-foot{flex:none;display:flex;gap:10px;flex-wrap:wrap;padding:12px 24px max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--surface)}
 
 /* onglet Recettes */
@@ -656,6 +669,20 @@ details.rdet>.rd{padding:4px 20px 20px}
   .ticks li{opacity:1;transform:none} .ticks .box path{stroke-dashoffset:0} .seg i.on::after{transform:scaleX(1)}
 }
 
+/* ---------- Tablette (641px à 1024px) ---------- */
+@media (min-width:641px) and (max-width:1024px){
+  body{padding-inline:max(24px,env(safe-area-inset-left,0px));font-size:16px}
+  .wrap{max-width:860px}
+  .intro .q{font-size:clamp(42px,6.2vw,60px)}
+  .floaters{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .bcard{grid-template-columns:auto minmax(0,1fr) auto;gap:12px 20px;padding:18px 20px}
+  .note-wrap{max-width:100%}
+  dialog.rmodal{width:min(640px,calc(100% - 40px));max-height:min(88dvh,860px)}
+  .rd-facts{grid-template-columns:repeat(4,1fr)}
+}
+
 /* ---------- Mobile (<= 640px) ---------- */
 @media (max-width:640px){
   body{font-size:15.5px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px))}
@@ -681,7 +708,7 @@ details.rdet>.rd{padding:4px 20px 20px}
   .intro .bar{margin-top:0;margin-inline:0;padding:2px 0 16px;background:none;backdrop-filter:none;border-top:0}
   .floaters{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-14px;padding:4px 14px 10px;scrollbar-width:none;-ms-overflow-style:none}
   .floaters::-webkit-scrollbar{display:none}
-  .floaters li{flex:0 0 74%;scroll-snap-align:start;animation:rise .5s var(--ease-out) both}
+  .floaters li{flex:0 0 76%;scroll-snap-align:start;animation:rise .5s var(--ease-out) both}
 
   .bar{flex-wrap:nowrap;gap:8px;margin-inline:-14px;padding:10px 14px max(12px,env(safe-area-inset-bottom,0px));background:var(--bg-glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
   .bar .btn{height:50px;padding:0 16px;font-size:15.5px;white-space:nowrap}
@@ -696,6 +723,7 @@ details.rdet>.rd{padding:4px 20px 20px}
   .chips{gap:8px}
   .chip{min-height:44px;padding:8px 14px;font-size:14.5px}
   .grp{margin-bottom:16px} .grp .lab{margin-bottom:8px}
+  .note-ta,.card-title-inp{font-size:16px}
 
   .moneybig input{font-size:clamp(60px,19vw,84px)}
   .perbox{margin-top:14px;padding:15px;border-radius:20px;gap:9px}
@@ -711,11 +739,12 @@ details.rdet>.rd{padding:4px 20px 20px}
   .bcard{grid-template-columns:1fr auto;gap:10px 14px;padding:14px 16px;border-radius:20px;margin-bottom:14px}
   .bcard-total{grid-column:1;grid-row:1} .bcard-stat{grid-column:2;grid-row:1;text-align:right} .bcard-meter{grid-column:1 / -1;grid-row:2}
   .total{font-size:clamp(30px,8.5vw,38px)} .bper-val{font-size:21px} .meter{height:10px;margin-bottom:5px} .bcard-meter p{font-size:13.5px}
-  .noel-banner{padding:14px 16px;border-radius:18px;margin-bottom:14px}
-  .noel-banner .btn{width:100%}
+  .noel-banner,.drive-banner{padding:14px 16px;border-radius:18px;margin-bottom:14px}
+  .noel-banner .btn,.drive-banner .btn{width:100%}
+  .shop-tools{gap:7px} .shop-tools .chipbtn{font-size:13.5px;padding:7px 12px}
 
-  .cards{grid-template-columns:1fr;gap:11px}
-  .rcard{padding:15px 16px;border-radius:18px;gap:8px} .rcard-img{margin:-15px -16px 2px} .rcard h3{font-size:18px} .cost{font-size:20px}
+  .cards{grid-template-columns:1fr;gap:12px}
+  .rcard{padding:15px 16px;border-radius:18px;gap:8px} .rcard-img{margin:-15px -16px 2px;aspect-ratio:16/9} .rcard h3{font-size:18px} .cost{font-size:20px}
   .rows{padding:0 13px;border-radius:18px}
   .row{gap:2px 12px;padding-block:12px;min-height:56px} .nm b{font-size:15.5px} .rt b{font-size:14.5px}
   .tabs{max-width:100%;margin-bottom:14px}
@@ -725,9 +754,22 @@ details.rdet>.rd{padding:4px 20px 20px}
   dialog.rmodal.closing{animation:sheetOut .24s var(--ease-in) forwards!important}
   .rm-handle{display:block} .rm-top{padding:16px 14px 4px} .rm-body{padding:2px 16px 18px}
   .rm-foot{padding:10px 16px max(12px,env(safe-area-inset-bottom,0px))}
-  .rm-foot .btn{flex:1 1 0;height:48px;font-size:15px}
+  .rm-foot .btn{flex:1 1 0;height:48px;font-size:14.5px;padding:0 12px}
   .rd-facts{grid-template-columns:repeat(2,1fr)}
+  .drv-tabs button{font-size:13px;height:38px}
+  .drv-focus{padding:14px}
+  .drv-focus-btns .btn{height:46px;font-size:14.5px;padding:0 14px}
+  .drv-item{flex-wrap:wrap;gap:8px}
+  .drv-item-act{width:100%;justify-content:flex-end}
+  .drv-item-act .chipbtn{flex:1 1 0}
+  .drv-tools .chipbtn{flex:1 1 auto}
   details.rdet>summary{padding:14px 15px} details.rdet>.rd{padding:2px 15px 16px}
+}
+@media (max-width:380px){
+  .mode-switch{grid-template-columns:1fr}
+  .bar .btn{font-size:14.5px;padding:0 12px}
+  .rm-foot{flex-direction:column}
+  .rm-foot .btn{width:100%}
 }
 </style>
 </head>
@@ -1707,7 +1749,7 @@ function nextStepOf(s){
   return (i>-1&&i<seq.length-1)?seq[i+1]:null;
 }
 const EDITABLE=['people','meals','budget','store','tastes','avoid','equip','note'];
-let busy=false, editing=false, shown=0, shownPct=0, fresh=null, drawerOpen=false, fallbackText='', coursesTab='liste', hideChecked=false, forceFreshAI=false, pendingFeedback='', pendingAvoidNames=[], regenChips=[], driveTab='guide', driveStep=0, driveOpened={}, tipTimer=null, noelCardTitle='Réveillon de Noël';
+let busy=false, editing=false, shown=0, shownPct=0, fresh=null, drawerOpen=false, fallbackText='', coursesTab='liste', hideChecked=false, forceFreshAI=false, pendingFeedback='', pendingAvoidNames=[], regenChips=[], driveTab='fill', driveFocusId='', driveOpened={}, tipTimer=null, noelCardTitle='Réveillon de Noël';
 
 const ICON={
   arrow:'<svg class="arr" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -2570,54 +2612,78 @@ const DRIVE_CFG={
   aldi:{name:'Aldi',home:null,note:'Aldi ne propose pas de Drive classique en France. Coche tes articles rayon par rayon en magasin, ou passe sur Carrefour / Auchan / Leclerc / Intermarché / Courses U pour commander en Drive.'}
 };
 const DRIVE_STEPS=[
-  {img:'assets/drive/step1.webp',t:'1. Touche « Chercher ↗ » sur un ingrédient',p:'Passe sur l’onglet « Remplir mon panier » : chaque ingrédient affiche déjà la quantité exacte à acheter et son bouton de recherche directe.'},
-  {img:'assets/drive/step2.webp',t:'2. Ajoute au panier sur ton Drive',p:'La page de ton enseigne s’ouvre avec l’ingrédient pré-rempli (ou copié automatiquement pour E.Leclerc Drive). Un clic sur « + Ajouter » suffit !'},
-  {img:'assets/drive/step3.webp',t:'3. Coche « Ajouté » jusqu’à 100 %',p:'Reviens sur Caddie et touche « Ajouté » : ta barre de progression avance en direct et ta liste reste synchronisée. En 1 minute, ton panier Drive est prêt !'}
+  {img:'assets/drive/step1.webp',t:'1. Touche le bouton jaune sur Caddie',p:'Dans « Mode guidé », Caddie t’affiche 1 ingrédient à la fois avec la quantité exacte à prendre. Touche le bouton pour ouvrir la recherche.'},
+  {img:'assets/drive/step2.webp',t:'2. Ajoute le produit sur ton Drive',p:'Ton enseigne s’ouvre avec l’article pré-rempli (ou déjà copié pour E.Leclerc Drive). Clique « + Ajouter au panier » puis reviens ici.'},
+  {img:'assets/drive/step3.webp',t:'3. Touche « C’est dans mon panier ✓ »',p:'Caddie coche l’article et passe tout seul au suivant jusqu’à 100 %. En ~1 minute, toute ta liste est dans ton panier Drive !'}
 ];
 function driveListText(){
   const b=basket(S.sel,S.prefs.people);
   return b.lines.map(l=>`${l.ing.name} ${buyText(l)}`).join('\n');
+}
+function nextDriveItem(lines,afterId=''){
+  const todo=lines.filter(l=>!S.checked[l.ing.id]);
+  if(!todo.length) return null;
+  if(afterId){
+    const idx=lines.findIndex(l=>l.ing.id===afterId);
+    const after=lines.slice(idx+1).find(l=>!S.checked[l.ing.id]);
+    if(after) return after;
+  }
+  return todo[0];
 }
 function renderDriveModal(){
   const m=$('#rmodal'); if(!m) return;
   const st=store(), cfg=DRIVE_CFG[st.id]||DRIVE_CFG.leclerc;
   const b=basket(S.sel,S.prefs.people), total=b.lines.length, done=b.lines.filter(l=>S.checked[l.ing.id]).length;
   const pct=total?Math.round(done/total*100):0;
-  const s=DRIVE_STEPS[driveStep]||DRIVE_STEPS[0];
+  let cur=b.lines.find(l=>l.ing.id===driveFocusId&&!S.checked[l.ing.id])||nextDriveItem(b.lines);
+  driveFocusId=cur?cur.ing.id:'';
+  const curIdx=cur?b.lines.indexOf(cur)+1:total;
+  const focusHtml=!cfg.home
+    ? `<div class="drv-note"><b>${cfg.name} :</b> ${cfg.note}</div>`
+    : (cur
+      ? `<div class="drv-focus">
+           <div class="drv-focus-head">
+             <span class="drv-focus-qty">À prendre : ${buyText(cur)}</span>
+             <span class="muted" style="font-size:13px;font-weight:600">Article ${curIdx} / ${total}</span>
+           </div>
+           <h3>${cur.ing.name}</h3>
+           <p class="drv-focus-sub">Prix estimé : <b>${E(cur.cost)}</b> · ${cur.recipes.length>1?cur.recipes.length+' recettes':cur.recipes[0]}</p>
+           <div class="drv-focus-btns">
+             <button class="btn gold" data-act="driveopen" data-id="${cur.ing.id}">${cfg.search?`1. Chercher « ${cur.ing.name} » sur ${cfg.name} ↗`:`1. Copier « ${cur.ing.name} » & ouvrir ${cfg.name} ↗`}</button>
+             <button class="btn drv-ok" data-act="drivedone" data-id="${cur.ing.id}">2. C’est dans mon panier → Suivant ✓</button>
+             <button class="drv-skip" data-act="driveskip" data-id="${cur.ing.id}">J’ai déjà cet article / Passer →</button>
+           </div>
+         </div>`
+      : `<div class="drv-done-card">
+           <h3>Panier Drive complet !</h3>
+           <p>Tous tes ${total} articles sont cochés. Il ne reste plus qu’à choisir ton créneau de retrait sur ${cfg.name}.</p>
+           <a class="btn primary" href="${cfg.home}" target="_blank" rel="noopener">Finaliser sur ${cfg.name} ↗</a>
+         </div>`);
   const bodyHtml=driveTab==='guide'
-    ? `<div class="drv-slide">
-         <img src="${s.img}" alt="${s.t}" loading="eager">
-         <h3>${s.t}</h3>
-         <p>${s.p}</p>
-         <div class="drv-nav">
-           <button class="chipbtn" data-act="drivestep" data-val="${Math.max(0,driveStep-1)}" ${driveStep===0?'disabled':''}>← Précédent</button>
-           <div class="drv-dots">${DRIVE_STEPS.map((_,i)=>`<button data-act="drivestep" data-val="${i}" aria-current="${i===driveStep}" aria-label="Étape ${i+1}"></button>`).join('')}</div>
-           <button class="chipbtn" data-act="drivestep" data-val="${Math.min(2,driveStep+1)}" ${driveStep===2?'disabled':''}>Suivant →</button>
-         </div>
-       </div>
-       <div class="drv-note"><b>${cfg.name} :</b> ${cfg.note}</div>`
+    ? `<div class="drv-steps-stack">${DRIVE_STEPS.map(s=>`<div class="drv-slide"><img src="${s.img}" alt="${s.t}" loading="lazy"><h3>${s.t}</h3><p>${s.p}</p></div>`).join('')}</div>
+       <div class="drv-note"><b>Astuce ${cfg.name} :</b> ${cfg.note}</div>`
     : `<div class="drv-prog">
          <div class="drv-prog-top"><span>Progression panier Drive</span><span>${done} / ${total} (${pct} %)</span></div>
          <div class="meter"><span style="width:${pct}%"></span></div>
        </div>
+       ${focusHtml}
        <div class="drv-tools">
-         <button class="chipbtn" data-act="drivecopy">${ICON.copy.replace('<svg','<svg width="14" height="14"')}Copier liste format Drive</button>
-         ${cfg.home?`<a class="chipbtn solid" href="${cfg.home}" target="_blank" rel="noopener">Ouvrir ${cfg.name} ↗</a>`:''}
+         <button class="chipbtn" data-act="drivecopy">${ICON.copy.replace('<svg','<svg width="14" height="14"')}Copier toute la liste</button>
+         ${cfg.home?`<a class="chipbtn" href="${cfg.home}" target="_blank" rel="noopener">Ouvrir ${cfg.name} ↗</a>`:''}
        </div>
-       <div class="drv-note">${cfg.note}</div>
        <div class="drv-list">${b.lines.map(l=>{
-         const isDone=!!S.checked[l.ing.id], isOp=!!driveOpened[l.ing.id];
-         return `<div class="drv-item ${isDone?'done':''} ${isOp&&!isDone?'opened':''}">
+         const isDone=!!S.checked[l.ing.id], isCur=l.ing.id===driveFocusId;
+         return `<div class="drv-item ${isDone?'done':''} ${isCur?'cur':''}" data-act="drivefocus" data-id="${l.ing.id}">
            <div class="drv-item-info"><b>${l.ing.name}</b><small>${buyText(l)} · ${E(l.cost)}</small></div>
            <div class="drv-item-act">
-             ${cfg.home?`<button class="chipbtn" data-act="driveopen" data-id="${l.ing.id}">${isOp?'Rouvrir ↗':'Chercher ↗'}</button>`:''}
-             <button class="chipbtn ${isDone?'':'solid'}" data-act="drivedone" data-id="${l.ing.id}">${isDone?'✓ Ajouté':'✓ Mis'}</button>
+             ${cfg.home?`<button class="chipbtn" data-act="driveopen" data-id="${l.ing.id}">Chercher ↗</button>`:''}
+             <button class="chipbtn ${isDone?'':'solid'}" data-act="drivedone" data-id="${l.ing.id}">${isDone?'✓ Ajouté':'✓'}</button>
            </div>
          </div>`;
        }).join('')}</div>`;
   const footHtml=driveTab==='guide'
-    ? `<button class="btn" data-act="closemodal">Fermer</button><button class="btn primary" data-act="drivetab" data-val="fill">Remplir mon panier Drive${ICON.arrow}</button>`
-    : `<button class="btn" data-act="drivetab" data-val="guide">Revoir le guide</button><button class="btn primary" data-act="closemodal">Terminer</button>`;
+    ? `<button class="btn" data-act="closemodal">Fermer</button><button class="btn primary" data-act="drivetab" data-val="fill">C’est parti, remplir (${done}/${total})${ICON.arrow}</button>`
+    : `<button class="btn" data-act="drivetab" data-val="guide">Mode d’emploi</button><button class="btn primary" data-act="closemodal">Terminer</button>`;
   m.innerHTML=`<div class="rm-top" id="rmdrag"><span class="rm-handle" aria-hidden="true"></span><button class="rm-x" data-act="closemodal" aria-label="Fermer">×</button></div>
     <div class="rm-body" tabindex="-1">
       <div class="drv-box">
@@ -2626,8 +2692,8 @@ function renderDriveModal(){
           <h2>Remplis ton panier Drive pas à pas</h2>
         </div>
         <div class="drv-tabs" role="tablist">
-          <button role="tab" aria-selected="${driveTab==='guide'}" data-act="drivetab" data-val="guide">Guide en images (3 étapes)</button>
-          <button role="tab" aria-selected="${driveTab==='fill'}" data-act="drivetab" data-val="fill">Remplir (${done}/${total})</button>
+          <button role="tab" aria-selected="${driveTab==='fill'}" data-act="drivetab" data-val="fill">Mode guidé (${done}/${total})</button>
+          <button role="tab" aria-selected="${driveTab==='guide'}" data-act="drivetab" data-val="guide">Mode d’emploi</button>
         </div>
         ${bodyHtml}
       </div>
@@ -2635,14 +2701,17 @@ function renderDriveModal(){
     <div class="rm-foot">${footHtml}</div>`;
   bindSheetSwipe(m);
 }
-function openDriveAssistant(tab='guide'){
+function openDriveAssistant(tab){
   haptic(10);
-  driveTab=tab; driveStep=0;
+  let seen=false; try{seen=localStorage.getItem('caddie-drive-seen')==='1';}catch(e){}
+  driveTab=tab||(seen?'fill':'guide');
+  driveFocusId='';
   track('drive_assistant_opened',{store:S.prefs.store,mode:S.prefs.mode});
   const m=$('#rmodal');
   m.classList.remove('closing'); m.style.transform=''; m.style.transition='';
   renderDriveModal();
   if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
+  const body=m.querySelector('.rm-body'); if(body) body.scrollTop=0;
 }
 function openRegenModal(){
   haptic(10);
@@ -2817,15 +2886,23 @@ document.addEventListener('click',e=>{
     case 'sharelist': return shareOrCopy('Ma liste de courses Caddie',listText(),'Liste copiée !','list');
     case 'sharerec': return shareOrCopy('Mes recettes Caddie',recipesText(),'Recettes copiées !','recipes');
     case 'noelcard': return openNoelCardModal();
-    case 'drive': return openDriveAssistant('guide');
-    case 'drivetab': haptic(7); driveTab=val; renderDriveModal(); return;
-    case 'drivestep': haptic(6); driveStep=Math.max(0,Math.min(2,+val)); renderDriveModal(); return;
+    case 'drive': return openDriveAssistant();
+    case 'drivetab': {haptic(7); driveTab=val; if(val==='fill'){try{localStorage.setItem('caddie-drive-seen','1');}catch(e){}} renderDriveModal(); const mb=$('#rmodal .rm-body'); if(mb) mb.scrollTop=0; return;}
+    case 'drivefocus': haptic(6); driveFocusId=id; renderDriveModal(); return;
+    case 'driveskip': {
+      haptic(7);
+      const b=basket(S.sel,p.people);
+      const nxt=nextDriveItem(b.lines,id);
+      driveFocusId=nxt?nxt.ing.id:'';
+      renderDriveModal();
+      return;
+    }
     case 'drivecopy': return copyText(driveListText(),'Liste format Drive copiée !','drive_list');
     case 'driveopen': {
       haptic(8);
       const g=ING[id]; if(!g) return;
       const cfg=DRIVE_CFG[p.store]||DRIVE_CFG.leclerc;
-      driveOpened[id]=true;
+      driveOpened[id]=true; driveFocusId=id;
       const url=cfg.search?cfg.search(g.name):(cfg.home||'https://www.leclercdrive.fr/');
       if(!cfg.search&&navigator.clipboard){navigator.clipboard.writeText(g.name).catch(()=>{}); flash(`« ${g.name} » copié — colle-le dans ${cfg.name} !`);}
       window.open(url,'_blank','noopener');
@@ -2835,11 +2912,13 @@ document.addEventListener('click',e=>{
     }
     case 'drivedone': {
       haptic(10);
-      if(S.checked[id]) delete S.checked[id]; else S.checked[id]=true;
+      const wasDone=!!S.checked[id];
+      if(wasDone) delete S.checked[id]; else S.checked[id]=true;
       save();
       const cb=document.querySelector(`input[data-act="check"][data-id="${id}"]`);
       if(cb){cb.checked=!!S.checked[id]; const row=cb.closest('.row'); if(row) row.classList.toggle('done',cb.checked); updateChecked();}
       const b=basket(S.sel,p.people);
+      if(!wasDone){const nxt=nextDriveItem(b.lines,id); driveFocusId=nxt?nxt.ing.id:'';}
       if(b.lines.every(l=>S.checked[l.ing.id])){celebrate(); flash('Panier Drive complet !');}
       renderDriveModal();
       return;

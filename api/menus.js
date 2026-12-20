@@ -248,9 +248,10 @@ function buildPrompt(p) {
     'Règles strictes :',
     '- Tu utilises UNIQUEMENT les ingrédients de la liste fournie, avec leur identifiant exact.',
     '- RÈGLE CRITIQUE DES QUANTITÉS : chaque qty est STRICTEMENT POUR 1 SEULE PERSONNE (1 portion individuelle), JAMAIS pour toute la tablée ! Exemples pour 1 personne : viande/poisson en plat = 150 à 180 g ; Saint-Jacques/saumon/crevettes en entrée = 70 à 100 g ; foie gras = 50 g ; légumes/accompagnement = 150 à 220 g ; chocolat = 35 à 55 g ; mascarpone/crème = 35 à 65 g/ml ; beurre = 15 à 30 g ; œufs = 0.5 ou 1. Ne dépasse JAMAIS 250 g pour un seul ingrédient.',
+    '- STRUCTURE OBLIGATOIRE D’UN VRAI PLAT COMPLET (Semaine ET Plat de fête Noël) : un plat principal NE DOIT JAMAIS être uniquement une viande ou un poisson + une sauce ! Chaque plat principal DOIT impérativement contenir : (1) l’élément principal (viande, poisson, œufs, fromage, tofu ou légumineuses) + (2) AU MOINS UN accompagnement consistant (féculent et/ou légume : pommes de terre, patate douce, riz, pâtes, gnocchis, polenta, quinoa, marrons, poêlée de légumes, haricots verts, poireaux, carottes, fenouil, champignons, gratin…) + (3) une sauce ou touche aromatique. Exemple interdit : « Bavette sauce au vin blanc et échalotes » seule. Exemple attendu : « Bavette poêlée sauce aux échalotes, écrasé de patate douce et haricots verts ».',
     isNoel
-      ? '- Chaque recette de Noël est complète et soignée : 4 à 7 ingrédients (base + garniture + sauce ou finition festive). Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, herbes fraîches, etc. qui sont dans la liste).'
-      : '- Chaque recette a 3 à 7 ingrédients. Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, etc. qui sont dans la liste).',
+      ? '- Chaque recette de Noël est complète, équilibrée et cohérente : 4 à 7 ingrédients (Entrée = base + garniture/croquant ; Plat = protéine + accompagnement consistant + sauce ; Dessert = vrai dessert gourmand équilibré). Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, herbes fraîches, etc. qui sont dans la liste).'
+      : '- Chaque recette a 4 à 7 ingrédients formant un vrai repas complet (jamais juste une viande + une sauce sans accompagnement). Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, etc. qui sont dans la liste).',
     isNoel
       ? `- Tu génères EXACTEMENT 9 recettes : 3 entrées ("course":"entree"), 3 plats principaux de fête ("course":"plat") et 3 desserts festifs ("course":"dessert"), TOUTES avec des quantités POUR 1 SEULE PERSONNE. Repères de coût pour 1 personne : Entrée ~${Math.round(perGuest * 0.25 * 10) / 10} €, Plat ~${Math.round(perGuest * 0.50 * 10) / 10} €, Dessert ~${Math.round(perGuest * 0.20 * 10) / 10} €. Réutilise les bases communes (beurre, crème, échalotes, vin blanc, herbes) entre les services.`
       : '- Recettes réalisables en 15 à 60 minutes, avec un nom de plat clair en français. Les recettes sont toutes différentes, avec au plus deux plats ayant la même base (pâtes, riz ou pommes de terre).',
@@ -427,6 +428,27 @@ function extractJson(text) {
 }
 
 const GARNISH_PROTEINS = new Set(['lardons', 'poitrinefumee', 'bacon', 'jamboncru', 'jambon', 'pancetta', 'chorizo', 'anchois', 'oeufstruite', 'foiegras', 'saumonfume', 'truitefumee', 'surimi', 'rillettes', 'nuocmam']);
+const AROMATICS_ONLY = new Set(['oignons', 'oignonrouge', 'echalote', 'cebette', 'ail', 'citron', 'citronvert', 'persil', 'coriandre', 'basilic', 'ciboulette', 'menthe', 'thym', 'romarin', 'gingembre', 'pimentfrais']);
+const STARCH_SIDES = new Set(['pates', 'tagliatelles', 'gnocchis', 'lasagnes', 'nouillesriz', 'udon', 'ramen', 'riz', 'rizbasmati', 'rizarborio', 'rizcomplet', 'quinoa', 'boulgour', 'ble', 'semoule', 'polenta', 'floconsavoine', 'lentilles', 'lentcorail', 'lentbeluga', 'poischiches', 'harirouges', 'hariblancs', 'flageolets', 'poiscasses', 'mais', 'chataignes', 'tortilla', 'painburger', 'painpita', 'naan', 'painmie', 'baguette', 'patefeuil', 'patebrisee', 'patepizza', 'bricks', 'blinis', 'artichauts', 'cepessecs']);
+
+function isSubstantialSide(id) {
+  const g = INGREDIENTS[id];
+  if (!g) return false;
+  if (STARCH_SIDES.has(id)) return true;
+  if (g.rayon === 'legumes' && !AROMATICS_ONLY.has(id)) return true;
+  if (g.rayon === 'surgeles' && g.d !== 'poisson' && !['fruitsrouges', 'manguesurg'].includes(id)) return true;
+  return false;
+}
+
+function cleanStepIds(text, ids) {
+  let out = text;
+  for (const id of ids) {
+    if (id.length >= 6 && out.includes(id)) {
+      out = out.replace(new RegExp(`\\b${id}\\b`, 'g'), INGREDIENTS[id].name.toLowerCase());
+    }
+  }
+  return out;
+}
 
 function convert(raw, prefs) {
   if (!raw || typeof raw !== 'object') return null;
@@ -453,8 +475,10 @@ function convert(raw, prefs) {
   }
   const ids = Object.keys(i);
   if (ids.length < 2 || ids.length > 8) return null;
+  // Un plat principal (Semaine ou Plat de fête Noël) doit impérativement avoir au moins un accompagnement (légume ou féculent), jamais juste viande + sauce !
+  if ((prefs.mode !== 'noel' || course === 'plat') && !ids.some(isSubstantialSide)) return null;
   const clean = x => String(x || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim();
-  const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(x => clean(x).slice(0, 420)).filter(x => x.length >= 5).slice(0, 9);
+  const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(x => cleanStepIds(clean(x), ids).slice(0, 420)).filter(x => x.length >= 5).slice(0, 9);
   if (steps.length < 2) return null;
   const tip = clean(raw.tip || '').slice(0, 240);
   const pq = clean(raw.photoQuery || '').replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
