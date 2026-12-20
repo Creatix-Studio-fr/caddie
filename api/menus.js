@@ -137,6 +137,7 @@ function tooMany(ip) {
 function cleanPrefs(p) {
   p = p && typeof p === 'object' ? p : {};
   const num = (v, min, max, def) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def; };
+  const cleanTxt = (v, max) => String(v || '').replace(/<[^>]*>/g, '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
   const mode = p.mode === 'noel' ? 'noel' : 'semaine';
   return {
     mode,
@@ -147,6 +148,9 @@ function cleanPrefs(p) {
     tastes: (Array.isArray(p.tastes) ? p.tastes : []).filter(x => TASTE_LABELS[x]).slice(0, 12),
     avoid: (Array.isArray(p.avoid) ? p.avoid : []).filter(x => AVOID_TEST[x]).slice(0, 15),
     equip: Array.isArray(p.equip) ? [...new Set(p.equip.filter(x => EQUIP_IDS.includes(x)))] : DEFAULT_EQUIP,
+    note: cleanTxt(p.note, 280),
+    feedback: cleanTxt(p.feedback, 280),
+    avoidNames: (Array.isArray(p.avoidNames) ? p.avoidNames : []).map(x => cleanTxt(x, 80)).filter(Boolean).slice(0, 16),
     prices: {}
   };
 }
@@ -182,7 +186,8 @@ function cacheKeyOf(p) {
     pm: Math.min(40, Math.max(0.5, bucket)),
     t: [...p.tastes].sort(),
     a: [...p.avoid].sort(),
-    e: [...p.equip].sort()
+    e: [...p.equip].sort(),
+    n: p.note || ''
   });
 }
 
@@ -250,14 +255,15 @@ function buildPrompt(p) {
       ? `- Tu génères EXACTEMENT 9 recettes : 3 entrées ("course":"entree"), 3 plats principaux de fête ("course":"plat") et 3 desserts festifs ("course":"dessert"), TOUTES avec des quantités POUR 1 SEULE PERSONNE. Repères de coût pour 1 personne : Entrée ~${Math.round(perGuest * 0.25 * 10) / 10} €, Plat ~${Math.round(perGuest * 0.50 * 10) / 10} €, Dessert ~${Math.round(perGuest * 0.20 * 10) / 10} €. Réutilise les bases communes (beurre, crème, échalotes, vin blanc, herbes) entre les services.`
       : '- Recettes réalisables en 15 à 60 minutes, avec un nom de plat clair en français. Les recettes sont toutes différentes, avec au plus deux plats ayant la même base (pâtes, riz ou pommes de terre).',
     '- Tu n’utilises QUE le matériel de cuisine disponible indiqué par la personne, jamais un autre appareil.',
-    '- Chaque recette a 3 à 6 étapes courtes (une phrase, 25 mots maximum), claires avec températures et durées. Elles citent les ingrédients par leur nom, sans identifiant.',
+    '- Chaque recette a 5 à 7 étapes détaillées et pédagogiques (1 à 2 phrases claires par étape, 15 à 45 mots) : précise les découpes, la puissance du feu ou la température du four (°C), les durées exactes, les repères visuels de cuisson (doré, fondant, nappé) et l’assaisonnement. Cite les ingrédients par leur nom, sans identifiant.',
+    '- Ajoute un champ « tip » (1 phrase concrète, 25 mots max : astuce de chef, préparation à l’avance ou idée de dressage).',
     '- « prep » = minutes de préparation, « cook » = minutes de cuisson. « equipment » liste uniquement les identifiants du matériel utilisé.',
-    '- Tu respectes strictement les aliments à éviter.',
+    '- Tu respectes strictement les aliments à éviter et les éventuelles consignes libres de la personne (tout en restant dans le catalogue fourni et le matériel disponible).',
     tierGuidance,
     live.length ? '- Les prix des paquets sont des prix réels relevés récemment pour l’enseigne choisie : fie-toi à eux.' : '- Les prix des paquets sont des estimations.',
     isNoel
-      ? '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","course":"entree|plat|dessert","prep":15,"cook":20,"equipment":["four"],"tags":["festif"],"ingredients":[{"id":"...","qty":80}],"steps":["..."]}]}, sans aucun texte autour.'
-      : '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","prep":10,"cook":20,"equipment":["plaques"],"tags":["..."],"ingredients":[{"id":"...","qty":100}],"steps":["..."]}]}, sans aucun texte autour.',
+      ? '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","course":"entree|plat|dessert","prep":15,"cook":20,"equipment":["four"],"tags":["festif"],"tip":"...","ingredients":[{"id":"...","qty":80}],"steps":["..."]}]}, sans aucun texte autour.'
+      : '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","prep":10,"cook":20,"equipment":["plaques"],"tags":["..."],"tip":"...","ingredients":[{"id":"...","qty":100}],"steps":["..."]}]}, sans aucun texte autour.',
     `- Tags possibles : ${AI_TAGS.join(', ')}.`
   ].join('\n');
 
@@ -271,6 +277,9 @@ function buildPrompt(p) {
       : `Objectif de coût : environ ${perMeal} € par personne et par repas (niveau ${tier}).`,
     p.tastes.length ? `Envies : ${p.tastes.map(t => TASTE_LABELS[t]).join(', ')}.` : 'Envies : aucune préférence, varie les plaisirs.',
     p.avoid.length ? `À éviter absolument : ${p.avoid.map(a => AVOID_LABELS[a]).join(' ; ')}.` : 'À éviter : rien.',
+    p.note ? `Note libre / consigne particulière de la personne : ${p.note}.` : '',
+    p.feedback ? `RETOUR SUR LA PROPOSITION PRÉCÉDENTE (la personne a demandé à recomposer — corrige impérativement cela) : ${p.feedback}.` : '',
+    p.avoidNames.length ? `Recettes déjà proposées à NE PAS répéter : ${p.avoidNames.join(' ; ')}.` : '',
     deals.length ? `Bons plans du moment : ${deals.map(id => INGREDIENTS[id].name + ' (' + id + ')').join(', ')}.` : '',
     dear.length ? `Plus chers que d'habitude : ${dear.map(id => INGREDIENTS[id].name + ' (' + id + ')').join(', ')}.` : '',
     '',
@@ -287,6 +296,7 @@ function buildSchema(isNoel) {
     cook: { type: 'integer' },
     equipment: { type: 'array', items: { type: 'string', enum: EQUIP_IDS } },
     steps: { type: 'array', items: { type: 'string' } },
+    tip: { type: 'string' },
     tags: { type: 'array', items: { type: 'string' } },
     ingredients: {
       type: 'array',
@@ -443,8 +453,9 @@ function convert(raw, prefs) {
   const ids = Object.keys(i);
   if (ids.length < 2 || ids.length > 8) return null;
   const clean = x => String(x || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim();
-  const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(x => clean(x).slice(0, 280)).filter(x => x.length >= 5).slice(0, 8);
+  const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(x => clean(x).slice(0, 420)).filter(x => x.length >= 5).slice(0, 9);
   if (steps.length < 2) return null;
+  const tip = clean(raw.tip || '').slice(0, 240);
   const equipment = [...new Set((Array.isArray(raw.equipment) ? raw.equipment : []).map(String))];
   if (equipment.some(e => !EQUIP_IDS.includes(e) || !prefs.equip.includes(e))) return null;
   const hasPC = raw.prep != null || raw.cook != null;
@@ -461,6 +472,7 @@ function convert(raw, prefs) {
     g: [...new Set([...metas.flatMap(m => m.t), ...(Array.isArray(raw.tags) ? raw.tags : []).filter(x => AI_TAGS.includes(x))])],
     i, ids
   };
+  if (tip.length >= 6) r.tip = tip;
   if (course) { r.course = course; r.noel = true; }
   if (prefs.avoid.some(a => AVOID_TEST[a](r))) return null;
   const id = 'ia-' + crypto.createHash('sha1').update((course || '') + name + JSON.stringify(i)).digest('hex').slice(0, 10);
@@ -486,7 +498,7 @@ async function handler(req, res) {
   try { if (typeof body === 'string') body = JSON.parse(body); } catch (e) { return res.status(400).json({ error: 'json' }); }
   const prefs = cleanPrefs(body && body.prefs);
   prefs.prices = cleanPrices(body && body.prices, prefs.store);
-  const wantsFresh = !!(body && body.fresh);
+  const wantsFresh = !!(body && body.fresh) || !!prefs.feedback || !!prefs.avoidNames.length;
   const ckey = cacheKeyOf(prefs);
 
   if (!wantsFresh) {

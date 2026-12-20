@@ -401,8 +401,25 @@ button{cursor:pointer;touch-action:manipulation;user-select:none}
 .rcard{
   background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 20px;
   display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:0 1px 2px rgba(13,31,22,.03);
-  transition:transform .25s var(--spring),box-shadow .25s var(--ease-out),border-color .2s;
+  transition:transform .25s var(--spring),box-shadow .25s var(--ease-out),border-color .2s;overflow:hidden;
 }
+.rcard-img{position:relative;margin:-18px -20px 4px;aspect-ratio:16/10;background:var(--surface-2);overflow:hidden}
+.rcard-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease-out)}
+.rcard:hover .rcard-img img{transform:scale(1.04)}
+.rcard-img::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,20,15,.52) 0%,transparent 48%);pointer-events:none}
+.img-cap{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10.5px;font-weight:600;letter-spacing:.03em;color:rgba(255,255,255,.9);background:rgba(10,20,16,.58);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:3px 8px;border-radius:999px}
+.rd-hero{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/10;background:var(--surface-2)}
+.rd-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.rd-img-note{font-size:12px;color:var(--muted);margin-top:6px;font-style:italic}
+.rd-tip{background:color-mix(in srgb,var(--gold) 12%,var(--surface-2));border:1px solid color-mix(in srgb,var(--gold) 36%,var(--line));border-radius:16px;padding:13px 15px;font-size:14.5px;line-height:1.45}
+.rd-tip b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold-ink);margin-bottom:3px}
+.note-wrap{display:grid;gap:14px;max-width:620px}
+.note-ta{width:100%;min-height:118px;resize:vertical;border:1.5px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);font:500 16px/1.45 var(--f-body);padding:14px 16px;transition:border-color .2s,box-shadow .2s}
+.note-ta:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 4px var(--soft)}
+.note-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.regen-box{display:grid;gap:14px}
+.regen-box h2{font-size:clamp(22px,5vw,28px);line-height:1.15}
+.regen-box .note-ta{min-height:90px}
 .rcard.noel-rcard{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
 .rcard:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--brand)}
 .rcard:active{transform:scale(.985)}
@@ -670,7 +687,7 @@ details.rdet>.rd{padding:4px 20px 20px}
   .noel-banner .btn{width:100%}
 
   .cards{grid-template-columns:1fr;gap:11px}
-  .rcard{padding:15px 16px;border-radius:18px;gap:8px} .rcard h3{font-size:18px} .cost{font-size:20px}
+  .rcard{padding:15px 16px;border-radius:18px;gap:8px} .rcard-img{margin:-15px -16px 2px} .rcard h3{font-size:18px} .cost{font-size:20px}
   .rows{padding:0 13px;border-radius:18px}
   .row{gap:2px 12px;padding-block:12px;min-height:56px} .nm b{font-size:15.5px} .rt b{font-size:14.5px}
   .tabs{max-width:100%;margin-bottom:14px}
@@ -1190,10 +1207,60 @@ function registerRecipe(o){
   if(['entree','plat','dessert'].includes(o.course)){r.course=o.course; r.noel=true;}
   r.p=Math.min(r.t,Math.max(0,Math.round(+o.p)||Math.min(10,r.t)));
   r.eq=(Array.isArray(o.eq)?o.eq:[]).filter(x=>EQUIP_NAME[x]).slice(0,8);
-  r.s=(Array.isArray(o.s)?o.s:[]).map(x=>String(x||'').replace(/[<>]/g,'').trim().slice(0,300)).filter(x=>x.length>=5).slice(0,10);
+  r.s=(Array.isArray(o.s)?o.s:[]).map(x=>String(x||'').replace(/[<>]/g,'').trim().slice(0,420)).filter(x=>x.length>=5).slice(0,10);
+  if(o.tip){const tp=String(o.tip).replace(/[<>]/g,'').trim().slice(0,240); if(tp.length>=6) r.tip=tp;}
   r.ing=Object.entries(i).map(([k,q])=>[ING[k],q]);
   REC.push(r); REC_BY[id]=r; return id;
 }
+
+/* Banque d'images culinaires locale (16 visuels WebP libres — Wikimedia Commons) + astuces de chef */
+const DISH_BASE='assets/dishes/';
+function dishPhoto(r){
+  if(!r) return DISH_BASE+'veggie_eggs.webp';
+  const ids=Object.keys(r.i||{});
+  const nm=(r.n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const hasAny=arr=>arr.some(k=>ids.includes(k));
+  if(r.course==='dessert'||/buche|fondant|truffe|moelleux|mousse|tiramisu|verrine|tarte.*poir|poire.*choco|gateau/.test(nm)){
+    if(hasAny(['chocolat','chocolatlait','chocolatblanc','cacao'])&&!/poire|fraise|framboise|fruitsrouges|speculoos|tiramisu/.test(nm)) return DISH_BASE+'chocolate_dessert.webp';
+    if(/chocolat|buche|fondant|truffe/.test(nm)&&!/poire|tarte|verrine|fruits/.test(nm)) return DISH_BASE+'chocolate_dessert.webp';
+    return DISH_BASE+'fruit_dessert.webp';
+  }
+  if(hasAny(['foiegras'])||/foie gras|terrine/.test(nm)) return DISH_BASE+'foiegras.webp';
+  if(hasAny(['stjacques','crevettes','crevettessurg','gambas','huitres','moules','calamars','calamarssurg','crabe'])) return DISH_BASE+'seafood.webp';
+  if(r.d==='poisson'||hasAny(['saumon','saumonfume','cabillaud','dorade','bar','truite','truitefumee','thon','sardines','colinsurg','lieunoir'])) return DISH_BASE+'fish.webp';
+  if(/veloute|soupe|potage|creme de/.test(nm)) return DISH_BASE+'soup.webp';
+  if(hasAny(['patefeuil','patebrisee','patesablee','patepizza'])||/feuillete|quiche|tarte/.test(nm)) return DISH_BASE+'tart_pastry.webp';
+  if(hasAny(['curry','curryvert','curryrouge','laitcoco','cremecoco','udon','ramen','nouillesriz','saucesoja','teriyaki','harissa'])||/curry|wok|dahl|chili/.test(nm)) return DISH_BASE+'curry_wok.webp';
+  if(hasAny(['magret','cuissecanard','bavette','entrecote','rumsteck','rotiboeuf','coteagneau','sourisagneau'])) return DISH_BASE+'duck_beef.webp';
+  if(hasAny(['poulet','cuisses','pintade','chapondinde','dinde','aiguillettes','pilons','pouletentier'])) return DISH_BASE+'poultry.webp';
+  if(hasAny(['blanquette','filetmignon','escalopeveau','paupiette','rotiporc','boeufmijoter','saucisses','boudinblanc','boudinnoir'])) return DISH_BASE+'pork_stew.webp';
+  if(hasAny(['rizarborio'])||/risotto/.test(nm)||r.b==='riz') return DISH_BASE+'risotto.webp';
+  if(r.b==='pates'||hasAny(['tagliatelles','gnocchis','lasagnes'])) return DISH_BASE+'pasta.webp';
+  if(/gratin|hachis|puree|dauphinois/.test(nm)||r.b==='pdt') return DISH_BASE+'potatoes_gratin.webp';
+  if(hasAny(['quinoa','halloumi','avocat','lentilles','roquette','mache','salade','houmous'])||/salade|bol/.test(nm)) return DISH_BASE+'salad_bowl.webp';
+  return DISH_BASE+'veggie_eggs.webp';
+}
+const TIPS={
+  carbonara:'Hors du feu impératif au moment d’ajouter les œufs, sinon ils brouillent au lieu de former une crème.',
+  magretmiel:'Laisse reposer le magret 5 minutes sous papier alu avant de le trancher : la viande reste rosée et juteuse.',
+  risottocrev:'Ajoute le bouillon ou l’eau bien chaude louche par louche pour libérer l’amidon sans casser le grain.',
+  stjacquesriz:'Éponge bien les noix de Saint-Jacques au papier absorbant avant la poêle pour obtenir une croûte dorée.',
+  'noel-veloute':'Tu peux préparer ce velouté la veille : il sera encore plus parfumé réchauffé doucement le soir même.',
+  'noel-feuillete':'Dore le dessus avec un peu de lait ou de jaune d’œuf avant d’enfourner pour un feuilletage brillant.',
+  'noel-tartare':'Monte le tartare au dernier moment et garde le pain d’épices tiède pour le contraste chaud-froid.',
+  'noel-stjacques':'Saisis les Saint-Jacques à feu vif 1 min 30 par face maximum pour garder un cœur nacré et fondant.',
+  'noel-poulet':'Fais réduire la sauce 2 minutes à découvert en fin de cuisson pour qu’elle nappe bien la volaille.',
+  'noel-cabillaud':'Arrête la cuisson dès que la chair s’effeuille à la pointe du couteau pour un poisson moelleux.',
+  'noel-vege':'Pique légèrement le dessus du feuilleté pour laisser la vapeur s’échapper et garder une pâte croustillante.',
+  'noel-magret':'Conserve la graisse de canard fondue : parfaite pour faire dorer des pommes de terre le lendemain.',
+  'noel-poires':'Verse la sauce chocolat chaude à table devant tes invités pour un effet bistro de fête garanti.',
+  'noel-verrine':'Prépare les verrines 2 à 3 heures avant et garde-les au frais pour que le pain d’épices s’imbibe.',
+  'noel-tarte':'Sers tiède dès la sortie du four avec quelques éclats de noix torréfiées 2 minutes à sec.',
+  'noel-fondant':'Respecte bien 10 à 12 min de cuisson : le centre doit rester légèrement tremblotant en sortant du four.',
+  'noel-foiegras':'Sors le foie gras 10 minutes avant de servir et passe la lame du couteau sous l’eau chaude entre chaque tranche.',
+  'noel-pintade':'Arrose les suprêmes de sauce forestière juste avant de servir pour préserver le croustillant de la peau.',
+  'noel-tiramisu':'Idéal à préparer le matin même : 4 heures au frais rendent la crème mascarpone ferme et onctueuse.'
+};
 
 const STORES=[
   {id:'leclerc',n:'E.Leclerc',k:1},{id:'intermarche',n:'Intermarché',k:1.04},{id:'auchan',n:'Auchan',k:1.06},
@@ -1248,7 +1315,7 @@ const COURSES_ORDER=['entree','plat','dessert'];
 
 /* ---------- État ---------- */
 const KEY='caddie-v2';
-const defaults={mode:'semaine',people:2,meals:6,budget:40,store:'leclerc',tastes:[],avoid:[],equip:['plaques','four','micro'],place:null};
+const defaults={mode:'semaine',people:2,meals:6,budget:40,store:'leclerc',tastes:[],avoid:[],equip:['plaques','four','micro'],note:'',place:null};
 const sigNow=()=>JSON.stringify(S.prefs);
 let S={prefs:{...defaults},sel:[],pool:[],sig:'',checked:{},step:'intro',extra:[],prices:null};
 try{
@@ -1534,8 +1601,8 @@ function toggleTheme(){
 /* ---------- Navigation dynamique (Mode Semaine vs Mode Noël) ---------- */
 function seqNow(){
   return isNoel()
-    ? ['people','budget','store','tastes','avoid','equip','recap','menu','courses']
-    : ['people','meals','budget','store','tastes','avoid','equip','recap','menu','courses'];
+    ? ['people','budget','store','tastes','avoid','equip','note','recap','menu','courses']
+    : ['people','meals','budget','store','tastes','avoid','equip','note','recap','menu','courses'];
 }
 function prevStepOf(s){
   const seq=seqNow(), i=seq.indexOf(s);
@@ -1546,8 +1613,8 @@ function nextStepOf(s){
   const seq=seqNow(), i=seq.indexOf(s);
   return (i>-1&&i<seq.length-1)?seq[i+1]:null;
 }
-const EDITABLE=['people','meals','budget','store','tastes','avoid','equip'];
-let busy=false, editing=false, shown=0, shownPct=0, fresh=null, drawerOpen=false, fallbackText='', coursesTab='liste', hideChecked=false, forceFreshAI=false, tipTimer=null, noelCardTitle='Réveillon de Noël';
+const EDITABLE=['people','meals','budget','store','tastes','avoid','equip','note'];
+let busy=false, editing=false, shown=0, shownPct=0, fresh=null, drawerOpen=false, fallbackText='', coursesTab='liste', hideChecked=false, forceFreshAI=false, pendingFeedback='', pendingAvoidNames=[], regenChips=[], tipTimer=null, noelCardTitle='Réveillon de Noël';
 
 const ICON={
   arrow:'<svg class="arr" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -1598,19 +1665,23 @@ const eqLabels=r=>(r.eq||[]).map(e=>Array.isArray(e)?e.map(x=>EQUIP_NAME[x]).joi
 function recipeDetail(r,head=true){
   const people=S.prefs.people, c=cost(r)*people, cook=Math.max(0,r.t-(r.p||0));
   const eq=eqLabels(r), has=(r.c||[]).map(x=>CONTAINS[x]).filter(Boolean);
+  const tip=r.tip||TIPS[r.id]||'';
+  const pplLabel=plural(people,isNoel()?'convive':'personne');
   return `<div class="rd">
-    ${head?`<div class="rd-head"><div class="meta">${r.course?`<span class="course-pill">${COURSE_LABEL[r.course]}</span>`:''}<span class="kind k-${r.d}">${KIND[r.d]}</span>${r.ai?`<span class="tag">${ICON.sparkle} IA</span>`:''}</div><h2>${r.n}</h2></div>`:''}
+    ${head?`<div><div class="rd-hero"><img src="${dishPhoto(r)}" alt="${r.n}" loading="lazy"><span class="img-cap">Illustration indicative</span></div><p class="rd-img-note">Visuel d’illustration indicatif — le rendu réel varie selon ta préparation.</p></div>
+    <div class="rd-head"><div class="meta">${r.course?`<span class="course-pill">${COURSE_LABEL[r.course]}</span>`:''}<span class="kind k-${r.d}">${KIND[r.d]}</span>${r.ai?`<span class="tag">${ICON.sparkle} IA</span>`:''}</div><h2>${r.n}</h2></div>`:''}
     <div class="rd-facts">
       <div class="fact"><small>Préparation</small><b>${r.p||0} min</b></div>
       <div class="fact"><small>Cuisson</small><b>${cook?cook+' min':'–'}</b></div>
       <div class="fact"><small>Total</small><b>${r.t} min</b></div>
       <div class="fact"><small>Pour ${people} pers.</small><b>${E(c)}</b></div>
     </div>
-    <div><h3>Ingrédients <span class="muted" style="font:500 14.5px var(--f-body)">pour ${people} ${plural(people,'personne')}</span></h3>
+    <div><h3>Ingrédients <span class="muted" style="font:500 14.5px var(--f-body)">pour ${people} ${pplLabel}</span></h3>
       <ul class="rd-ings">${r.ing.map(([g,q])=>`<li><span>${g.name}</span><span class="qty"><b>${qtyDetail(q*people,g)}</b><small>${qtyDetail(q,g)} / pers.</small></span></li>`).join('')}</ul>
       <p class="rd-note" style="margin-top:8px">Dans le placard : sel, poivre, huile, sucre, farine et épices de base.</p></div>
     ${eq.length?`<div><h3>Matériel</h3><div class="rd-eq">${eq.map(x=>`<span>${x}</span>`).join('')}</div></div>`:''}
-    <div><h3>Préparation</h3>${r.s&&r.s.length?`<ol class="rd-steps">${r.s.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`:'<p class="rd-note">Étapes indisponibles. Touche « Recomposer » pour en générer de nouvelles.</p>'}</div>
+    <div><h3>Préparation détaillée</h3>${r.s&&r.s.length?`<ol class="rd-steps">${r.s.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`:'<p class="rd-note">Étapes indisponibles. Touche « Recomposer » pour en générer de nouvelles.</p>'}</div>
+    ${tip?`<div class="rd-tip"><b>Astuce du chef</b>${tip}</div>`:''}
     ${has.length?`<p class="rd-note">Contient : ${has.join(', ')}.</p>`:''}
   </div>`;
 }
@@ -1872,6 +1943,22 @@ equip(){
      <p class="bad" style="margin-top:8px" id="equipwarn" ${!noel&&n===0?'':'hidden'}>Aucune recette ne correspond. Ajoute au moins des plaques ou un four.</p>`,
     `<button class="btn primary big" data-act="next" id="nextlabel" ${!noel&&n===0?'disabled':''}>Continuer${ICON.arrow}</button>`);
 },
+note(){
+  const p=S.prefs, noel=isNoel(), val=p.note||'';
+  const pills=noel
+    ? ['Préparable à l’avance','Adapté aux enfants','Entrée froide uniquement','Sans cuisson de dernière minute','Peu de vaisselle']
+    : ['Batch cooking le dimanche','Plats à emporter le midi','Riche en protéines','Adapté aux enfants','Peu de vaisselle'];
+  return step(noel?'Une consigne libre pour l’IA ?':'Une précision libre pour l’IA ?',
+    'Facultatif : ajoute tout ce qui n’était pas dans le quiz (ou touche « Passer »).',
+    `<div class="note-wrap">
+       <div class="grp" style="margin-bottom:0"><span class="lab">Idées rapides à toucher</span>
+         <div class="chips">${pills.map(tx=>`<button class="chip" data-act="notepill" data-val="${tx}" aria-pressed="${val.toLowerCase().includes(tx.toLowerCase())}">${tx}</button>`).join('')}</div>
+       </div>
+       <textarea id="freenote" class="note-ta" maxlength="280" placeholder="${noel?'Ex. Un invité n’aime pas le sucré-salé, j’aimerais une entrée préparable la veille…':'Ex. Je veux des plats faciles à réchauffer au travail, ou utiliser un reste de courgettes…'}">${val.replace(/</g,'&lt;')}</textarea>
+       <div class="note-foot"><span>Prise en compte directement par l’IA</span><span id="notecnt">${val.length} / 280</span></div>
+     </div>`,
+    `<button class="btn primary big" data-act="next" id="nextlabel">${val.trim()?'Continuer':'Passer'}${ICON.arrow}</button>`);
+},
 recap(){
   const p=S.prefs, noel=isNoel(), t=toneOf();
   const names=(list,all)=>list.length?list.map(v=>(all.find(x=>x[0]===v)||[0,v])[1]).join(', '):'Aucun';
@@ -1883,7 +1970,8 @@ recap(){
     ['Magasin',store().n+(S.prefs.place?' · '+S.prefs.place.label:''),'store'],
     [noel?'Style du Réveillon':'Envies',names(p.tastes,noel?NOEL_TASTES:ALL_TASTES),'tastes'],
     ['À éviter',names(p.avoid,noel?NOEL_AVOID:ALL_AVOID),'avoid'],
-    ['Matériel',names(p.equip,EQUIP),'equip']
+    ['Matériel',names(p.equip,EQUIP),'equip'],
+    ['Note libre IA',(p.note||'').trim()||'Aucune','note']
   ];
   return step(noel?'On vérifie ton Réveillon ?':'On vérifie ?','Touche « Modifier » pour ajuster un choix.',
     `<div class="recap">${rows.map(([l,v,s],i)=>`<div class="rrow" style="--i:${i}"><div><small>${l}</small><b>${v}</b></div><button class="edit" data-act="edit" data-val="${s}" aria-label="Modifier : ${l}">Modifier</button></div>`).join('')}</div>`,
@@ -1913,10 +2001,11 @@ menu(){
   const pool=S.pool||[], spare=cand.filter(r=>!S.sel.includes(r.id));
   const reserve=spare.filter(r=>pool.includes(r.id)), others=spare.filter(r=>!pool.includes(r.id));
   const card=(r,i,on)=>`<article class="rcard ${noel?'noel-rcard':''} ${on?'':'small'} ${fresh===r.id?'fresh':''}" data-act="open" data-id="${r.id}" style="--i:${i}">
+    <div class="rcard-img"><img src="${dishPhoto(r)}" alt="${r.n}" loading="lazy"><span class="img-cap">Illustration indicative</span></div>
     <div class="meta">${r.course?`<span class="course-pill">${COURSE_LABEL[r.course]}</span>`:''}<span class="kind k-${r.d}">${KIND[r.d]}</span>${r.ai?`<span class="tag">${ICON.sparkle} IA</span>`:''}${r.tier==='gourmet'&&!noel?'<span class="tag gold">Gourmet</span>':''}<span class="time">${ICON.clock}${r.t} min</span></div>
     <h3><button class="rlink" data-act="open" data-id="${r.id}">${r.n}</button></h3>
     <p class="ings">${r.ing.slice(0,4).map(([g])=>g.name.toLowerCase()).join(', ')}</p>
-    <span class="go">Voir la recette →</span>
+    <span class="go">Voir la recette détaillée →</span>
     <div class="foot"><span class="cost">${E(cost(r))}<small> / pers.</small></span><span class="btns">${on
       ?`${spare.length?`<button class="chipbtn" data-act="swap" data-id="${r.id}">Autre idée</button>`:''}${noel?'':`<button class="chipbtn danger" data-act="remove" data-id="${r.id}" aria-label="Retirer ${r.n}">Retirer</button>`}`
       :`<button class="chipbtn solid" data-act="add" data-id="${r.id}">+ Ajouter</button>`}</span></div></article>`;
@@ -2140,7 +2229,7 @@ function back(){
 }
 function begin(){
   if(S.sig===sigNow()&&S.sel.length) return go('menu',1);
-  forceFreshAI=false;
+  forceFreshAI=false; pendingFeedback=''; pendingAvoidNames=[];
   go('loading',1);
 }
 
@@ -2201,7 +2290,10 @@ async function getMenus(){
   if(AI_ENDPOINT){
     try{
       const ctrl=new AbortController(), to=setTimeout(()=>ctrl.abort(),58000);
-      const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefs:{...S.prefs,place:undefined},prices:livePricesForAI(),fresh:forceFreshAI}),signal:ctrl.signal});
+      const reqPrefs={...S.prefs,place:undefined};
+      if(pendingFeedback) reqPrefs.feedback=pendingFeedback;
+      if(pendingAvoidNames.length) reqPrefs.avoidNames=pendingAvoidNames;
+      const res=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefs:reqPrefs,prices:livePricesForAI(),fresh:forceFreshAI}),signal:ctrl.signal});
       clearTimeout(to);
       if(!res.ok) throw new Error('http '+res.status);
       const data=await res.json(), ids=[], kept=[];
@@ -2248,7 +2340,7 @@ async function runLoading(){
   const t0=performance.now();
   try{await Promise.race([ensurePrices(),new Promise(r=>setTimeout(r,25000))]);}catch(e){}
   try{await getMenus();}catch(e){generate();}
-  forceFreshAI=false;
+  forceFreshAI=false; pendingFeedback=''; pendingAvoidNames=[];
   const wait=reduced?250:Math.max(0,2200-(performance.now()-t0));
   setTimeout(()=>{if(S.step==='loading') go('menu',1)},wait);
 }
@@ -2370,6 +2462,35 @@ function openRecipe(id){
   const body=m.querySelector('.rm-body'); body.scrollTop=0; body.focus({preventScroll:true});
   bindSheetSwipe(m);
 }
+function openRegenModal(){
+  haptic(10);
+  regenChips=[];
+  const noel=isNoel();
+  const reasons=noel
+    ? ['Trop cher, réduire le coût','Trop basique, plus raffiné','Plus simple et rapide','Autres viandes ou poissons','Changer le dessert','Plus léger']
+    : ['Trop cher, réduire le coût','Trop basique, plus gourmand','Plus rapide à cuisiner','Autres viandes ou poissons','Plus de légumes','Moins d’ingrédients'];
+  const m=$('#rmodal');
+  m.classList.remove('closing'); m.style.transform=''; m.style.transition='';
+  m.innerHTML=`<div class="rm-top" id="rmdrag"><span class="rm-handle" aria-hidden="true"></span><button class="rm-x" data-act="closemodal" aria-label="Fermer">×</button></div>
+    <div class="rm-body" tabindex="-1">
+      <div class="regen-box">
+        <div>
+          <span class="tag" style="margin-bottom:8px">${ICON.refresh} Recomposer avec l’IA</span>
+          <h2>Qu’est-ce qui ne te convient pas ?</h2>
+          <p class="muted" style="margin-top:4px;font-size:15px">Dis-nous ce que tu veux changer : l’IA en tient compte et évite de te reproposer les mêmes plats.</p>
+        </div>
+        <div class="chips">${reasons.map(r=>`<button class="chip" data-act="regenpick" data-val="${r}" aria-pressed="false">${r}</button>`).join('')}</div>
+        <textarea id="regenmsg" class="note-ta" maxlength="240" placeholder="${noel?'Ex. Pas de canard, plutôt du poisson, et un dessert au chocolat…':'Ex. Moins de plats au four, plus de plats asiatiques, pas de champignons…'}"></textarea>
+      </div>
+    </div>
+    <div class="rm-foot">
+      <button class="btn" data-act="regennow" data-val="plain">Juste d’autres idées</button>
+      <button class="btn primary" data-act="regennow" data-val="feedback">Recomposer${ICON.arrow}</button>
+    </div>`;
+  if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
+  const body=m.querySelector('.rm-body'); body.scrollTop=0;
+  bindSheetSwipe(m);
+}
 function closeRecipe(){
   const m=$('#rmodal'); if(!m.open||m.classList.contains('closing')) return;
   if(reduced){typeof m.close==='function'?m.close():m.removeAttribute('open'); return;}
@@ -2475,7 +2596,37 @@ document.addEventListener('click',e=>{
       const row=el.closest('.row'); row.classList.toggle('done',el.checked); if(el.checked) burst(row.querySelector('.box')); updateChecked(); return;}
     case 'hidedone': {haptic(7); hideChecked=!hideChecked; el.setAttribute('aria-pressed',String(hideChecked)); const a=$('#aisles'); if(a) a.classList.toggle('hide-done',hideChecked); return;}
     case 'uncheckall': {haptic(8); S.checked={}; save(); document.querySelectorAll('input[data-act="check"]').forEach(i=>{i.checked=false; i.closest('.row').classList.remove('done');}); updateChecked(); flash('Liste réinitialisée'); return;}
-    case 'regen': haptic(10); track('menu_regenerated',{mode:p.mode,tier:budgetTier()}); S.sig=''; forceFreshAI=true; return go('loading',1);
+    case 'regen': return openRegenModal();
+    case 'regenpick': {
+      haptic(7); const i=regenChips.indexOf(val); if(i>-1) regenChips.splice(i,1); else regenChips.push(val);
+      el.setAttribute('aria-pressed',String(i===-1)); restart(el,'pop'); return;
+    }
+    case 'regennow': {
+      haptic(10);
+      const txt=(($('#regenmsg')||{}).value||'').trim();
+      const parts=val==='plain'?[]:[...regenChips,...(txt?[txt]:[])];
+      pendingFeedback=parts.join(' ; ').slice(0,280);
+      pendingAvoidNames=S.sel.map(id=>REC_BY[id]&&REC_BY[id].n).filter(Boolean);
+      closeRecipe();
+      track('menu_regenerated',{mode:p.mode,tier:budgetTier(),has_feedback:!!pendingFeedback});
+      S.sig=''; forceFreshAI=true; return go('loading',1);
+    }
+    case 'notepill': {
+      haptic(7);
+      const ta=$('#freenote'); if(!ta) return;
+      const cur=ta.value.trim();
+      if(cur.toLowerCase().includes(val.toLowerCase())){
+        ta.value=cur.replace(new RegExp('(,\\s*)?'+val.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'ig'),'').replace(/^,\s*/,'').trim();
+        el.setAttribute('aria-pressed','false');
+      }else{
+        ta.value=(cur?cur+', '+val:val).slice(0,280);
+        el.setAttribute('aria-pressed','true');
+      }
+      S.prefs.note=ta.value.trim(); save();
+      const nc=$('#notecnt'); if(nc) nc.textContent=`${ta.value.length} / 280`;
+      const nb=$('#nextlabel'); if(nb) nb.firstChild.textContent=S.prefs.note?'Continuer':'Passer';
+      restart(el,'pop'); return;
+    }
     case 'geo': return setPlace();
     case 'clearplace': S.prefs.place=null; save(); ensurePrices(); refresh(); return;
     case 'copy': return copyText(listText(),'Liste copiée !','list');
@@ -2503,6 +2654,11 @@ document.addEventListener('input',e=>{
     S.prefs.budget=v; save();
     const inp=$('#budget'); if(inp){inp.value=v; inp.style.setProperty('--len',String(v).length);}
     updateBudgetUI(true);
+  }else if(e.target.id==='freenote'){
+    const v=e.target.value.slice(0,280);
+    S.prefs.note=v.trim(); save();
+    const nc=$('#notecnt'); if(nc) nc.textContent=`${v.length} / 280`;
+    const nb=$('#nextlabel'); if(nb) nb.firstChild.textContent=S.prefs.note?'Continuer':'Passer';
   }
 });
 document.addEventListener('keydown',e=>{
