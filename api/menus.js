@@ -84,13 +84,21 @@ function ingForbidden(id, avoid) {
   return false;
 }
 
+const NOEL_LUXURY_ONLY = new Set(['foiegras', 'huitres', 'sourisagneau', 'rotiboeuf']);
+const NOEL_ECO_SKIP = new Set(['foiegras', 'huitres', 'stjacques', 'sourisagneau', 'chapondinde', 'pintade', 'magret', 'gambas', 'entrecote', 'rotiboeuf', 'cepessecs', 'oeufstruite']);
+
 function allowedIngredientIds(p, tier, dealsSet) {
   const isNoel = p.mode === 'noel';
   const base = IDS.filter(id => !ingForbidden(id, p.avoid));
   const filtered = base.filter(id => {
     const g = INGREDIENTS[id];
     if (dealsSet && dealsSet.has(id)) return true;
-    if (isNoel) return !NOEL_CASUAL_SKIP.has(id);
+    if (isNoel) {
+      if (NOEL_CASUAL_SKIP.has(id)) return false;
+      if (tier === 'eco') return !NOEL_ECO_SKIP.has(id);
+      if (tier === 'equilibre') return !NOEL_LUXURY_ONLY.has(id);
+      return true;
+    }
     if (tier === 'eco') return (g.tier === 'eco' || g.tier === 'std') && !SEMAINE_NOEL_ONLY.has(id);
     if (tier === 'equilibre') return !SEMAINE_NOEL_ONLY.has(id);
     return !['foiegras', 'huitres', 'oeufstruite', 'chapondinde', 'painepices'].includes(id);
@@ -139,7 +147,7 @@ function cleanPrices(raw, store) {
 function budgetTierOf(p) {
   if (p.mode === 'noel') {
     const perGuest = p.budget / Math.max(1, p.people);
-    return perGuest < 8 ? 'eco' : perGuest <= 18 ? 'equilibre' : 'gourmet';
+    return perGuest < 10 ? 'eco' : perGuest <= 22 ? 'equilibre' : 'gourmet';
   }
   const perMeal = p.budget / Math.max(1, p.meals * p.people);
   return perMeal <= 2.2 ? 'eco' : perMeal <= 4.5 ? 'equilibre' : 'gourmet';
@@ -216,7 +224,7 @@ function buildPrompt(p) {
     '- Les quantités sont PAR PERSONNE : en g ou ml pour les ingrédients en g ou ml, en nombre de pièces sinon (0,5 est possible).',
     '- Chaque recette a 3 à 7 ingrédients. Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, etc. qui sont dans la liste).',
     isNoel
-      ? '- Tu génères EXACTEMENT 9 recettes : 3 entrées ("course":"entree"), 3 plats principaux de fête ("course":"plat") et 3 desserts festifs ("course":"dessert"). Chaque plat doit avoir un nom élégant et appétissant en français.'
+      ? `- Tu génères EXACTEMENT 9 recettes : 3 entrées ("course":"entree"), 3 plats principaux de fête ("course":"plat") et 3 desserts festifs ("course":"dessert"). Chaque plat doit avoir un nom élégant et appétissant en français. TRÈS IMPORTANT POUR LE BUDGET : en magasin on achète des paquets entiers ; réutilise au maximum les mêmes ingrédients (beurre, crème, échalotes, vin blanc, marrons, légumes, chocolat) entre entrée, plat et dessert, et propose pour chaque service au moins 1 option maligne, 1 intermédiaire et 1 plus festive pour que le total des paquets achetés reste inférieur ou égal à ${p.budget} €.`
       : '- Recettes réalisables en 15 à 60 minutes, avec un nom de plat clair en français. Les recettes sont toutes différentes, avec au plus deux plats ayant la même base (pâtes, riz ou pommes de terre).',
     '- Tu n’utilises QUE le matériel de cuisine disponible indiqué par la personne, jamais un autre appareil.',
     '- Chaque recette a 3 à 6 étapes courtes (une phrase, 25 mots maximum), claires avec températures et durées. Elles citent les ingrédients par leur nom, sans identifiant.',

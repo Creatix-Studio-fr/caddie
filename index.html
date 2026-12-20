@@ -1304,7 +1304,7 @@ function perUnit(){
 }
 function budgetTier(){
   const u=perUnit();
-  if(isNoel()) return u<8?'eco':u<=18?'equilibre':'gourmet';
+  if(isNoel()) return u<10?'eco':u<=22?'equilibre':'gourmet';
   return u<=2.2?'eco':u<=4.5?'equilibre':'gourmet';
 }
 function toneOf(){
@@ -1369,16 +1369,18 @@ function evalSelection(pick,p,tier){
   const cnt={}; pick.forEach(r=>{cnt[r.b]=(cnt[r.b]||0)+1});
   const maxB=Math.max(2,Math.ceil(pick.length/3)); let pen=0;
   Object.keys(cnt).forEach(k=>{if(k!=='autre'&&cnt[k]>maxB) pen+=(cnt[k]-maxB)*5});
+  const overW=p.mode==='noel'?10.5:(tier==='eco'?7:4.5);
+  const aiBonus=p.mode==='noel'?pick.filter(r=>r.ai).length*2.2:0;
   if(tier==='eco'){
-    return over*7 + b.total*0.35 + b.count*0.45 - taste*0.7 + pen;
+    return over*overW + b.total*0.35 + b.count*0.45 - taste*0.7 - aiBonus + pen;
   }
   if(tier==='gourmet'){
     const target=p.budget*0.90;
     const under=Math.max(0,p.budget*0.76-b.total);
     const gourmetBonus=pick.filter(r=>r.tier==='gourmet'||cost(r)>=2.8).length*3.2;
-    return over*4.5 + Math.abs(b.total-target)*0.32 + under*0.9 - taste*0.8 - gourmetBonus + pen;
+    return over*overW + Math.abs(b.total-target)*0.32 + under*0.85 - taste*0.8 - gourmetBonus - aiBonus + pen;
   }
-  return over*4.5 + b.total*0.14 - taste*0.85 + pen;
+  return over*overW + b.total*0.14 - taste*0.85 - aiBonus + pen;
 }
 
 function chooseSet(cand,n){
@@ -1395,17 +1397,19 @@ function chooseNoelSet(cand){
   const p=S.prefs, tier=budgetTier();
   const byC={entree:[],plat:[],dessert:[]};
   cand.forEach(r=>{if(byC[r.course]) byC[r.course].push(r);});
-  const es=byC.entree, ps=byC.plat, ds=byC.dessert;
+  const es=byC.entree.length?byC.entree:[null];
+  const ps=byC.plat.length?byC.plat:[null];
+  const ds=byC.dessert.length?byC.dessert:[null];
   let best=null;
-  const tries=Math.min(400,Math.max(40,(es.length||1)*(ps.length||1)*(ds.length||1)*4));
-  for(let t=0;t<tries;t++){
-    const pick=[];
-    if(es.length) pick.push(sample(es,1)[0]);
-    if(ps.length) pick.push(sample(ps,1)[0]);
-    if(ds.length) pick.push(sample(ds,1)[0]);
-    if(!pick.length) break;
-    const obj=evalSelection(pick,p,tier);
-    if(!best||obj<best.obj) best={obj,ids:pick.map(r=>r.id)};
+  for(const e of es){
+    for(const pl of ps){
+      for(const d of ds){
+        const pick=[e,pl,d].filter(Boolean);
+        if(!pick.length) continue;
+        const obj=evalSelection(pick,p,tier)+(Math.random()*0.05);
+        if(!best||obj<best.obj) best={obj,ids:pick.map(r=>r.id)};
+      }
+    }
   }
   return best?best.ids:[];
 }
@@ -1787,7 +1791,7 @@ meals(){
 },
 budget(){
   const p=S.prefs, noel=isNoel(), u=perUnit(), t=toneOf();
-  const maxRef=noel?26:6.5;
+  const maxRef=noel?32:6.5;
   const pos=Math.min(97,Math.max(3,u/maxRef*100));
   const slMin=noel?20:10, slMax=noel?300:220, slStep=5;
   const slVal=Math.min(slMax,Math.max(slMin,Math.round(p.budget/slStep)*slStep));
@@ -2177,15 +2181,19 @@ async function getMenus(){
       if(ids.length){
         const candAI=ids.map(id=>REC_BY[id]);
         if(isNoel()){
-          const picked=chooseNoelSet(candAI);
-          const localFallback=activePool().filter(r=>!excluded(r)&&!picked.includes(r.id));
+          const localFallback=activePool().filter(r=>!excluded(r)&&!ids.includes(r.id));
+          let picked=chooseNoelSet(candAI);
           COURSES_ORDER.forEach(c=>{
             if(!picked.some(id=>REC_BY[id]&&REC_BY[id].course===c)){
               const fb=localFallback.find(r=>r.course===c); if(fb) picked.push(fb.id);
             }
           });
+          if(basket(picked,S.prefs.people).total>S.prefs.budget*1.04&&localFallback.length){
+            const mixed=chooseNoelSet([...candAI,...localFallback]);
+            if(mixed.length===3&&basket(mixed,S.prefs.people).total<basket(picked,S.prefs.people).total) picked=mixed;
+          }
           S.sel=picked.sort((a,b)=>COURSES_ORDER.indexOf(REC_BY[a].course)-COURSES_ORDER.indexOf(REC_BY[b].course));
-          S.pool=[...S.sel,...ids.filter(id=>!S.sel.includes(id)),...localFallback.map(r=>r.id)];
+          S.pool=[...S.sel,...ids.filter(id=>!S.sel.includes(id)),...localFallback.filter(r=>!S.sel.includes(r.id)).map(r=>r.id)];
         }else{
           const meals=S.prefs.meals;
           const picked=ids.length>meals?chooseSet(candAI,meals):ids.slice();
@@ -2264,7 +2272,7 @@ document.addEventListener('pointerdown',e=>{
 
 function updateBudgetUI(fromSlider=false){
   const p=S.prefs, noel=isNoel(), u=perUnit(), t=toneOf();
-  const maxRef=noel?26:6.5;
+  const maxRef=noel?32:6.5;
   countUp($('#per'),u,undefined,E,240);
   const dot=$('#dot'); if(dot) dot.style.left=Math.min(97,Math.max(3,u/maxRef*100))+'%';
   const tone=$('#tone'); if(tone) tone.innerHTML=`<b>${t.t}.</b> ${t.h}`;
