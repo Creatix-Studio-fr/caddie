@@ -212,35 +212,33 @@ function buildPrompt(p) {
     return `${id}|${g.name}|${unit}|${g.pack}=${price}€`;
   }).join('\n');
 
-  const minNoel = Math.round(p.budget * (tier === 'eco' ? 0.65 : tier === 'gourmet' ? 0.82 : 0.76));
-  const maxNoel = Math.round(p.budget * 0.98);
-  const targetNoel = Math.round((minNoel + maxNoel) / 2);
+  const minGuest = Math.round(perGuest * (tier === 'eco' ? 0.65 : tier === 'gourmet' ? 0.80 : 0.72) * 10) / 10;
+  const maxGuest = Math.round(perGuest * 0.96 * 10) / 10;
 
   const tierGuidance = tier === 'eco'
     ? (isNoel
-      ? `- MODE RÉVEILLON MALIN (petit budget) : propose un menu de fête chaleureux et bluffant avec des ingrédients abordables (pâte feuilletée, marrons, potimarron, volaille, boudin blanc, légumes d’hiver, poires, pommes, spéculoos, chocolat noir). Vise entre ${minNoel} € et ${maxNoel} € au total pour ${p.people} convives en mutualisant les paquets.`
+      ? `- MODE RÉVEILLON MALIN (petit budget) : propose un menu de fête chaleureux et bluffant avec des ingrédients abordables (pâte feuilletée, marrons, potimarron, volaille, boudin blanc, légumes d’hiver, poires, pommes, spéculoos, chocolat noir). Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) en mutualisant les mêmes ingrédients.`
       : '- MODE PETIT BUDGET / ANTI-INFLATION : réutilise au maximum les mêmes ingrédients de base d’une recette à l’autre (oignons, carottes, poireaux, chou, courges, pâtes, gnocchis, riz, boulgour, lentilles, œufs, tofu, pommes de terre) pour minimiser le nombre de paquets à acheter et éviter tout dépassement.')
     : tier === 'gourmet'
       ? (isNoel
-        ? `- MODE GRAND RÉVEILLON GASTRONOMIQUE (budget généreux) : la personne souhaite un vrai repas de fête raffiné qui exploite son budget ! Vise STRICTEMENT entre ${minNoel} € et ${maxNoel} € au total pour ${p.people} convives (cible ~${targetNoel} €) avec les produits nobles du catalogue (foie gras, huîtres, Saint-Jacques, saumon fumé, gambas, magret de canard, pintade, chapon/dinde festive, souris d’agneau, cèpes, champignons forestiers, marrons, confit de figues, mascarpone, chocolat, fruits rouges) et de belles garnitures + sauces maison.`
+        ? `- MODE GRAND RÉVEILLON GASTRONOMIQUE (budget généreux) : la personne souhaite un vrai repas de fête raffiné qui exploite son budget ! Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) avec les produits nobles du catalogue (foie gras, huîtres, Saint-Jacques, saumon fumé, gambas, magret de canard, pintade, chapon/dinde festive, souris d’agneau, cèpes, champignons forestiers, marrons, confit de figues, mascarpone, chocolat, fruits rouges) et de belles garnitures + sauces maison.`
         : `- MODE GOURMET / BUDGET LARGE : la personne a un budget confortable et veut se faire plaisir avec des plats sophistiqués ! NE fais PAS des plats trop bon marché : vise 80 % à 95 % de ${perMeal} €/repas/pers. avec les produits raffinés du catalogue (magret, entrecôte, rumsteck, veau, agneau, filet mignon, dorade, bar, saumon, gambas, Saint-Jacques, burrata, comté, reblochon, halloumi, asperges, pleurotes, shiitake, risotto arborio, noisettes, pignons, vins, herbes fraîches) et des sauces maison.`)
       : (isNoel
-        ? `- MODE RÉVEILLON FESTIF ÉQUILIBRÉ : compose un vrai menu de fête gourmand et généreux qui utilise bien le budget prévu ! Vise STRICTEMENT entre ${minNoel} € et ${maxNoel} € au total pour ${p.people} convives (cible ~${targetNoel} €) — surtout PAS un menu trop basique à 30 % du budget ! Accorde produits festifs (Saint-Jacques, saumon fumé, foie gras, magret, pintade, filet mignon, dorade, burrata, marrons, champignons forestiers, mascarpone, chocolat, fruits d’hiver) et garnitures soignées.`
+        ? `- MODE RÉVEILLON FESTIF ÉQUILIBRÉ : compose un vrai menu de fête gourmand et généreux ! Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) — surtout PAS un menu trop basique ! Accorde produits festifs (Saint-Jacques, saumon fumé, foie gras, magret, pintade, filet mignon, dorade, burrata, marrons, champignons forestiers, mascarpone, chocolat, fruits d’hiver) et garnitures soignées.`
         : `- MODE ÉQUILIBRÉ : vise un coût moyen entre 75 % et 95 % de ${perMeal} €/repas/pers., varié (cuisine française, italienne, asiatique, méditerranéenne, végétarienne…) sans dépasser.`);
 
   const system = [
     isNoel
-      ? 'Tu es un chef français qui compose des menus de Noël (Entrée, Plat, Dessert) gourmands, faisables à la maison et calés très précisément sur le budget.'
+      ? 'Tu es un chef français qui compose des menus de Noël (Entrée, Plat, Dessert) gourmands, faisables à la maison et calés sur le budget.'
       : 'Tu es un cuisinier français qui compose des menus simples ou gourmets selon le budget, variés et bien calculés.',
     'Règles strictes :',
     '- Tu utilises UNIQUEMENT les ingrédients de la liste fournie, avec leur identifiant exact.',
-    '- Les quantités sont PAR PERSONNE : en g ou ml pour les ingrédients en g ou ml, en nombre de pièces sinon (0,5 est possible).',
-    '- PORTIONS RÉALISTES OBLIGATOIRES par personne : viande/poisson en plat principal = 150 à 190 g (JAMAIS 50 ou 80 g !) ; entrée poisson/fruits de mer = 70 à 110 g (foie gras = 50 à 60 g, huîtres = 4 à 6 pc) ; légumes/accompagnement en plat = 160 à 240 g.',
+    '- RÈGLE CRITIQUE DES QUANTITÉS : chaque qty est STRICTEMENT POUR 1 SEULE PERSONNE (1 portion individuelle), JAMAIS pour toute la tablée ! Exemples pour 1 personne : viande/poisson en plat = 150 à 180 g ; Saint-Jacques/saumon/crevettes en entrée = 70 à 100 g ; foie gras = 50 g ; légumes/accompagnement = 150 à 220 g ; chocolat = 35 à 55 g ; mascarpone/crème = 35 à 65 g/ml ; beurre = 15 à 30 g ; œufs = 0.5 ou 1. Ne dépasse JAMAIS 250 g pour un seul ingrédient.',
     isNoel
       ? '- Chaque recette de Noël est complète et soignée : 4 à 7 ingrédients (base + garniture + sauce ou finition festive). Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, herbes fraîches, etc. qui sont dans la liste).'
       : '- Chaque recette a 3 à 7 ingrédients. Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, etc. qui sont dans la liste).',
     isNoel
-      ? `- Tu génères EXACTEMENT 9 recettes : 3 entrées ("course":"entree"), 3 plats principaux de fête ("course":"plat") et 3 desserts festifs ("course":"dessert"). Chaque plat doit avoir un nom élégant et appétissant en français. CALIBRAGE BUDGET STRICT (paquets entiers) : pour ${p.people} convives, le coût total des paquets achetés pour 1 Entrée + 1 Plat + 1 Dessert doit tomber entre ${minNoel} € et ${maxNoel} € (repères par convive : Entrée ~${Math.round(perGuest * 0.25)} €, Plat ~${Math.round(perGuest * 0.52)} €, Dessert ~${Math.round(perGuest * 0.18)} €). Réutilise les bases communes (beurre, crème, échalotes, vin blanc, herbes) entre les services pour éviter le gaspillage.`
+      ? `- Tu génères EXACTEMENT 9 recettes : 3 entrées ("course":"entree"), 3 plats principaux de fête ("course":"plat") et 3 desserts festifs ("course":"dessert"), TOUTES avec des quantités POUR 1 SEULE PERSONNE. Repères de coût pour 1 personne : Entrée ~${Math.round(perGuest * 0.25 * 10) / 10} €, Plat ~${Math.round(perGuest * 0.50 * 10) / 10} €, Dessert ~${Math.round(perGuest * 0.20 * 10) / 10} €. Réutilise les bases communes (beurre, crème, échalotes, vin blanc, herbes) entre les services.`
       : '- Recettes réalisables en 15 à 60 minutes, avec un nom de plat clair en français. Les recettes sont toutes différentes, avec au plus deux plats ayant la même base (pâtes, riz ou pommes de terre).',
     '- Tu n’utilises QUE le matériel de cuisine disponible indiqué par la personne, jamais un autre appareil.',
     '- Chaque recette a 3 à 6 étapes courtes (une phrase, 25 mots maximum), claires avec températures et durées. Elles citent les ingrédients par leur nom, sans identifiant.',
@@ -256,11 +254,11 @@ function buildPrompt(p) {
 
   const user = [
     isNoel
-      ? `Compose un choix de Réveillon de Noël pour ${p.people} convive(s) : EXACTEMENT 3 entrées (course="entree"), 3 plats de fête (course="plat") et 3 desserts de Noël (course="dessert"), soit 9 recettes différentes au total.`
-      : `Compose exactement ${p.want} recettes différentes (le double des ${p.meals} repas demandés), pour ${p.people} personne(s).`,
+      ? 'Compose un choix de Réveillon de Noël (quantités STRICTEMENT POUR 1 SEULE PERSONNE par recette) : EXACTEMENT 3 entrées (course="entree"), 3 plats de fête (course="plat") et 3 desserts de Noël (course="dessert"), soit 9 recettes différentes au total.'
+      : `Compose exactement ${p.want} recettes différentes (le double des ${p.meals} repas demandés), avec les quantités POUR 1 SEULE PERSONNE.`,
     `Matériel disponible : ${p.equip.length ? p.equip.map(e => `${e} (${EQUIP_LABELS[e]})`).join(', ') : 'aucun appareil de cuisson, uniquement des préparations froides'}.`,
     isNoel
-      ? `Budget total visé : ${p.budget} € pour le repas complet (environ ${perGuest} € par convive pour Entrée + Plat + Dessert · niveau ${tier}).`
+      ? `Objectif de coût par personne (Entrée + Plat + Dessert réunis) : entre ${minGuest} € et ${maxGuest} € par convive (niveau ${tier}).`
       : `Objectif de coût : environ ${perMeal} € par personne et par repas (niveau ${tier}).`,
     p.tastes.length ? `Envies : ${p.tastes.map(t => TASTE_LABELS[t]).join(', ')}.` : 'Envies : aucune préférence, varie les plaisirs.',
     p.avoid.length ? `À éviter absolument : ${p.avoid.map(a => AVOID_LABELS[a]).join(' ; ')}.` : 'À éviter : rien.',
