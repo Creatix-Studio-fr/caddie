@@ -569,8 +569,11 @@ button{cursor:pointer;touch-action:manipulation;user-select:none}
 .rd-note{font-size:13.5px;color:var(--muted);line-height:1.45}
 
 /* Aperçu carte menu de Noël */
-.card-preview{display:grid;gap:14px;justify-items:center}
-.card-preview canvas{width:min(310px,100%);height:auto;border-radius:20px;box-shadow:0 18px 46px rgba(0,0,0,.32);border:1px solid var(--line)}
+.card-preview{display:grid;gap:12px;justify-items:center}
+.card-preview canvas,.card-preview img{width:min(310px,100%);height:auto;border-radius:20px;box-shadow:0 18px 46px rgba(0,0,0,.32);border:1px solid var(--line);-webkit-touch-callout:default;user-select:auto}
+.card-preview img.pulse{box-shadow:0 0 0 4px var(--gold),0 18px 46px rgba(0,0,0,.36);transition:box-shadow .25s ease}
+.card-inapp{width:100%;background:color-mix(in srgb,var(--gold) 14%,var(--surface-2));border:1.5px solid color-mix(in srgb,var(--gold) 48%,var(--line));border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.card-inapp b{color:var(--gold-ink)}
 .card-title-inp{width:100%;height:46px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:0 14px;font-weight:600;font-size:16px}
 .card-title-inp:focus{outline:0;border-color:var(--brand)}
 
@@ -1915,26 +1918,54 @@ function drawNoelCardCanvas(canvas,title){
   ctx.fillText('Menu composé gratuitement sur Caddie',W/2,H-108);
 }
 
+const isInAppBrowser=()=>/Instagram|FBAN|FBAV|FB_IAB|Musical_ly|BytedanceWebview|TikTok|Snapchat|Line\//i.test(navigator.userAgent||'');
+function noelMenuText(){
+  const ordered=COURSES_ORDER.map(c=>S.sel.map(id=>REC_BY[id]).find(r=>r&&r.course===c)).filter(Boolean);
+  const items=ordered.length?ordered:S.sel.slice(0,3).map(id=>REC_BY[id]).filter(Boolean);
+  const head=`${(noelCardTitle||'Réveillon de Noël').trim()} (pour ${S.prefs.people} ${plural(S.prefs.people,'convive')})`;
+  return head+'\n\n'+items.map(r=>`${r.course?COURSE_LABEL[r.course].toUpperCase()+' : ':''}${r.n}`).join('\n')+'\n\nJoyeuses fêtes !';
+}
+function syncNoelCardImg(){
+  const cv=$('#noelcanvas'), img=$('#noelimg');
+  if(!cv) return;
+  drawNoelCardCanvas(cv,noelCardTitle);
+  if(img){try{img.src=cv.toDataURL('image/png');}catch(e){}}
+}
+function showInAppCardHelp(msg){
+  const box=$('#cardhelp'), img=$('#noelimg');
+  if(box){box.innerHTML=msg; box.hidden=false;}
+  if(img){
+    img.classList.remove('pulse'); void img.offsetWidth; img.classList.add('pulse');
+    img.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
+    setTimeout(()=>img.classList.remove('pulse'),2400);
+  }
+}
+
 function openNoelCardModal(){
   haptic(10);
-  const m=$('#rmodal');
+  const m=$('#rmodal'), inApp=isInAppBrowser();
   m.classList.remove('closing'); m.style.transform=''; m.style.transition='';
   m.innerHTML=`<div class="rm-top" id="rmdrag"><span class="rm-handle" aria-hidden="true"></span><button class="rm-x" data-act="closemodal" aria-label="Fermer">×</button></div>
     <div class="rm-body" tabindex="-1">
       <div class="rd">
-        <div class="rd-head"><span class="course-pill">Prête à envoyer aux invités</span><h2>Ta carte du menu</h2><p class="rd-note">Sans aucun prix affiché : parfaite pour WhatsApp ou en Story Instagram.</p></div>
+        <div class="rd-head"><span class="course-pill">Prête à envoyer aux invités</span><h2>Ta carte du menu</h2><p class="rd-note">Sans aucun prix affiché : parfaite pour WhatsApp ou en Story Instagram. Tu peux aussi faire un <b>appui long</b> sur l’image pour l’enregistrer.</p></div>
         <input class="card-title-inp" id="cardtitle" maxlength="30" value="${noelCardTitle.replace(/"/g,'&quot;')}" placeholder="Ex. Réveillon chez nous">
-        <div class="card-preview"><canvas id="noelcanvas"></canvas></div>
+        <div class="card-inapp" id="cardhelp" ${inApp?'':'hidden'}><b>Navigateur Instagram / appli détecté :</b> fais un <b>appui long sur la carte ci-dessous</b> → « Enregistrer dans Photos » (ou touche « Copier en texte » pour l’envoyer sur WhatsApp).</div>
+        <div class="card-preview">
+          <canvas id="noelcanvas" hidden></canvas>
+          <img id="noelimg" alt="Carte du menu de Noël">
+          <button class="chipbtn" data-act="copynoeltxt">${ICON.copy.replace('<svg','<svg width="14" height="14"')}Copier le menu en texte (sans prix)</button>
+        </div>
       </div>
     </div>
     <div class="rm-foot">
-      <button class="btn gold" data-act="sharecard">${ICON.share}Partager l’image</button>
-      <button class="btn primary" data-act="dlcard">Télécharger PNG</button>
+      <button class="btn gold" data-act="sharecard">${ICON.share}Partager</button>
+      <button class="btn primary" data-act="dlcard">Enregistrer PNG</button>
     </div>`;
   if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
-  const cv=$('#noelcanvas'); drawNoelCardCanvas(cv,noelCardTitle);
+  syncNoelCardImg();
   const inp=$('#cardtitle');
-  if(inp) inp.addEventListener('input',()=>{noelCardTitle=inp.value; drawNoelCardCanvas(cv,noelCardTitle);});
+  if(inp) inp.addEventListener('input',()=>{noelCardTitle=inp.value; syncNoelCardImg();});
   const body=m.querySelector('.rm-body'); body.scrollTop=0; body.focus({preventScroll:true});
   bindSheetSwipe(m);
 }
@@ -1942,18 +1973,47 @@ function openNoelCardModal(){
 async function exportNoelCard(share){
   const cv=$('#noelcanvas'); if(!cv) return;
   haptic(12);
+  const inApp=isInAppBrowser();
   const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
   if(!blob) return;
-  const file=new File([blob],'menu-noel-caddie.png',{type:'image/png'});
-  if(share&&navigator.canShare&&navigator.canShare({files:[file]})){
+
+  if(share){
+    // 1. Partage natif de l'image (Safari, Chrome mobile, etc.)
     try{
-      await navigator.share({title:'Notre menu de Noël',text:'Voici le menu du Réveillon !',files:[file]});
-      track('noel_card_shared',{people:S.prefs.people});
-      return;
+      const file=new File([blob],'menu-noel-caddie.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({title:noelCardTitle||'Notre menu de Noël',text:'Voici le menu du Réveillon !',files:[file]});
+        track('noel_card_shared',{people:S.prefs.people,kind:'file'});
+        return;
+      }
     }catch(e){if(e&&e.name==='AbortError') return;}
+    // 2. Secours partage texte natif (fonctionne sur de nombreux navigateurs intégrés)
+    if(navigator.share){
+      try{
+        await navigator.share({title:noelCardTitle||'Notre menu de Noël',text:noelMenuText()});
+        track('noel_card_shared',{people:S.prefs.people,kind:'text'});
+        showInAppCardHelp('<b>Menu texte partagé !</b> Pour l’image : fais un <b>appui long sur la carte ci-dessous</b> → « Enregistrer dans Photos ».');
+        return;
+      }catch(e){if(e&&e.name==='AbortError') return;}
+    }
+    // 3. Secours garanti Instagram / TikTok WebView : copie texte + guidage appui long sur l'image
+    try{if(navigator.clipboard) await navigator.clipboard.writeText(noelMenuText());}catch(e){}
+    showInAppCardHelp('<b>Instagram bloque le partage direct de fichier :</b> fais un <b>appui long sur la carte ci-dessous</b> pour l’enregistrer dans ta galerie ! Le menu sans prix a aussi été copié en texte.');
+    flash('Appui long sur la carte pour enregistrer !');
+    track('noel_card_inapp_fallback',{people:S.prefs.people,action:'share'});
+    return;
+  }
+
+  // Téléchargement PNG : si navigateur intégré (Instagram/TikTok) qui bloque a.download, guider directement sur l'appui long !
+  if(inApp){
+    showInAppCardHelp('<b>Instagram bloque le téléchargement direct :</b> fais un <b>appui long sur la carte ci-dessous</b> → « Enregistrer dans Photos » (ou ouvre le lien dans Safari / Chrome via <b>⋯</b> en haut à droite).');
+    flash('Appui long sur l’image ci-dessous pour enregistrer !');
+    track('noel_card_inapp_fallback',{people:S.prefs.people,action:'download'});
+    return;
   }
   const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); a.href=url; a.download='menu-noel-caddie.png'; a.click();
+  const a=document.createElement('a'); a.href=url; a.download='menu-noel-caddie.png';
+  document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
   track('noel_card_downloaded',{people:S.prefs.people});
   flash('Carte du menu téléchargée !');
@@ -2925,6 +2985,7 @@ document.addEventListener('click',e=>{
     }
     case 'dlcard': return exportNoelCard(false);
     case 'sharecard': return exportNoelCard(true);
+    case 'copynoeltxt': return copyText(noelMenuText(),'Menu copié (sans les prix) !','noel_card_text');
     case 'open': return openRecipe(id);
     case 'closemodal': return closeRecipe();
     case 'addclose': closeRecipe(); if(!S.sel.includes(id)){S.sel.push(id); save(); fresh=id;} refresh(); flash('Recette ajoutée au menu'); return;
