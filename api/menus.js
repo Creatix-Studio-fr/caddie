@@ -256,14 +256,14 @@ function buildPrompt(p) {
       : '- Recettes réalisables en 15 à 60 minutes, avec un nom de plat clair en français. Les recettes sont toutes différentes, avec au plus deux plats ayant la même base (pâtes, riz ou pommes de terre).',
     '- Tu n’utilises QUE le matériel de cuisine disponible indiqué par la personne, jamais un autre appareil.',
     '- Chaque recette a 5 à 7 étapes détaillées et pédagogiques (1 à 2 phrases claires par étape, 15 à 45 mots) : précise les découpes, la puissance du feu ou la température du four (°C), les durées exactes, les repères visuels de cuisson (doré, fondant, nappé) et l’assaisonnement. Cite les ingrédients par leur nom, sans identifiant.',
-    '- Ajoute un champ « tip » (1 phrase concrète, 25 mots max : astuce de chef, préparation à l’avance ou idée de dressage).',
+    '- Ajoute un champ « tip » (1 phrase concrète, 25 mots max : astuce de chef, préparation à l’avance ou idée de dressage) et un champ « photoQuery » (3 à 5 mots simples en ANGLAIS décrivant le plat dressé pour trouver la photo correspondante, ex. "seared scallops cream sauce", "roast duck breast honey", "molten chocolate cake").',
     '- « prep » = minutes de préparation, « cook » = minutes de cuisson. « equipment » liste uniquement les identifiants du matériel utilisé.',
     '- Tu respectes strictement les aliments à éviter et les éventuelles consignes libres de la personne (tout en restant dans le catalogue fourni et le matériel disponible).',
     tierGuidance,
     live.length ? '- Les prix des paquets sont des prix réels relevés récemment pour l’enseigne choisie : fie-toi à eux.' : '- Les prix des paquets sont des estimations.',
     isNoel
-      ? '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","course":"entree|plat|dessert","prep":15,"cook":20,"equipment":["four"],"tags":["festif"],"tip":"...","ingredients":[{"id":"...","qty":80}],"steps":["..."]}]}, sans aucun texte autour.'
-      : '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","prep":10,"cook":20,"equipment":["plaques"],"tags":["..."],"tip":"...","ingredients":[{"id":"...","qty":100}],"steps":["..."]}]}, sans aucun texte autour.',
+      ? '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","course":"entree|plat|dessert","prep":15,"cook":20,"equipment":["four"],"tags":["festif"],"tip":"...","photoQuery":"...","ingredients":[{"id":"...","qty":80}],"steps":["..."]}]}, sans aucun texte autour.'
+      : '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","prep":10,"cook":20,"equipment":["plaques"],"tags":["..."],"tip":"...","photoQuery":"...","ingredients":[{"id":"...","qty":100}],"steps":["..."]}]}, sans aucun texte autour.',
     `- Tags possibles : ${AI_TAGS.join(', ')}.`
   ].join('\n');
 
@@ -297,6 +297,7 @@ function buildSchema(isNoel) {
     equipment: { type: 'array', items: { type: 'string', enum: EQUIP_IDS } },
     steps: { type: 'array', items: { type: 'string' } },
     tip: { type: 'string' },
+    photoQuery: { type: 'string' },
     tags: { type: 'array', items: { type: 'string' } },
     ingredients: {
       type: 'array',
@@ -456,6 +457,7 @@ function convert(raw, prefs) {
   const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(x => clean(x).slice(0, 420)).filter(x => x.length >= 5).slice(0, 9);
   if (steps.length < 2) return null;
   const tip = clean(raw.tip || '').slice(0, 240);
+  const pq = clean(raw.photoQuery || '').replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
   const equipment = [...new Set((Array.isArray(raw.equipment) ? raw.equipment : []).map(String))];
   if (equipment.some(e => !EQUIP_IDS.includes(e) || !prefs.equip.includes(e))) return null;
   const hasPC = raw.prep != null || raw.cook != null;
@@ -473,6 +475,7 @@ function convert(raw, prefs) {
     i, ids
   };
   if (tip.length >= 6) r.tip = tip;
+  if (pq.length >= 3) r.pq = pq;
   if (course) { r.course = course; r.noel = true; }
   if (prefs.avoid.some(a => AVOID_TEST[a](r))) return null;
   const id = 'ia-' + crypto.createHash('sha1').update((course || '') + name + JSON.stringify(i)).digest('hex').slice(0, 10);

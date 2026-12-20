@@ -495,8 +495,36 @@ button{cursor:pointer;touch-action:manipulation;user-select:none}
 .done-msg{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;background:var(--soft);color:var(--brand);font-weight:700;border-radius:20px;padding:15px 18px;margin-bottom:18px;border:1px solid color-mix(in srgb,var(--brand) 25%,transparent)}
 .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
 .confetti-piece{position:absolute;top:-12px;width:9px;height:14px;border-radius:3px;animation:confettiFall var(--dur,1.8s) cubic-bezier(.2,.8,.4,1) forwards}
-.drive-banner{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px dashed var(--line-strong);border-radius:18px;padding:14px 16px}
-.drive-banner div{min-width:0} .drive-banner b{display:block;font-size:15px} .drive-banner small{color:var(--muted);font-size:13px}
+.drive-banner{margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 14%,var(--surface)),color-mix(in srgb,var(--gold) 12%,var(--surface)));border:1.5px solid color-mix(in srgb,var(--brand) 38%,var(--line));border-radius:20px;padding:16px 18px;box-shadow:var(--shadow)}
+.drive-banner div{min-width:0;flex:1 1 220px} .drive-banner b{display:block;font:700 17px var(--f-head)} .drive-banner small{color:var(--muted);font-size:13.5px;line-height:1.35}
+.drive-banner .btn{height:44px;padding:0 18px;font-size:14.5px}
+.drv-box{display:grid;gap:15px}
+.drv-box h2{font-size:clamp(21px,4.8vw,27px);line-height:1.15}
+.drv-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:999px}
+.drv-tabs button{border:0;background:none;border-radius:999px;height:40px;font-weight:700;font-size:14px;color:var(--muted);transition:background-color .2s,color .2s,box-shadow .2s}
+.drv-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(13,31,22,.12)}
+.drv-slide{display:grid;gap:11px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:12px}
+.drv-slide img{width:100%;height:auto;border-radius:14px;display:block;border:1px solid var(--line)}
+.drv-slide h3{font-size:18px;line-height:1.2}
+.drv-slide p{font-size:14.5px;color:var(--muted);line-height:1.45}
+.drv-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.drv-dots{display:flex;gap:7px;align-items:center}
+.drv-dots button{width:10px;height:10px;border-radius:999px;border:0;padding:0;background:var(--line-strong);transition:width .25s var(--spring),background-color .2s}
+.drv-dots button[aria-current="true"]{width:26px;background:var(--brand)}
+.drv-note{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:13.5px;color:var(--muted);line-height:1.4}
+.drv-tools{display:flex;gap:8px;flex-wrap:wrap}
+.drv-prog{display:grid;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.drv-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700}
+.drv-list{display:grid;gap:8px;max-height:42dvh;overflow-y:auto;padding-right:2px}
+.drv-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line);transition:border-color .2s,opacity .25s,background-color .2s}
+.drv-item.opened{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--bg))}
+.drv-item.done{opacity:.58;border-color:color-mix(in srgb,var(--brand) 40%,var(--line))}
+.drv-item.done b{text-decoration:line-through;color:var(--muted)}
+.drv-item-info{min-width:0;flex:1}
+.drv-item-info b{display:block;font-size:15px;line-height:1.25}
+.drv-item-info small{display:block;font-size:12.5px;color:var(--muted)}
+.drv-item-act{display:flex;gap:6px;flex:none}
+.drv-item-act .chipbtn{min-height:36px;padding:6px 11px;font-size:13px}
 .fine{font-size:13.5px;color:var(--muted);margin-top:12px;line-height:1.45}
 .copybox{width:100%;border:2px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:14px/1.4 var(--f-body);padding:12px;margin-top:10px}
 
@@ -1209,12 +1237,77 @@ function registerRecipe(o){
   r.eq=(Array.isArray(o.eq)?o.eq:[]).filter(x=>EQUIP_NAME[x]).slice(0,8);
   r.s=(Array.isArray(o.s)?o.s:[]).map(x=>String(x||'').replace(/[<>]/g,'').trim().slice(0,420)).filter(x=>x.length>=5).slice(0,10);
   if(o.tip){const tp=String(o.tip).replace(/[<>]/g,'').trim().slice(0,240); if(tp.length>=6) r.tip=tp;}
+  if(o.pq||o.photoQuery){const pq=String(o.pq||o.photoQuery).replace(/[<>]/g,'').trim().slice(0,70); if(pq.length>=3) r.pq=pq;}
   r.ing=Object.entries(i).map(([k,q])=>[ING[k],q]);
   REC.push(r); REC_BY[id]=r; return id;
 }
 
-/* Banque d'images culinaires locale (16 visuels WebP libres — Wikimedia Commons) + astuces de chef */
+/* Banque d'images culinaires HD : /api/photo (Pexels + Unsplash) avec secours instantané WebP local */
 const DISH_BASE='assets/dishes/';
+const PHOTO_Q={
+  carbonara:'spaghetti carbonara bacon', currypoulet:'chicken coconut curry rice', bolo:'spaghetti bolognese',
+  gratinjambon:'potato gratin dauphinois', chili:'chili con carne rice bowl', omelette:'mushroom cheese omelette salad',
+  lentilles:'french lentil feta salad', rizsaute:'vegetable egg fried rice', fajitas:'chicken bell pepper fajitas',
+  saucisses:'sausages mashed potatoes', cuisses:'roast chicken legs potatoes', pastathon:'tuna tomato pasta',
+  saumon:'pan seared salmon broccoli rice', cabillaud:'baked cod zucchini couscous', currypois:'chickpea spinach curry',
+  pestopates:'pesto zucchini pasta', hachis:'french shepherds pie gratin', soupe:'carrot potato cream soup',
+  shakshuka:'shakshuka skillet eggs', ratatouille:'french ratatouille rice', burrito:'mexican rice bean bowl',
+  pastachamp:'creamy mushroom pasta', 'poulet-creme':'creamy mushroom chicken rice', steakpdt:'steak sauteed potatoes green beans',
+  dahlcorail:'red lentil coconut dal', choulardons:'braised cabbage bacon potatoes', polentasard:'creamy polenta tomato sardines',
+  magretmiel:'roast duck breast honey sweet potato', bavettechamp:'seared flank steak mushrooms',
+  risottocrev:'shrimp parmesan risotto', stjacquesriz:'pan seared scallops cream sauce',
+  bolsaumonavo:'smoked salmon avocado rice bowl', pateschevre:'goat cheese honey walnut pasta',
+  veloutebutternut:'butternut squash soup pumpkin seeds', wokudon:'udon noodle tofu stir fry',
+  patesthonolives:'tagliatelle cherry tomatoes olives', gnocchisburrata:'pan fried gnocchi burrata tomatoes',
+  saladehalloumi:'grilled halloumi quinoa avocado bowl', curryvertcrev:'thai green shrimp curry rice',
+  filetmignoncidre:'pork tenderloin apples cream sauce', doradefenouil:'roasted sea bream fennel lemon',
+  blanquetteveau:'french veal blanquette carrots', risottopotimarron:'pumpkin parmesan risotto hazelnuts',
+  'noel-veloute':'chestnut veloute cream soup walnuts', 'noel-feuillete':'goat cheese honey puff pastry',
+  'noel-tartare':'smoked salmon avocado tartare', 'noel-stjacques':'pan seared scallops white wine cream',
+  'noel-poulet':'roast chicken breast mushrooms chestnuts', 'noel-cabillaud':'roasted cod sweet potato puree',
+  'noel-vege':'mushroom brie puff pastry wellington', 'noel-magret':'roast duck breast honey glaze',
+  'noel-poires':'poached pears warm dark chocolate', 'noel-verrine':'pear gingerbread cream verrine dessert',
+  'noel-tarte':'pear walnut puff pastry tart', 'noel-fondant':'molten dark chocolate lava cake',
+  'noel-foiegras':'foie gras toast fig chutney', 'noel-pintade':'roast guinea fowl forest mushrooms',
+  'noel-tiramisu':'berry mascarpone speculoos tiramisu'
+};
+const PHOTO_MEM={};
+let photoApiDisabled=(location.protocol==='file:');
+try{const sc=sessionStorage.getItem('caddie-photos-v1'); if(sc) Object.assign(PHOTO_MEM,JSON.parse(sc));}catch(e){}
+function savePhotoMem(){try{sessionStorage.setItem('caddie-photos-v1',JSON.stringify(PHOTO_MEM));}catch(e){}}
+function photoQueryOf(r){
+  if(!r) return 'french gourmet dish';
+  if(r.pq) return r.pq;
+  if(PHOTO_Q[r.id]) return PHOTO_Q[r.id];
+  return String(r.n||'french dish').replace(/[^\p{L}\p{N}\s]/gu,' ').trim().slice(0,55);
+}
+function applyPhotoResult(img,res){
+  if(!img||!res||!res.url) return;
+  const loader=new Image();
+  loader.onload=()=>{
+    img.src=res.url;
+    const cap=img.parentElement&&img.parentElement.querySelector('.img-cap');
+    if(cap&&res.source) cap.textContent=`Illustration indicative · ${res.source}`;
+    const note=img.closest('div')&&img.closest('div').parentElement&&img.closest('div').parentElement.querySelector('.rd-img-note');
+    if(note&&res.source) note.textContent=`Visuel d’illustration indicatif (Photo : ${res.credit||res.source} sur ${res.source}) — le rendu réel varie selon ta préparation.`;
+  };
+  loader.src=res.url;
+}
+function hydratePhotos(root){
+  if(photoApiDisabled||!root) return;
+  const imgs=[...root.querySelectorAll('img[data-pq]')];
+  imgs.forEach(img=>{
+    const q=(img.dataset.pq||'').trim();
+    if(!q) return;
+    const k=q.toLowerCase();
+    if(PHOTO_MEM[k]){applyPhotoResult(img,PHOTO_MEM[k]); return;}
+    fetch('/api/photo?q='+encodeURIComponent(q)).then(r=>r.ok?r.json():null).then(d=>{
+      if(!d) return;
+      if(d.configured===false){photoApiDisabled=true; return;}
+      if(d.url){PHOTO_MEM[k]=d; savePhotoMem(); applyPhotoResult(img,d);}
+    }).catch(()=>{});
+  });
+}
 function dishPhoto(r){
   if(!r) return DISH_BASE+'veggie_eggs.webp';
   const ids=Object.keys(r.i||{});
@@ -1614,7 +1707,7 @@ function nextStepOf(s){
   return (i>-1&&i<seq.length-1)?seq[i+1]:null;
 }
 const EDITABLE=['people','meals','budget','store','tastes','avoid','equip','note'];
-let busy=false, editing=false, shown=0, shownPct=0, fresh=null, drawerOpen=false, fallbackText='', coursesTab='liste', hideChecked=false, forceFreshAI=false, pendingFeedback='', pendingAvoidNames=[], regenChips=[], tipTimer=null, noelCardTitle='Réveillon de Noël';
+let busy=false, editing=false, shown=0, shownPct=0, fresh=null, drawerOpen=false, fallbackText='', coursesTab='liste', hideChecked=false, forceFreshAI=false, pendingFeedback='', pendingAvoidNames=[], regenChips=[], driveTab='guide', driveStep=0, driveOpened={}, tipTimer=null, noelCardTitle='Réveillon de Noël';
 
 const ICON={
   arrow:'<svg class="arr" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
@@ -1668,7 +1761,7 @@ function recipeDetail(r,head=true){
   const tip=r.tip||TIPS[r.id]||'';
   const pplLabel=plural(people,isNoel()?'convive':'personne');
   return `<div class="rd">
-    ${head?`<div><div class="rd-hero"><img src="${dishPhoto(r)}" alt="${r.n}" loading="lazy"><span class="img-cap">Illustration indicative</span></div><p class="rd-img-note">Visuel d’illustration indicatif — le rendu réel varie selon ta préparation.</p></div>
+    ${head?`<div><div class="rd-hero"><img src="${dishPhoto(r)}" data-pq="${photoQueryOf(r).replace(/"/g,'')}" alt="${r.n}" loading="lazy"><span class="img-cap">Illustration indicative</span></div><p class="rd-img-note">Visuel d’illustration indicatif — le rendu réel varie selon ta préparation.</p></div>
     <div class="rd-head"><div class="meta">${r.course?`<span class="course-pill">${COURSE_LABEL[r.course]}</span>`:''}<span class="kind k-${r.d}">${KIND[r.d]}</span>${r.ai?`<span class="tag">${ICON.sparkle} IA</span>`:''}</div><h2>${r.n}</h2></div>`:''}
     <div class="rd-facts">
       <div class="fact"><small>Préparation</small><b>${r.p||0} min</b></div>
@@ -2001,7 +2094,7 @@ menu(){
   const pool=S.pool||[], spare=cand.filter(r=>!S.sel.includes(r.id));
   const reserve=spare.filter(r=>pool.includes(r.id)), others=spare.filter(r=>!pool.includes(r.id));
   const card=(r,i,on)=>`<article class="rcard ${noel?'noel-rcard':''} ${on?'':'small'} ${fresh===r.id?'fresh':''}" data-act="open" data-id="${r.id}" style="--i:${i}">
-    <div class="rcard-img"><img src="${dishPhoto(r)}" alt="${r.n}" loading="lazy"><span class="img-cap">Illustration indicative</span></div>
+    <div class="rcard-img"><img src="${dishPhoto(r)}" data-pq="${photoQueryOf(r).replace(/"/g,'')}" alt="${r.n}" loading="lazy"><span class="img-cap">Illustration indicative</span></div>
     <div class="meta">${r.course?`<span class="course-pill">${COURSE_LABEL[r.course]}</span>`:''}<span class="kind k-${r.d}">${KIND[r.d]}</span>${r.ai?`<span class="tag">${ICON.sparkle} IA</span>`:''}${r.tier==='gourmet'&&!noel?'<span class="tag gold">Gourmet</span>':''}<span class="time">${ICON.clock}${r.t} min</span></div>
     <h3><button class="rlink" data-act="open" data-id="${r.id}">${r.n}</button></h3>
     <p class="ings">${r.ing.slice(0,4).map(([g])=>g.name.toLowerCase()).join(', ')}</p>
@@ -2058,13 +2151,14 @@ courses(){
        <div class="bcard-stat"><span class="lab">Caddie</span><b class="bper-val" id="chk" data-total="${total}">${done} / ${total}</b></div>
      </div>
      <div class="shop-tools">
+       <button class="chipbtn solid" data-act="drive">${ICON.cart.replace('<svg','<svg width="15" height="15"')}Assistant Drive</button>
        <button class="chipbtn" data-act="hidedone" aria-pressed="${hideChecked}">Masquer les cochés</button>
        <button class="chipbtn" id="uncheckbtn" data-act="uncheckall" ${done?'':'hidden'}>Tout décocher</button>
        ${noel?`<button class="chipbtn" data-act="noelcard">${ICON.card}Carte invités</button>`:''}
      </div>
      <div class="done-msg" id="donemsg" ${done===total?'':'hidden'}>${ICON.check.replace('<svg','<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"').replace('<path ','<path style="stroke-dasharray:none" ')} ${noel?'Tout est prêt pour le Réveillon ! Joyeuses fêtes !':'Tout est dans le caddie ! Bonnes courses !'}</div>
      <div id="aisles" class="${hideChecked?'hide-done':''}">${aisles}</div>
-     <div class="drive-banner"><div><b>Ajouter au drive en 1 clic</b><small>Bientôt disponible pour ${store().n}</small></div><span class="tag">bientôt</span></div>
+     <div class="drive-banner"><div><b>Commander en Drive (${store().n})</b><small>Guide visuel en 3 étapes + recherche en 1 clic pour chaque ingrédient</small></div><button class="btn primary" data-act="drive">Lancer le guide Drive${ICON.arrow}</button></div>
      ${pbox}
      ${fallbackText?`<textarea class="copybox" id="copybox" rows="8" readonly aria-label="Liste à copier">${fallbackText}</textarea>`:''}
      <p class="fine">${nLive?`Prix : relevés récents Open Prices (${nLive}/${total}), le reste estimé pour ${store().n}.`:`Prix estimés d’après le tarif de référence ajusté pour ${store().n}${pricesFailed?' (prix réels indisponibles)':''}.`} Non comptés : sel, poivre, huile, sucre, farine et épices de base.</p>`,
@@ -2176,6 +2270,7 @@ function afterRender(isRefresh=false){
     countUp($('#total'),b.total,shown); shown=b.total;
     const bar=$('#mbar'); if(bar) requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width=pct+'%'}));
     shownPct=pct;
+    if(s==='menu') hydratePhotos($('#screen'));
   }
   bindAccordions();
   fresh=null;
@@ -2460,7 +2555,94 @@ function openRecipe(id){
     <div class="rm-foot">${inMenu?'':`<button class="btn primary" data-act="addclose" data-id="${id}">Ajouter au menu</button>`}<button class="btn" data-act="closemodal">Fermer</button></div>`;
   if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
   const body=m.querySelector('.rm-body'); body.scrollTop=0; body.focus({preventScroll:true});
+  hydratePhotos(m);
   bindSheetSwipe(m);
+}
+
+/* ---------- Assistant Drive guidé & interactif (0 € · sans extension) ---------- */
+const DRIVE_CFG={
+  leclerc:{name:'E.Leclerc Drive',home:'https://www.leclercdrive.fr/',search:null,note:'Sur E.Leclerc Drive, cliquer « Chercher » copie automatiquement le nom de l’article : colle-le dans la barre de recherche de ton Drive local !'},
+  carrefour:{name:'Carrefour Drive',home:'https://www.carrefour.fr/courses',search:q=>'https://www.carrefour.fr/s?q='+encodeURIComponent(q),note:'Sur Carrefour Drive, chaque bouton « Chercher ↗ » ouvre directement la page produit pré-remplie. Tu peux aussi copier toute la liste (1 article/ligne).'},
+  auchan:{name:'Auchan Drive',home:'https://www.auchan.fr/courses',search:q=>'https://www.auchan.fr/recherche?text='+encodeURIComponent(q),note:'Sur Auchan Drive, chaque bouton « Chercher ↗ » ouvre directement la recherche pré-remplie pour cet ingrédient.'},
+  intermarche:{name:'Intermarché Drive',home:'https://www.intermarche.com/',search:q=>'https://www.intermarche.com/recherche/'+encodeURIComponent(q),note:'Sur Intermarché Drive, chaque bouton « Chercher ↗ » lance la recherche exacte de l’ingrédient sur Intermarché.com.'},
+  systemeu:{name:'Courses U (Système U)',home:'https://www.coursesu.com/',search:q=>'https://www.coursesu.com/recherche?q='+encodeURIComponent(q),note:'Sur Courses U, chaque bouton « Chercher ↗ » ouvre directement la recherche pré-remplie sur CoursesU.com.'},
+  lidl:{name:'Lidl',home:null,note:'Lidl ne propose pas de Drive classique en France. Coche tes articles rayon par rayon en magasin, ou passe sur Carrefour / Auchan / Leclerc / Intermarché / Courses U pour commander en Drive.'},
+  aldi:{name:'Aldi',home:null,note:'Aldi ne propose pas de Drive classique en France. Coche tes articles rayon par rayon en magasin, ou passe sur Carrefour / Auchan / Leclerc / Intermarché / Courses U pour commander en Drive.'}
+};
+const DRIVE_STEPS=[
+  {img:'assets/drive/step1.webp',t:'1. Touche « Chercher ↗ » sur un ingrédient',p:'Passe sur l’onglet « Remplir mon panier » : chaque ingrédient affiche déjà la quantité exacte à acheter et son bouton de recherche directe.'},
+  {img:'assets/drive/step2.webp',t:'2. Ajoute au panier sur ton Drive',p:'La page de ton enseigne s’ouvre avec l’ingrédient pré-rempli (ou copié automatiquement pour E.Leclerc Drive). Un clic sur « + Ajouter » suffit !'},
+  {img:'assets/drive/step3.webp',t:'3. Coche « Ajouté » jusqu’à 100 %',p:'Reviens sur Caddie et touche « Ajouté » : ta barre de progression avance en direct et ta liste reste synchronisée. En 1 minute, ton panier Drive est prêt !'}
+];
+function driveListText(){
+  const b=basket(S.sel,S.prefs.people);
+  return b.lines.map(l=>`${l.ing.name} ${buyText(l)}`).join('\n');
+}
+function renderDriveModal(){
+  const m=$('#rmodal'); if(!m) return;
+  const st=store(), cfg=DRIVE_CFG[st.id]||DRIVE_CFG.leclerc;
+  const b=basket(S.sel,S.prefs.people), total=b.lines.length, done=b.lines.filter(l=>S.checked[l.ing.id]).length;
+  const pct=total?Math.round(done/total*100):0;
+  const s=DRIVE_STEPS[driveStep]||DRIVE_STEPS[0];
+  const bodyHtml=driveTab==='guide'
+    ? `<div class="drv-slide">
+         <img src="${s.img}" alt="${s.t}" loading="eager">
+         <h3>${s.t}</h3>
+         <p>${s.p}</p>
+         <div class="drv-nav">
+           <button class="chipbtn" data-act="drivestep" data-val="${Math.max(0,driveStep-1)}" ${driveStep===0?'disabled':''}>← Précédent</button>
+           <div class="drv-dots">${DRIVE_STEPS.map((_,i)=>`<button data-act="drivestep" data-val="${i}" aria-current="${i===driveStep}" aria-label="Étape ${i+1}"></button>`).join('')}</div>
+           <button class="chipbtn" data-act="drivestep" data-val="${Math.min(2,driveStep+1)}" ${driveStep===2?'disabled':''}>Suivant →</button>
+         </div>
+       </div>
+       <div class="drv-note"><b>${cfg.name} :</b> ${cfg.note}</div>`
+    : `<div class="drv-prog">
+         <div class="drv-prog-top"><span>Progression panier Drive</span><span>${done} / ${total} (${pct} %)</span></div>
+         <div class="meter"><span style="width:${pct}%"></span></div>
+       </div>
+       <div class="drv-tools">
+         <button class="chipbtn" data-act="drivecopy">${ICON.copy.replace('<svg','<svg width="14" height="14"')}Copier liste format Drive</button>
+         ${cfg.home?`<a class="chipbtn solid" href="${cfg.home}" target="_blank" rel="noopener">Ouvrir ${cfg.name} ↗</a>`:''}
+       </div>
+       <div class="drv-note">${cfg.note}</div>
+       <div class="drv-list">${b.lines.map(l=>{
+         const isDone=!!S.checked[l.ing.id], isOp=!!driveOpened[l.ing.id];
+         return `<div class="drv-item ${isDone?'done':''} ${isOp&&!isDone?'opened':''}">
+           <div class="drv-item-info"><b>${l.ing.name}</b><small>${buyText(l)} · ${E(l.cost)}</small></div>
+           <div class="drv-item-act">
+             ${cfg.home?`<button class="chipbtn" data-act="driveopen" data-id="${l.ing.id}">${isOp?'Rouvrir ↗':'Chercher ↗'}</button>`:''}
+             <button class="chipbtn ${isDone?'':'solid'}" data-act="drivedone" data-id="${l.ing.id}">${isDone?'✓ Ajouté':'✓ Mis'}</button>
+           </div>
+         </div>`;
+       }).join('')}</div>`;
+  const footHtml=driveTab==='guide'
+    ? `<button class="btn" data-act="closemodal">Fermer</button><button class="btn primary" data-act="drivetab" data-val="fill">Remplir mon panier Drive${ICON.arrow}</button>`
+    : `<button class="btn" data-act="drivetab" data-val="guide">Revoir le guide</button><button class="btn primary" data-act="closemodal">Terminer</button>`;
+  m.innerHTML=`<div class="rm-top" id="rmdrag"><span class="rm-handle" aria-hidden="true"></span><button class="rm-x" data-act="closemodal" aria-label="Fermer">×</button></div>
+    <div class="rm-body" tabindex="-1">
+      <div class="drv-box">
+        <div>
+          <span class="tag" style="margin-bottom:6px">${ICON.cart.replace('<svg','<svg width="13" height="13"')} Assistant Drive · ${cfg.name}</span>
+          <h2>Remplis ton panier Drive pas à pas</h2>
+        </div>
+        <div class="drv-tabs" role="tablist">
+          <button role="tab" aria-selected="${driveTab==='guide'}" data-act="drivetab" data-val="guide">Guide en images (3 étapes)</button>
+          <button role="tab" aria-selected="${driveTab==='fill'}" data-act="drivetab" data-val="fill">Remplir (${done}/${total})</button>
+        </div>
+        ${bodyHtml}
+      </div>
+    </div>
+    <div class="rm-foot">${footHtml}</div>`;
+  bindSheetSwipe(m);
+}
+function openDriveAssistant(tab='guide'){
+  haptic(10);
+  driveTab=tab; driveStep=0;
+  track('drive_assistant_opened',{store:S.prefs.store,mode:S.prefs.mode});
+  const m=$('#rmodal');
+  m.classList.remove('closing'); m.style.transform=''; m.style.transition='';
+  renderDriveModal();
+  if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
 }
 function openRegenModal(){
   haptic(10);
@@ -2634,6 +2816,33 @@ document.addEventListener('click',e=>{
     case 'sharelist': return shareOrCopy('Ma liste de courses Caddie',listText(),'Liste copiée !','list');
     case 'sharerec': return shareOrCopy('Mes recettes Caddie',recipesText(),'Recettes copiées !','recipes');
     case 'noelcard': return openNoelCardModal();
+    case 'drive': return openDriveAssistant('guide');
+    case 'drivetab': haptic(7); driveTab=val; renderDriveModal(); return;
+    case 'drivestep': haptic(6); driveStep=Math.max(0,Math.min(2,+val)); renderDriveModal(); return;
+    case 'drivecopy': return copyText(driveListText(),'Liste format Drive copiée !','drive_list');
+    case 'driveopen': {
+      haptic(8);
+      const g=ING[id]; if(!g) return;
+      const cfg=DRIVE_CFG[p.store]||DRIVE_CFG.leclerc;
+      driveOpened[id]=true;
+      const url=cfg.search?cfg.search(g.name):(cfg.home||'https://www.leclercdrive.fr/');
+      if(!cfg.search&&navigator.clipboard){navigator.clipboard.writeText(g.name).catch(()=>{}); flash(`« ${g.name} » copié — colle-le dans ${cfg.name} !`);}
+      window.open(url,'_blank','noopener');
+      track('drive_item_opened',{store:p.store,id});
+      renderDriveModal();
+      return;
+    }
+    case 'drivedone': {
+      haptic(10);
+      if(S.checked[id]) delete S.checked[id]; else S.checked[id]=true;
+      save();
+      const cb=document.querySelector(`input[data-act="check"][data-id="${id}"]`);
+      if(cb){cb.checked=!!S.checked[id]; const row=cb.closest('.row'); if(row) row.classList.toggle('done',cb.checked); updateChecked();}
+      const b=basket(S.sel,p.people);
+      if(b.lines.every(l=>S.checked[l.ing.id])){celebrate(); flash('Panier Drive complet !');}
+      renderDriveModal();
+      return;
+    }
     case 'dlcard': return exportNoelCard(false);
     case 'sharecard': return exportNoelCard(true);
     case 'open': return openRecipe(id);
