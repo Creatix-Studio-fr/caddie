@@ -1205,30 +1205,35 @@ const TASTE_GROUPS=[
   ['Cuisine',[['francais','Français'],['italien','Italien'],['mexicain','Tex-Mex'],['curry','Curry'],['mediterraneen','Méditerranéen']]]
 ];
 const NOEL_TASTE_GROUPS=[
-  ['Ambiance du Réveillon',[['tradition','Traditionnel français'],['gastro','Gastronomique & chic'],['original','Moderne & original'],['simple','Facile & sans stress'],['vegetarien','100 % végétarien']]],
-  ['Produits phares',[['volaille','Volaille festive (canard, pintade, dinde)'],['vianderouge','Viande noble (bœuf, veau, agneau)'],['mer','Produits de la mer (Saint-Jacques, saumon, huîtres)'],['foiegras','Foie gras & charcuterie fine'],['champignons_marrons','Marrons & champignons forestiers'],['fromage','Fromages fondants (brie, chèvre, comté)']]],
-  ['Côté dessert',[['chocolat','Chocolat intense'],['fruits','Fruits d’hiver (poires, fruits rouges, agrumes)'],['epices_noel','Pain d’épices, miel & spéculoos'],['leger','Dessert léger & frais']]]
+  ['Esprit du Réveillon',[['tradition','Noël traditionnel'],['gastro','Chic & gastronomique'],['original','Moderne & surprenant'],['simple','Simple & préparable à l’avance'],['vegetarien','100 % végétarien']]],
+  ['Côté salé (entrée & plat)',[['volaille','Volaille de fête (canard, pintade, dinde)'],['vianderouge','Viande noble (bœuf, veau, agneau)'],['mer','Mer & crustacés (Saint-Jacques, saumon, huîtres)'],['foiegras','Foie gras'],['champignons_marrons','Marrons & champignons'],['fromage','Fromages fondants']]],
+  ['Côté dessert de Noël',[['chocolat','Bûche & chocolat intense'],['fruits','Fruits d’hiver & agrumes'],['epices_noel','Pain d’épices, miel & spéculoos'],['leger','Dessert léger & frais']]]
 ];
 const TASTES=TASTE_GROUPS.flatMap(g=>g[1]);
 const NOEL_TASTES=NOEL_TASTE_GROUPS.flatMap(g=>g[1]);
 const ALL_TASTES=[...TASTES,...NOEL_TASTES];
 const AVOID_GROUPS=[
   ['Viandes et poissons',[['viande','Toute la viande'],['porc','Porc'],['boeuf','Bœuf'],['poulet','Poulet'],['poisson','Poisson & fruits de mer']]],
-  ['Allergies et régimes',[['lactose','Lactose & beurre'],['gluten','Gluten'],['oeuf','Œufs'],['alcool','Alcool (vin, cidre)']]],
+  ['Allergies et régimes',[['lactose','Lactose & beurre'],['gluten','Gluten'],['oeuf','Œufs'],['noix','Fruits à coque (noix, noisettes, amandes)'],['crustaces','Fruits de mer & crustacés'],['alcool','Alcool (vin, cidre)']]],
   ['Ingrédients',[['champignons','Champignons'],['oignons','Oignons et ail'],['poivrons','Poivrons'],['tomate','Tomate'],['legumineuses','Légumineuses'],['coco','Lait de coco'],['epice','Plats épicés']]]
 ];
 const NOEL_AVOID_GROUPS=[
-  ['Régimes des invités',[['viande','Aucune viande (menu végé / poisson)'],['porc','Sans porc'],['poisson','Sans poisson ni fruits de mer'],['alcool','Sans alcool (ni vin, ni cidre)']]],
-  ['Allergies et intolérances',[['lactose','Sans lactose ni beurre'],['gluten','Sans gluten'],['oeuf','Sans œufs']]],
-  ['Aliments à écarter',[['champignons','Sans champignons'],['oignons','Sans oignons ni ail'],['boeuf','Sans bœuf'],['poulet','Sans volaille']]]
+  ['Régimes & convictions',[['viande','Aucune viande'],['porc','Sans porc'],['foiegras','Sans foie gras'],['alcool','Sans alcool (ni vin, ni cidre)']]],
+  ['Allergies fréquentes à Noël',[['crustaces','Fruits de mer & crustacés (huîtres, Saint-Jacques…)'],['poisson','Tout poisson & fruits de mer'],['noix','Fruits à coque (noix, noisettes, amandes…)'],['lactose','Lactose & beurre'],['gluten','Gluten'],['oeuf','Œufs']]],
+  ['Autres goûts à écarter',[['champignons','Champignons'],['oignons','Oignons & ail']]]
 ];
 const AVOID=AVOID_GROUPS.flatMap(g=>g[1]);
+const NOEL_AVOID=NOEL_AVOID_GROUPS.flatMap(g=>g[1]);
+const ALL_AVOID=[...NOEL_AVOID,...AVOID];
 const hasIng=(r,ids)=>r.ing.some(([g])=>ids.includes(g.id));
 const AVOID_TEST={
   viande:r=>r.d==='viande', poisson:r=>r.d==='poisson', porc:r=>r.c.includes('porc'),
   boeuf:r=>r.g.includes('boeuf'), poulet:r=>r.g.includes('poulet'),
   lactose:r=>r.c.includes('lactose'), gluten:r=>r.c.includes('gluten'), oeuf:r=>r.c.includes('oeuf'),
   alcool:r=>hasIng(r,['vinblanc','vinrouge','cidre']),
+  foiegras:r=>hasIng(r,['foiegras']),
+  crustaces:r=>hasIng(r,['crevettes','crevettessurg','gambas','stjacques','huitres','moules','calamars','calamarssurg','crabe']),
+  noix:r=>hasIng(r,['noix','noisettes','amandes','pistaches','pignons','cajou','beurrecacahuete']),
   champignons:r=>hasIng(r,['champis','pleurotes','shiitake','cepessecs','champiforest']),
   oignons:r=>hasIng(r,['oignons','oignonrouge','echalote','cebette','ail','confitoignon','ailfinesherbes','pdtpersillade']),
   poivrons:r=>hasIng(r,['poivrons','poivronrouge','poivronjaune','ratatouillesurg']),
@@ -1877,7 +1882,7 @@ recap(){
     ['Budget',`${E(p.budget)} · ${t.badge} (${E(perUnit())} / ${noel?'convive':'repas / pers.'})`,'budget'],
     ['Magasin',store().n+(S.prefs.place?' · '+S.prefs.place.label:''),'store'],
     [noel?'Style du Réveillon':'Envies',names(p.tastes,noel?NOEL_TASTES:ALL_TASTES),'tastes'],
-    ['À éviter',names(p.avoid,AVOID),'avoid'],
+    ['À éviter',names(p.avoid,noel?NOEL_AVOID:ALL_AVOID),'avoid'],
     ['Matériel',names(p.equip,EQUIP),'equip']
   ];
   return step(noel?'On vérifie ton Réveillon ?':'On vérifie ?','Touche « Modifier » pour ajuster un choix.',

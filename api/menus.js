@@ -47,7 +47,10 @@ const TASTE_LABELS = {
 const AVOID_LABELS = {
   viande: 'aucune viande', porc: 'pas de porc (ni lardons, jambon, saucisses)', boeuf: 'pas de bœuf', poulet: 'pas de poulet ni volaille',
   poisson: 'aucun poisson ni fruits de mer', lactose: 'pas de produits laitiers ni beurre', gluten: 'pas de gluten (ni pâtes, semoule, tortillas, pâte feuilletée, pain d’épices)',
-  oeuf: 'pas d’œufs', alcool: 'pas d’alcool (ni vin blanc, ni vin rouge, ni cidre)', champignons: 'pas de champignons', oignons: 'ni oignons ni ail', poivrons: 'pas de poivrons',
+  oeuf: 'pas d’œufs', alcool: 'pas d’alcool (ni vin blanc, ni vin rouge, ni cidre)', foiegras: 'pas de foie gras',
+  crustaces: 'pas de fruits de mer ni crustacés (ni huîtres, Saint-Jacques, crevettes, gambas, crabe, moules, calamars)',
+  noix: 'pas de fruits à coque (ni noix, noisettes, amandes, pistaches, pignons, cajou)',
+  champignons: 'pas de champignons', oignons: 'ni oignons ni ail', poivrons: 'pas de poivrons',
   tomate: 'pas de tomate (ni coulis, ni tomates concassées)', legumineuses: 'pas de légumineuses (lentilles, pois chiches, haricots)',
   coco: 'pas de lait de coco', epice: 'pas de plats épicés'
 };
@@ -56,6 +59,9 @@ const AI_TAGS = ['cremeux', 'leger', 'confort', 'italien', 'francais', 'mexicain
 const has = (r, ids) => r.ids.some(i => ids.includes(i));
 const AVOID_IDS = {
   alcool: ['vinblanc', 'vinrouge', 'cidre'],
+  foiegras: ['foiegras'],
+  crustaces: ['crevettes', 'crevettessurg', 'gambas', 'stjacques', 'huitres', 'moules', 'calamars', 'calamarssurg', 'crabe'],
+  noix: ['noix', 'noisettes', 'amandes', 'pistaches', 'pignons', 'cajou', 'beurrecacahuete'],
   champignons: ['champis', 'pleurotes', 'shiitake', 'cepessecs', 'champiforest'],
   oignons: ['oignons', 'oignonrouge', 'echalote', 'cebette', 'ail', 'confitoignon', 'ailfinesherbes', 'pdtpersillade'],
   poivrons: ['poivrons', 'poivronrouge', 'poivronjaune', 'ratatouillesurg'],
@@ -68,6 +74,9 @@ const AVOID_TEST = {
   boeuf: r => r.g.includes('boeuf'), poulet: r => r.g.includes('poulet'),
   lactose: r => r.c.includes('lactose'), gluten: r => r.c.includes('gluten'), oeuf: r => r.c.includes('oeuf'),
   alcool: r => has(r, AVOID_IDS.alcool),
+  foiegras: r => has(r, AVOID_IDS.foiegras),
+  crustaces: r => has(r, AVOID_IDS.crustaces),
+  noix: r => has(r, AVOID_IDS.noix),
   champignons: r => has(r, AVOID_IDS.champignons), oignons: r => has(r, AVOID_IDS.oignons), poivrons: r => has(r, AVOID_IDS.poivrons),
   tomate: r => has(r, AVOID_IDS.tomate),
   legumineuses: r => has(r, AVOID_IDS.legumineuses),
