@@ -13,14 +13,20 @@ const CACHE_MAX = 350;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 const STOP_WORDS = new Set([
-  'food', 'dish', 'plate', 'meal', 'recipe', 'french', 'style', 'homemade', 'fresh', 'warm', 'hot', 'cold',
-  'creamy', 'crispy', 'golden', 'roasted', 'baked', 'grilled', 'seared', 'pan', 'sauteed', 'braised', 'steamed',
+  'food', 'dish', 'plate', 'plated', 'meal', 'recipe', 'french', 'style', 'homemade', 'fresh', 'warm', 'hot', 'cold',
+  'creamy', 'crispy', 'crunchy', 'golden', 'tender', 'juicy', 'soft', 'mini',
+  'roast', 'roasted', 'bake', 'baked', 'grill', 'grilled', 'sear', 'seared', 'pan', 'saute', 'sauteed',
+  'poach', 'poached', 'braise', 'braised', 'steam', 'steamed', 'fry', 'fried', 'smoke', 'smoked',
+  'stuffed', 'glazed', 'caramelized', 'marinated', 'gratinated', 'sliced', 'chopped', 'melted', 'cooked',
+  'breast', 'fillet', 'filet', 'cutlet', 'piece', 'slice', 'slices', 'bowl', 'served',
   'with', 'and', 'the', 'for', 'sauce', 'glaze', 'gravy', 'cream', 'butter', 'wine', 'white', 'red', 'green',
   'black', 'dark', 'sweet', 'spiced', 'spicy', 'festive', 'christmas', 'gourmet', 'classic', 'simple', 'easy',
   'de', 'du', 'des', 'la', 'le', 'les', 'au', 'aux', 'en', 'et', 'a'
 ]);
 
-const BAD_META_RE = /\b(live|alive|wildlife|aquarium|underwater|swimming|pond|lake|river|ocean|feather|bird|animal|farm|cow|pig|hen|rooster|dog|cat|pet|portrait|selfie|man|woman|girl|boy|child|people|crowd|chef|cooker|kitchen appliance|supermarket|grocery|aisle|packaging|package|label|bottle|cocktail|beer|coffee cup|espresso|latte|tea cup|sign|logo|vector|cartoon|illustration|drawing|sketch|clipart|icon|bouquet|garden|tree|forest|mountain|beach|landscape|city|street|building|car|interior)\b/i;
+const BAD_META_RE = /\b(live|alive|wildlife|aquarium|underwater|swimming|pond|lake|river|ocean|feather|bird|animal|farm|cow|pig|hen|rooster|dog|cat|pet|portrait|selfie|man|woman|girl|boy|child|people|crowd|chef|cooker|kitchen appliance|supermarket|grocery|aisle|packaging|package|label|bottle|cocktail|beer|smoothie|juice|sign|logo|vector|cartoon|illustration|drawing|sketch|clipart|icon|bouquet|garden|tree|forest|mountain|beach|landscape|city|street|building|car|interior)\b/i;
+
+const DRINK_META_RE = /\b(coffee|espresso|latte|cappuccino|tea cup|cup of coffee|cup of tea|mug|matcha)\b/i;
 
 const DISH_BONUS_RE = /\b(plate|bowl|dish|meal|cooked|roasted|baked|grilled|seared|dinner|lunch|dessert|cake|tart|pie|soup|veloute|salad|pasta|risotto|curry|stew|fillet|steak|breast|cuisine|gourmet|food|delicious|serving|plated)\b/i;
 
@@ -42,16 +48,24 @@ function stem(w) {
   return w.replace(/(ies)$/,'y').replace(/(es|s)$/,'');
 }
 
+function hasWord(txt, word) {
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (new RegExp(`\\b${esc(word)}(?:s|es)?\\b`, 'i').test(txt)) return true;
+  const st = stem(word);
+  if (st.length >= 4 && new RegExp(`\\b${esc(st)}(?:s|es|ies|y)?\\b`, 'i').test(txt)) return true;
+  return false;
+}
+
 function scoreCandidate(metaText, keywords, rawQuery) {
-  const txt = String(metaText || '').toLowerCase();
+  const txt = String(metaText || '').toLowerCase().replace(/[-_/]+/g, ' ');
   if (!txt || txt.length < 3) return -10;
   if (BAD_META_RE.test(txt)) return -20;
+  if (!/\b(coffee|tiramisu|mocha|espresso|tea|matcha)\b/i.test(rawQuery) && DRINK_META_RE.test(txt)) return -20;
 
-  // Vérifier combien de mots-clés réels du plat apparaissent dans les tags / description
+  // Vérifier combien de mots-clés réels du plat apparaissent en MOTS ENTIERS dans les tags / description
   let hits = 0;
   for (const kw of keywords) {
-    const st = stem(kw);
-    if (txt.includes(kw) || (st.length >= 4 && txt.includes(st))) hits++;
+    if (hasWord(txt, kw)) hits++;
   }
   if (keywords.length > 0 && hits === 0) return -5; // Aucun mot-clé du plat -> hors-sujet !
 
