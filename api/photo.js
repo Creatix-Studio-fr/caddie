@@ -1,15 +1,28 @@
 'use strict';
-/* Recherche de photos culinaires HD via Unsplash API (50 req/h gratuit),
-   Pixabay API (100 req/min = 6 000/h gratuit, inscription ouverte) et Pexels API (si clé existante).
-   Variables d'environnement Vercel (une ou plusieurs pour cumuler les quotas) :
+/* Recherche de photos culinaires HD filtrées par pertinence via Unsplash API (50 req/h gratuit),
+   Pixabay API (100 req/min gratuit) et Pexels API (si clé existante).
+   Variables d'environnement Vercel :
    - UNSPLASH_ACCESS_KEY
    - PIXABAY_API_KEY
    - PEXELS_API_KEY
-   Cache CDN Vercel 7 jours + cache mémoire pour préserver les quotas gratuits. */
+   Scoring strict sur les tags/descriptions : rejette les photos hors-sujet (animaux vivants,
+   paysages, boissons, portraits, emballages…) plutôt que d'afficher une image qui n'a aucun sens. */
 
 const CACHE = new Map();
-const CACHE_MAX = 300;
+const CACHE_MAX = 350;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+const STOP_WORDS = new Set([
+  'food', 'dish', 'plate', 'meal', 'recipe', 'french', 'style', 'homemade', 'fresh', 'warm', 'hot', 'cold',
+  'creamy', 'crispy', 'golden', 'roasted', 'baked', 'grilled', 'seared', 'pan', 'sauteed', 'braised', 'steamed',
+  'with', 'and', 'the', 'for', 'sauce', 'glaze', 'gravy', 'cream', 'butter', 'wine', 'white', 'red', 'green',
+  'black', 'dark', 'sweet', 'spiced', 'spicy', 'festive', 'christmas', 'gourmet', 'classic', 'simple', 'easy',
+  'de', 'du', 'des', 'la', 'le', 'les', 'au', 'aux', 'en', 'et', 'a'
+]);
+
+const BAD_META_RE = /\b(live|alive|wildlife|aquarium|underwater|swimming|pond|lake|river|ocean|feather|bird|animal|farm|cow|pig|hen|rooster|dog|cat|pet|portrait|selfie|man|woman|girl|boy|child|people|crowd|chef|cooker|kitchen appliance|supermarket|grocery|aisle|packaging|package|label|bottle|cocktail|beer|coffee cup|espresso|latte|tea cup|sign|logo|vector|cartoon|illustration|drawing|sketch|clipart|icon|bouquet|garden|tree|forest|mountain|beach|landscape|city|street|building|car|interior)\b/i;
+
+const DISH_BONUS_RE = /\b(plate|bowl|dish|meal|cooked|roasted|baked|grilled|seared|dinner|lunch|dessert|cake|tart|pie|soup|veloute|salad|pasta|risotto|curry|stew|fillet|steak|breast|cuisine|gourmet|food|delicious|serving|plated)\b/i;
 
 function cleanQuery(raw) {
   return String(raw || '')
@@ -17,7 +30,52 @@ function cleanQuery(raw) {
     .replace(/[^\p{L}\p{N}\s'-]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 80);
+    .slice(0, 70);
+}
+
+function keywordsOf(q) {
+  const words = cleanQuery(q).toLowerCase().split(/\s+/).filter(w => w.length >= 3 && !STOP_WORDS.has(w));
+  return [...new Set(words)].slice(0, 5);
+}
+
+function stem(w) {
+  return w.replace(/(ies)$/,'y').replace(/(es|s)$/,'');
+}
+
+function scoreCandidate(metaText, keywords, rawQuery) {
+  const txt = String(metaText || '').toLowerCase();
+  if (!txt || txt.length < 3) return -10;
+  if (BAD_META_RE.test(txt)) return -20;
+
+  // Vérifier combien de mots-clés réels du plat apparaissent dans les tags / description
+  let hits = 0;
+  for (const kw of keywords) {
+    const st = stem(kw);
+    if (txt.includes(kw) || (st.length >= 4 && txt.includes(st))) hits++;
+  }
+  if (keywords.length > 0 && hits === 0) return -5; // Aucun mot-clé du plat -> hors-sujet !
+
+  let score = hits * 4;
+  if (DISH_BONUS_RE.test(txt)) score += 2;
+  // Pénalise les ingrédients crus non cuisinés (sauf tartare/salade/huîtres/foie gras)
+  const rawAllowed = /\b(tartare|carpaccio|salad|oyster|foie|smoked|avocado|cheese|fruit)\b/i.test(rawQuery);
+  if (!rawAllowed && /\b(raw|uncooked|harvest|field|market stall|basket of)\b/i.test(txt)) score -= 4;
+  return score;
+}
+
+function pickBest(items, keywords, rawQuery, toEntry) {
+  let best = null;
+  for (const item of items) {
+    const entry = toEntry(item);
+    if (!entry || !entry.url) continue;
+    const sc = scoreCandidate(entry.meta, keywords, rawQuery);
+    if (sc >= 4 && (!best || sc > best.sc)) {
+      best = { sc, entry };
+    }
+  }
+  if (!best) return null;
+  const { url, source, credit, link } = best.entry;
+  return { url, source, credit, link };
 }
 
 function setCached(key, val) {
@@ -51,96 +109,123 @@ async function fetchWithTimeout(url, headers, ms = 7000) {
   }
 }
 
-async function searchPexels(q, key) {
-  const query = `${q} food dish`.trim();
-  const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&orientation=landscape&size=medium&per_page=5`;
-  const r = await fetchWithTimeout(url, { Authorization: key });
-  if (!r.ok || !r.json || !Array.isArray(r.json.photos) || !r.json.photos.length) return null;
-  const p = r.json.photos.find(x => x && x.src && (x.src.landscape || x.src.large)) || r.json.photos[0];
-  const imgUrl = p && p.src && (p.src.landscape || p.src.large || p.src.medium);
-  if (!imgUrl) return null;
-  return {
-    url: imgUrl,
-    source: 'Pexels',
-    credit: p.photographer || 'Pexels',
-    link: p.url || 'https://www.pexels.com'
-  };
-}
-
-async function searchUnsplash(q, key) {
-  const query = `${q} food dish`.trim();
-  const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&orientation=landscape&content_filter=high&per_page=5`;
+async function searchUnsplash(q, keywords, key) {
+  const query = `${q} plated food`.trim();
+  const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&orientation=landscape&content_filter=high&per_page=10`;
   const r = await fetchWithTimeout(url, { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' });
   if (!r.ok || !r.json || !Array.isArray(r.json.results) || !r.json.results.length) return null;
-  const p = r.json.results.find(x => x && x.urls && (x.urls.regular || x.urls.small)) || r.json.results[0];
-  const rawUrl = p && p.urls && (p.urls.regular || p.urls.small);
-  if (!rawUrl) return null;
-  const imgUrl = rawUrl.includes('w=') ? rawUrl : `${rawUrl}${rawUrl.includes('?') ? '&' : '?'}w=800&q=80&auto=format&fit=crop`;
-  return {
-    url: imgUrl,
-    source: 'Unsplash',
-    credit: (p.user && p.user.name) || 'Unsplash',
-    link: (p.links && p.links.html) || 'https://unsplash.com'
-  };
+  return pickBest(r.json.results, keywords, q, p => {
+    const rawUrl = p && p.urls && (p.urls.regular || p.urls.small);
+    if (!rawUrl) return null;
+    const imgUrl = rawUrl.includes('w=') ? rawUrl : `${rawUrl}${rawUrl.includes('?') ? '&' : '?'}w=800&q=80&auto=format&fit=crop`;
+    const meta = [p.alt_description, p.description, p.slug, ...(Array.isArray(p.tags) ? p.tags.map(t => t && t.title) : [])].filter(Boolean).join(' ');
+    return {
+      url: imgUrl,
+      source: 'Unsplash',
+      credit: (p.user && p.user.name) || 'Unsplash',
+      link: (p.links && p.links.html) || 'https://unsplash.com',
+      meta
+    };
+  });
 }
 
-async function searchPixabay(q, key) {
-  const url = `https://pixabay.com/api/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&category=food&image_type=photo&orientation=horizontal&safesearch=true&per_page=5`;
+async function searchPexels(q, keywords, key) {
+  const query = `${q} plated food`.trim();
+  const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&orientation=landscape&size=medium&per_page=10`;
+  const r = await fetchWithTimeout(url, { Authorization: key });
+  if (!r.ok || !r.json || !Array.isArray(r.json.photos) || !r.json.photos.length) return null;
+  return pickBest(r.json.photos, keywords, q, p => {
+    const imgUrl = p && p.src && (p.src.landscape || p.src.large || p.src.medium);
+    if (!imgUrl) return null;
+    return {
+      url: imgUrl,
+      source: 'Pexels',
+      credit: p.photographer || 'Pexels',
+      link: p.url || 'https://www.pexels.com',
+      meta: [p.alt, p.url].filter(Boolean).join(' ')
+    };
+  });
+}
+
+async function searchPixabay(q, keywords, key) {
+  const url = `https://pixabay.com/api/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&category=food&image_type=photo&orientation=horizontal&safesearch=true&per_page=12`;
   const r = await fetchWithTimeout(url, {});
   if (!r.ok || !r.json || !Array.isArray(r.json.hits) || !r.json.hits.length) return null;
-  const p = r.json.hits.find(x => x && (x.webformatURL || x.largeImageURL)) || r.json.hits[0];
-  const imgUrl = p && (p.webformatURL || p.largeImageURL);
-  if (!imgUrl) return null;
-  return {
-    url: imgUrl,
-    source: 'Pixabay',
-    credit: p.user || 'Pixabay',
-    link: p.pageURL || 'https://pixabay.com'
-  };
+  return pickBest(r.json.hits, keywords, q, p => {
+    const imgUrl = p && (p.webformatURL || p.largeImageURL);
+    if (!imgUrl) return null;
+    return {
+      url: imgUrl,
+      source: 'Pixabay',
+      credit: p.user || 'Pixabay',
+      link: p.pageURL || 'https://pixabay.com',
+      meta: [p.tags, p.pageURL].filter(Boolean).join(' ')
+    };
+  });
+}
+
+async function runSearch(q, keys) {
+  const keywords = keywordsOf(q);
+  const { unsplashKey, pexelsKey, pixabayKey } = keys;
+  const providers = [];
+  // Priorité Unsplash (meilleure cohérence culinaire), puis Pexels, puis Pixabay en secours massif
+  if (unsplashKey) providers.push(() => searchUnsplash(q, keywords, unsplashKey));
+  if (pexelsKey) providers.push(() => searchPexels(q, keywords, pexelsKey));
+  if (pixabayKey) providers.push(() => searchPixabay(q, keywords, pixabayKey));
+
+  for (const run of providers) {
+    const res = await run();
+    if (res) return res;
+  }
+  return null;
 }
 
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=604800, stale-while-revalidate=2592000');
   if (req.method !== 'GET') return res.status(405).json({ error: 'method' });
 
-  const pexelsKey = (process.env.PEXELS_API_KEY || '').trim();
-  const unsplashKey = (process.env.UNSPLASH_ACCESS_KEY || '').trim();
-  const pixabayKey = (process.env.PIXABAY_API_KEY || '').trim();
+  const keys = {
+    pexelsKey: (process.env.PEXELS_API_KEY || '').trim(),
+    unsplashKey: (process.env.UNSPLASH_ACCESS_KEY || '').trim(),
+    pixabayKey: (process.env.PIXABAY_API_KEY || '').trim()
+  };
   const q = cleanQuery((req.query && req.query.q) || '');
 
   if (!q || q.length < 2) return res.status(400).json({ url: null, reason: 'empty_query' });
-  if (!pexelsKey && !unsplashKey && !pixabayKey) {
+  if (!keys.pexelsKey && !keys.unsplashKey && !keys.pixabayKey) {
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=1800');
     return res.status(200).json({ url: null, configured: false });
   }
 
   const key = q.toLowerCase();
   const hit = getCached(key);
-  if (hit) return res.status(200).json({ ...hit, configured: true, cached: true });
+  if (hit !== null) return res.status(200).json({ ...(hit || { url: null }), configured: true, cached: true });
 
-  // Ordre intelligent : Unsplash (qualité éditoriale top) + Pexels + Pixabay (100 req/min gratuit en secours massif)
-  const providers = [];
-  if (unsplashKey) providers.push(() => searchUnsplash(q, unsplashKey));
-  if (pexelsKey) providers.push(() => searchPexels(q, pexelsKey));
-  if (pixabayKey) providers.push(() => searchPixabay(q, pixabayKey));
+  // 1. Recherche principale (nettoyée à 3 mots max si trop longue)
+  const words = q.split(/\s+/);
+  const shortQ = words.slice(0, 3).join(' ');
+  let result = await runSearch(shortQ, keys);
 
-  // Si plusieurs providers actifs, répartition légère pour ne pas épuiser un seul quota
-  const hash = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 0);
-  if (providers.length > 1 && (hash % 3 === 0)) providers.push(providers.shift());
-
-  let result = null;
-  for (const run of providers) {
-    result = await run();
-    if (result) break;
+  // 2. Si aucun résultat pertinent, essai simplifié sur les 2 mots-clés les plus concrets
+  if (!result) {
+    const kws = keywordsOf(q);
+    if (kws.length >= 1) {
+      const simpleQ = kws.slice(0, 2).join(' ');
+      if (simpleQ && simpleQ.toLowerCase() !== shortQ.toLowerCase()) {
+        result = await runSearch(simpleQ, keys);
+      }
+    }
   }
 
   if (result) {
     setCached(key, result);
     return res.status(200).json({ ...result, configured: true });
   }
+  // Mieux vaut renvoyer null (repli sur la photo locale vérifiée) qu'une photo hors-sujet !
+  setCached(key, { url: null });
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600');
   return res.status(200).json({ url: null, configured: true });
 }
 
-handler._internal = { cleanQuery, searchPexels, searchUnsplash, searchPixabay };
+handler._internal = { cleanQuery, keywordsOf, scoreCandidate, pickBest, searchPexels, searchUnsplash, searchPixabay };
 module.exports = handler;
