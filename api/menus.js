@@ -7,11 +7,24 @@ const { INGREDIENTS } = require('../lib/catalogue.js');
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const FALLBACK_MODEL = (process.env.GEMINI_FALLBACK_MODEL || '').trim();
-const GROQ_KEY = (process.env.GROQ_API_KEY || '').trim();
 const GROQ_MODEL = (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile').trim();
+const XAI_MODEL = (process.env.XAI_MODEL || 'grok-3-mini').trim();
+
+function getFallbackProvider() {
+  const groqEnv = (process.env.GROQ_API_KEY || '').trim();
+  const grokEnv = (process.env.GROK_API_KEY || '').trim();
+  const xaiEnv = (process.env.XAI_API_KEY || '').trim();
+  if (groqEnv) return { kind: 'groq', key: groqEnv, model: GROQ_MODEL, url: 'https://api.groq.com/openai/v1/chat/completions' };
+  if (grokEnv.startsWith('gsk_')) return { kind: 'groq', key: grokEnv, model: GROQ_MODEL, url: 'https://api.groq.com/openai/v1/chat/completions' };
+  const xaiKey = xaiEnv || grokEnv;
+  if (xaiKey) return { kind: 'xai', key: xaiKey, model: XAI_MODEL, url: 'https://api.x.ai/v1/chat/completions' };
+  return null;
+}
 
 const REQUEST_TIMEOUT_MS = 38000;
+const GEMINI_TIMEOUT_WITH_FALLBACK_MS = 22000;
 const TOTAL_BUDGET_MS = 56000;
+const FALLBACK_RESERVE_MS = 16000;
 const MIN_ATTEMPT_MS = 6000;
 const RETRY_DELAYS_MS = [1200, 2800];
 const IDS = Object.keys(INGREDIENTS);
@@ -337,18 +350,21 @@ async function callGemini(model, body, timeoutMs) {
   } finally { clearTimeout(timer); }
 }
 
-async function callGroq(system, user, timeoutMs) {
+async function callOpenAICompat(provider, system, user, timeoutMs) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 20000);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 18000);
   try {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const body = {
+      model: provider.model,
+      temperature: 0.72,
+      max_tokens: 7500,
+      response_format: { type: 'json_object' },
+      messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
+    };
+    const response = await fetch(provider.url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${GROQ_KEY}` },
-      body: JSON.stringify({
-        model: GROQ_MODEL, temperature: 0.85, max_tokens: 7500,
-        response_format: { type: 'json_object' },
-        messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
-      }),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${provider.key}` },
+      body: JSON.stringify(body),
       signal: ctrl.signal
     });
     const raw = await response.text();
@@ -383,10 +399,11 @@ function logGeminiFailure(model, status, data, raw, attempt, errorName) {
   }));
 }
 
-async function generateWithModel(model, withSchema, jsonOnly, base, deadline) {
+async function generateWithModel(model, withSchema, jsonOnly, base, deadline, reqTimeoutMs) {
   let payload = withSchema;
   let last = null;
-  const slot = () => Math.min(REQUEST_TIMEOUT_MS, deadline - Date.now() - 1500);
+  const maxReq = reqTimeoutMs || REQUEST_TIMEOUT_MS;
+  const slot = () => Math.min(maxReq, deadline - Date.now() - 1500);
   for (let attempt = 0; attempt < 3; attempt++) {
     const ms = slot();
     if (ms < MIN_ATTEMPT_MS) break;
@@ -514,10 +531,21 @@ function parseRecipes(text, prefs) {
   return list.map(x => convert(x, prefs)).filter(x => x && !seen.has(x.id) && seen.add(x.id)).slice(0, prefs.want);
 }
 
+function isSufficientRecipes(recipes, prefs) {
+  if (!Array.isArray(recipes) || !recipes.length) return false;
+  if (prefs.mode === 'noel') {
+    const courses = new Set(recipes.map(r => r.course));
+    return courses.has('entree') && courses.has('plat') && courses.has('dessert');
+  }
+  const minNeeded = Math.min(prefs.meals || 1, 3);
+  return recipes.length >= minNeeded;
+}
+
 async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
-  if (!process.env.GEMINI_API_KEY && !GROQ_KEY) return res.status(500).json({ error: 'cle_manquante' });
+  const fallbackProvider = getFallbackProvider();
+  if (!process.env.GEMINI_API_KEY && !fallbackProvider) return res.status(500).json({ error: 'cle_manquante' });
   const ip = String((req.headers && (req.headers['x-forwarded-for'] || '')) || '').split(',')[0].trim() || 'inconnue';
   if (tooMany(ip)) return res.status(429).json({ error: 'trop_de_demandes' });
 
@@ -537,6 +565,8 @@ async function handler(req, res) {
 
   const { system, user, tier } = buildPrompt(prefs);
   const deadline = Date.now() + TOTAL_BUDGET_MS;
+  const geminiDeadline = fallbackProvider ? (deadline - FALLBACK_RESERVE_MS) : deadline;
+  const geminiReqTimeout = fallbackProvider ? GEMINI_TIMEOUT_WITH_FALLBACK_MS : REQUEST_TIMEOUT_MS;
   const schema = buildSchema(prefs.mode === 'noel');
 
   const base = {
@@ -548,54 +578,66 @@ async function handler(req, res) {
   const withSchema = { ...base, generationConfig: { ...base.generationConfig, responseMimeType: 'application/json', responseJsonSchema: schema } };
 
   try {
-    let text = '';
+    let recipes = [];
     let usedModel = MODEL;
     let status = 502;
     let data = {};
+    let geminiText = '';
 
     if (process.env.GEMINI_API_KEY) {
-      let outcome = await generateWithModel(MODEL, withSchema, jsonOnly, base, deadline);
+      let outcome = await generateWithModel(MODEL, withSchema, jsonOnly, base, geminiDeadline, geminiReqTimeout);
       let r = outcome.result;
       usedModel = outcome.model;
 
-      if ((!r || !r.ok) && FALLBACK_MODEL && FALLBACK_MODEL !== MODEL && [0, 500, 503].includes(r && r.status)) {
+      if ((!r || !r.ok) && FALLBACK_MODEL && FALLBACK_MODEL !== MODEL && [0, 500, 503].includes(r && r.status) && (geminiDeadline - Date.now()) >= MIN_ATTEMPT_MS) {
         console.warn('Gemini primary unavailable; trying configured fallback model', JSON.stringify({ primary: MODEL, fallback: FALLBACK_MODEL, status: r && r.status }));
-        outcome = await generateWithModel(FALLBACK_MODEL, withSchema, jsonOnly, base, deadline);
+        outcome = await generateWithModel(FALLBACK_MODEL, withSchema, jsonOnly, base, geminiDeadline, geminiReqTimeout);
         r = outcome.result;
         usedModel = outcome.model;
       }
 
       if (r && r.ok) {
         data = r.data || {};
-        text = ((((data.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+        geminiText = ((((data.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('');
+        recipes = parseRecipes(geminiText, prefs);
       } else {
         status = r && r.status;
       }
     }
 
-    if (!text && GROQ_KEY && (deadline - Date.now()) >= MIN_ATTEMPT_MS) {
-      const gr = await callGroq(system, user, Math.min(24000, deadline - Date.now() - 1500));
-      if (gr.ok) {
-        text = gr.text;
-        usedModel = 'groq:' + GROQ_MODEL;
+    // Secours automatique Groq / Grok si Gemini échoue OU renvoie trop peu de recettes valides
+    if (!isSufficientRecipes(recipes, prefs) && fallbackProvider && (deadline - Date.now()) >= MIN_ATTEMPT_MS) {
+      console.warn('Switching to fallback AI provider', JSON.stringify({
+        provider: fallbackProvider.kind, model: fallbackProvider.model,
+        geminiStatus: status, geminiUsable: recipes.length
+      }));
+      const fb = await callOpenAICompat(fallbackProvider, system, user, Math.min(20000, deadline - Date.now() - 1200));
+      if (fb.ok) {
+        const fbRecipes = parseRecipes(fb.text, prefs);
+        if (isSufficientRecipes(fbRecipes, prefs)) {
+          recipes = fbRecipes;
+          usedModel = `${fallbackProvider.kind}:${fallbackProvider.model}`;
+        } else {
+          console.warn('Fallback AI recipes below quality gate; preferring curated local recipes', JSON.stringify({
+            provider: fallbackProvider.kind, usable: fbRecipes.length, mode: prefs.mode
+          }));
+          if (!recipes.length) status = 502;
+        }
       } else {
-        console.error('Groq fallback failed', JSON.stringify({ status: gr.status, raw: gr.raw }));
+        console.error('Fallback AI request failed', JSON.stringify({ provider: fallbackProvider.kind, status: fb.status, raw: fb.raw }));
       }
     }
 
-    if (!text) {
+    if (!isSufficientRecipes(recipes, prefs)) {
+      if (geminiText) {
+        const candidate = (data.candidates || [])[0] || {};
+        console.error('AI returned insufficient usable recipes', JSON.stringify({
+          model: usedModel, usable: recipes.length, finishReason: candidate.finishReason || null,
+          blockReason: data.promptFeedback && data.promptFeedback.blockReason || null, responseTextLength: geminiText.length
+        }));
+      }
       if (status === 429) return res.status(429).json({ error: 'quota' });
       return res.status(502).json({ error: status === 503 ? 'service_indisponible' : 'ia_indisponible' });
-    }
-
-    const recipes = parseRecipes(text, prefs);
-    if (!recipes.length) {
-      const candidate = (data.candidates || [])[0] || {};
-      console.error('AI returned no usable recipes', JSON.stringify({
-        model: usedModel, finishReason: candidate.finishReason || null,
-        blockReason: data.promptFeedback && data.promptFeedback.blockReason || null, responseTextLength: text.length
-      }));
-      return res.status(502).json({ error: 'reponse_inutilisable' });
     }
     setCached(ckey, recipes, usedModel);
     return res.status(200).json({ recipes, model: usedModel, tier });
@@ -604,5 +646,5 @@ async function handler(req, res) {
     return res.status(502).json({ error: 'ia_indisponible' });
   }
 }
-handler._internal = { allowedIngredientIds, buildPrompt, buildSchema, convert, AVOID_TEST, IDS, cleanPrefs };
+handler._internal = { allowedIngredientIds, buildPrompt, buildSchema, convert, parseRecipes, isSufficientRecipes, getFallbackProvider, AVOID_TEST, IDS, cleanPrefs };
 module.exports = handler;
