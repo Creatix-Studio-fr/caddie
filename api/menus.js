@@ -460,8 +460,10 @@ function isSubstantialSide(id) {
 function cleanStepIds(text, ids) {
   let out = text;
   for (const id of ids) {
-    if (id.length >= 6 && out.includes(id)) {
-      out = out.replace(new RegExp(`\\b${id}\\b`, 'g'), INGREDIENTS[id].name.toLowerCase());
+    const label = INGREDIENTS[id].name.toLowerCase();
+    const firstWord = label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s'-]+/)[0];
+    if (id.length >= 6 && id !== firstWord && out.includes(id)) {
+      out = out.replace(new RegExp(`\\b${id}\\b`, 'g'), label);
     }
   }
   return out;
