@@ -1325,8 +1325,8 @@ const PHOTO_MEM={};
 let photoApiDisabled=(location.protocol==='file:');
 let hidePhotos=false;
 try{hidePhotos=localStorage.getItem('caddie-photos-hide')==='1';}catch(e){}
-try{const sc=sessionStorage.getItem('caddie-photos-v2'); if(sc) Object.assign(PHOTO_MEM,JSON.parse(sc));}catch(e){}
-function savePhotoMem(){try{sessionStorage.setItem('caddie-photos-v2',JSON.stringify(PHOTO_MEM));}catch(e){}}
+try{const sc=sessionStorage.getItem('caddie-photos-v3'); if(sc) Object.assign(PHOTO_MEM,JSON.parse(sc));}catch(e){}
+function savePhotoMem(){try{sessionStorage.setItem('caddie-photos-v3',JSON.stringify(PHOTO_MEM));}catch(e){}}
 function photoQueryOf(r){
   if(!r) return 'french dish';
   if(r.pq) return r.pq;
@@ -1347,12 +1347,15 @@ function applyPhotoResult(img,res){
 }
 function hydratePhotos(root){
   if(photoApiDisabled||hidePhotos||!root) return;
-  const imgs=[...root.querySelectorAll('img[data-pq]')].filter(img=>!img.closest('.drawer:not(.open)'));
+  const imgs=[...root.querySelectorAll('img[data-pq]')].filter(img=>!img.closest('.drawer'));
+  let budget=2;
   imgs.forEach(img=>{
     const q=(img.dataset.pq||'').trim();
     if(!q) return;
     const k=q.toLowerCase();
     if(PHOTO_MEM[k]){applyPhotoResult(img,PHOTO_MEM[k]); return;}
+    if(budget<=0) return;
+    budget--;
     fetch('/api/photo?q='+encodeURIComponent(q)).then(r=>r.ok?r.json():null).then(d=>{
       if(!d) return;
       if(d.configured===false){photoApiDisabled=true; return;}
@@ -1360,30 +1363,103 @@ function hydratePhotos(root){
     }).catch(()=>{});
   });
 }
-function dishPhoto(r){
-  if(!r) return DISH_BASE+'veggie_eggs.webp';
+function dishPhotoInfo(r){
+  const pick=(f,exact=true)=>({src:DISH_BASE+f+'.webp',exact});
+  if(!r) return pick('ratatouille_veggie',false);
   const ids=Object.keys(r.i||{});
   const nm=(r.n||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const hasAny=arr=>arr.some(k=>ids.includes(k));
-  if(r.course==='dessert'||/buche|fondant|truffe|moelleux|mousse|tiramisu|verrine|tarte.*poir|poire.*choco|gateau/.test(nm)){
-    if(hasAny(['chocolat','chocolatlait','chocolatblanc','cacao'])&&!/poire|fraise|framboise|fruitsrouges|speculoos|tiramisu/.test(nm)) return DISH_BASE+'chocolate_dessert.webp';
-    if(/chocolat|buche|fondant|truffe/.test(nm)&&!/poire|tarte|verrine|fruits/.test(nm)) return DISH_BASE+'chocolate_dessert.webp';
-    return DISH_BASE+'fruit_dessert.webp';
+
+  // 1. Desserts & Desserts de Noël (9 visuels dédiés)
+  if(r.course==='dessert'||/buche|fondant|moelleux|coulant|truffe|mousse|tiramisu|verrine.*(poir|speculoos|fruit|mascarpone|choco)|poire.*(poche|choco|epice)|tarte.*(pomme|poire|tatin|choco|citron|fraise|framboise)|crumble|creme brulee|panna cotta|pavlova|meringue|crepe.*(sucre|choco|pomme)|gateau|clafoutis/.test(nm)){
+    if(/buche|roule/.test(nm)) return pick('yule_log');
+    if(/poire/.test(nm)&&!/tarte|crumble|verrine/.test(nm)) return pick('poached_pear');
+    if(/crumble/.test(nm)) return pick('fruit_crumble');
+    if(/creme brulee|panna cotta|flan|ile flottante/.test(nm)) return pick('creme_brulee');
+    if(/pavlova|meringue|agrume|orange|clementine|citron/.test(nm)) return pick('citrus_pavlova');
+    if(/tiramisu|verrine|speculoos|mascarpone/.test(nm)) return pick('tiramisu_verrine');
+    if(/tarte|tatin|clafoutis/.test(nm)) return pick('apple_tart');
+    if(/mousse|truffe|ganache/.test(nm)) return pick('chocolate_mousse');
+    if(/crepe|pancake/.test(nm)) return pick('omelette_crepe');
+    if(/fondant|moelleux|coulant|chocolat|brownie|gateau/.test(nm)||hasAny(['chocolat','chocolatlait','chocolatblanc','cacao'])) return pick('chocolate_lava');
+    return pick('apple_tart',false);
   }
-  if(hasAny(['foiegras'])||/foie gras|terrine/.test(nm)) return DISH_BASE+'foiegras.webp';
-  if(hasAny(['stjacques','crevettes','crevettessurg','gambas','huitres','moules','calamars','calamarssurg','crabe'])) return DISH_BASE+'seafood.webp';
-  if(r.d==='poisson'||hasAny(['saumon','saumonfume','cabillaud','dorade','bar','truite','truitefumee','thon','sardines','colinsurg','lieunoir'])) return DISH_BASE+'fish.webp';
-  if(/veloute|soupe|potage|creme de/.test(nm)) return DISH_BASE+'soup.webp';
-  if(hasAny(['patefeuil','patebrisee','patesablee','patepizza'])||/feuillete|quiche|tarte/.test(nm)) return DISH_BASE+'tart_pastry.webp';
-  if(hasAny(['curry','curryvert','curryrouge','laitcoco','cremecoco','udon','ramen','nouillesriz','saucesoja','teriyaki','harissa'])||/curry|wok|dahl|chili/.test(nm)) return DISH_BASE+'curry_wok.webp';
-  if(hasAny(['magret','cuissecanard','bavette','entrecote','rumsteck','rotiboeuf','coteagneau','sourisagneau'])) return DISH_BASE+'duck_beef.webp';
-  if(hasAny(['poulet','cuisses','pintade','chapondinde','dinde','aiguillettes','pilons','pouletentier'])) return DISH_BASE+'poultry.webp';
-  if(hasAny(['blanquette','filetmignon','escalopeveau','paupiette','rotiporc','boeufmijoter','saucisses','boudinblanc','boudinnoir'])) return DISH_BASE+'pork_stew.webp';
-  if(hasAny(['rizarborio'])||/risotto/.test(nm)||r.b==='riz') return DISH_BASE+'risotto.webp';
-  if(r.b==='pates'||hasAny(['tagliatelles','gnocchis','lasagnes'])) return DISH_BASE+'pasta.webp';
-  if(/gratin|hachis|puree|dauphinois/.test(nm)||r.b==='pdt') return DISH_BASE+'potatoes_gratin.webp';
-  if(hasAny(['quinoa','halloumi','avocat','lentilles','roquette','mache','salade','houmous'])||/salade|bol/.test(nm)) return DISH_BASE+'salad_bowl.webp';
-  return DISH_BASE+'veggie_eggs.webp';
+
+  // 2. Entrées festives, soupes & fromages
+  if(hasAny(['foiegras'])||/foie gras|terrine/.test(nm)) return pick('foie_gras');
+  if(/veloute|soupe|potage|creme de|bouillon/.test(nm)){
+    if(hasAny(['butternut','potimarron','carottes','patatedouce','tomates'])||/potimarron|butternut|courge|carotte|tomate/.test(nm)) return pick('veloute_squash');
+    return pick('veloute_chestnut');
+  }
+  if(/bruschetta|verrine|toast|tartine|canape|tapas|blini/.test(nm)){
+    if(hasAny(['saumon','saumonfume','truite','truitefumee'])||/saumon|truite/.test(nm)) return pick('salmon_tartare');
+    return pick('verrine_savory');
+  }
+  if(/plateau.*fromage|camembert roti|brie roti/.test(nm)) return pick('cheese_platter');
+
+  // 3. Poissons & fruits de mer (7 visuels dédiés)
+  if(hasAny(['stjacques'])||/saint-jacques|saint jacques|st-jacques|coquille/.test(nm)) return pick('scallops');
+  if(hasAny(['huitres','moules','calamars','calamarssurg','crabe'])||/moule|huitre|calamar|fruits de mer/.test(nm)) return pick('oysters_seafood');
+  if(hasAny(['crevettes','crevettessurg','gambas'])||/crevette|gambas/.test(nm)){
+    if(/risotto/.test(nm)) return pick('risotto_mushroom');
+    if(/curry|coco/.test(nm)) return pick('curry_dal');
+    return pick('shrimp_gambas');
+  }
+  if(hasAny(['saumonfume','truitefumee'])||(/saumon|truite/.test(nm)&&/tartare|fume|avocat|bol|poke/.test(nm))) return pick('salmon_tartare');
+  if(hasAny(['saumon','truite'])||/saumon|truite/.test(nm)) return pick('salmon_baked');
+  if((hasAny(['thon','sardines'])||/thon|sardine/.test(nm))&&(r.b==='pates'||/pate|spaghetti|tagliatelle|penne|polenta/.test(nm))) return pick('tuna_fish_pasta');
+  if(r.d==='poisson'||hasAny(['cabillaud','dorade','bar','colinsurg','lieunoir','merlu','maquereau'])||/cabillaud|dorade|bar|colin|lieu|merlu|poisson|sole/.test(nm)) return pick('white_fish');
+
+  // 4. Feuilletés, quiches, pizzas, burgers, galettes, gratins
+  if(/pizza/.test(nm)||hasAny(['patepizza'])) return pick('pizza_homemade');
+  if(/burger/.test(nm)) return pick('burger_homemade');
+  if(/galette/.test(nm)) return pick('galette_bretonne');
+  if(/crepe|omelette/.test(nm)) return pick('omelette_crepe');
+  if(/lasagne/.test(nm)||hasAny(['lasagnes'])) return pick('lasagna_baked');
+  if(/tartiflette|raclette|mont d or|mont-d-or|croziflette|fondu/.test(nm)) return pick('tartiflette_cheese');
+  if(/feuillete|wellington|tourte|vol-au-vent|vol au vent|chausson|bouch/.test(nm)||hasAny(['patefeuil'])) return pick('puff_pastry');
+  if(/quiche|tarte/.test(nm)||hasAny(['patebrisee','patesablee'])) return pick('quiche_tart');
+  if(/gratin|hachis|parmentier|dauphinois|puree/.test(nm)) return pick('gratin_dauphinois');
+
+  // 5. Plats du monde, wok, curry, couscous, tex-mex
+  if(/couscous|tajine|semoule/.test(nm)) return pick('couscous_tajine');
+  if(/fajita|taco|burrito|quesadilla|chili|enchilada|tex/.test(nm)) return pick('texmex_fajitas');
+  if(/curry|dahl|dal|colombo|tikka|massala|coco/.test(nm)||hasAny(['curry','curryvert','curryrouge','laitcoco','cremecoco'])) return pick('curry_dal');
+  if(/wok|udon|ramen|pad thai|nouille|riz saute|teriyaki|soja/.test(nm)||hasAny(['udon','ramen','nouillesriz','saucesoja','teriyaki'])) return pick('wok_noodles');
+
+  // 6. Pâtes & Risottos (6 visuels dédiés)
+  if(/risotto/.test(nm)||hasAny(['rizarborio'])) return pick('risotto_mushroom');
+  if(/gnocchi/.test(nm)||hasAny(['gnocchis'])) return pick('gnocchi_lasagna');
+  if(/carbonara/.test(nm)) return pick('pasta_carbonara');
+  if(r.b==='pates'||hasAny(['tagliatelles','spaghetti','penne','pates'])||/pate|spaghetti|tagliatelle|penne|fusilli|macaroni/.test(nm)){
+    if(/pesto/.test(nm)||hasAny(['pesto'])) return pick('pasta_pesto');
+    if(/champignon|forest|creme|chevre|truffe|morille/.test(nm)||hasAny(['champis','pleurotes','cepessecs','champiforest'])) return pick('pasta_mushroom');
+    return pick('pasta_tomato');
+  }
+
+  // 7. Viandes & Volailles (8 visuels dédiés)
+  if(hasAny(['magret','cuissecanard'])||/canard|magret/.test(nm)) return pick('duck_breast');
+  if(hasAny(['blanquette','escalopeveau'])||/blanquette|veau/.test(nm)) return pick('veal_blanquette');
+  if(hasAny(['filetmignon','rotiporc'])||/filet mignon|porc/.test(nm)) return pick('pork_tenderloin');
+  if(hasAny(['saucisses','boudinblanc','boudinnoir','coteagneau','sourisagneau'])||/saucisse|boudin|agneau|merguez|chipolata/.test(nm)) return pick('lamb_sausage');
+  if(hasAny(['boeufmijoter'])||/bourguignon|mijote|daube|pot-au-feu|carbonnade|goulash/.test(nm)) return pick('beef_stew');
+  if(hasAny(['bavette','entrecote','rumsteck','rotiboeuf','steakhache'])||/bavette|entrecote|steak|boeuf|rumsteck|tournedos/.test(nm)) return pick('beef_steak');
+  if(hasAny(['pintade','chapondinde','dinde','cuisses','pouletentier'])||/pintade|chapon|dinde|roti/.test(nm)) return pick('roast_poultry');
+  if(hasAny(['poulet','aiguillettes','pilons'])||/poulet|volaille|supreme/.test(nm)) return pick('chicken_cream');
+
+  // 8. Végétarien, œufs, légumes, bols & salades
+  if(/shakshuka|oeuf.*cocotte|oeuf.*plat|brouille/.test(nm)) return pick('shakshuka_eggs');
+  if(/ratatouille|legumes rotis|tian|poelee/.test(nm)) return pick('ratatouille_veggie');
+  if(/salade|bol|bowl|buddha|taboule|poke/.test(nm)||hasAny(['quinoa','halloumi','avocat','lentilles','roquette','mache','salade','houmous'])) return pick('salad_buddha');
+  if(r.b==='pdt') return pick('gratin_dauphinois',false);
+  if(r.b==='riz') return pick('risotto_mushroom',false);
+  return pick('ratatouille_veggie',false);
+}
+function dishPhoto(r){return dishPhotoInfo(r).src;}
+function dishImgAttr(r,allowApi=true){
+  const info=dishPhotoInfo(r);
+  const needApi=allowApi&&r&&r.ai&&!info.exact;
+  return `src="${info.src}"${needApi?` data-pq="${photoQueryOf(r).replace(/"/g,'')}"`:''}`;
 }
 const TIPS={
   carbonara:'Hors du feu impératif au moment d’ajouter les œufs, sinon ils brouillent au lieu de former une crème.',
@@ -1813,7 +1889,7 @@ function recipeDetail(r,head=true){
   const tip=r.tip||TIPS[r.id]||'';
   const pplLabel=plural(people,isNoel()?'convive':'personne');
   return `<div class="rd">
-    ${head?`${hidePhotos?'':`<div><div class="rd-hero"><img src="${dishPhoto(r)}" data-pq="${photoQueryOf(r).replace(/"/g,'')}" alt="${r.n}" loading="lazy"><span class="img-cap">Image d’illustration (non réelle)</span></div><p class="rd-img-note"><b>Photo d’illustration (pas le plat réel) :</b> cette image provient d’une banque photo pour l’ambiance et ne représente pas le rendu exact de ta recette.</p></div>`}
+    ${head?`${hidePhotos?'':`<div><div class="rd-hero"><img ${dishImgAttr(r,true)} alt="${r.n}" loading="lazy"><span class="img-cap">Image d’illustration (non réelle)</span></div><p class="rd-img-note"><b>Photo d’illustration (pas le plat réel) :</b> cette image provient d’une banque photo pour l’ambiance et ne représente pas le rendu exact de ta recette.</p></div>`}
     <div class="rd-head"><div class="meta">${r.course?`<span class="course-pill">${COURSE_LABEL[r.course]}</span>`:''}<span class="kind k-${r.d}">${KIND[r.d]}</span>${r.ai?`<span class="tag">${ICON.sparkle} IA</span>`:''}</div><h2>${r.n}</h2></div>`:''}
     <div class="rd-facts">
       <div class="fact"><small>Préparation</small><b>${r.p||0} min</b></div>
@@ -2203,7 +2279,7 @@ menu(){
   const pool=S.pool||[], spare=cand.filter(r=>!S.sel.includes(r.id));
   const reserve=spare.filter(r=>pool.includes(r.id)), others=spare.filter(r=>!pool.includes(r.id));
   const card=(r,i,on)=>`<article class="rcard ${noel?'noel-rcard':''} ${on?'':'small'} ${fresh===r.id?'fresh':''}" data-act="open" data-id="${r.id}" style="--i:${i}">
-    <div class="rcard-img"><img src="${dishPhoto(r)}" data-pq="${photoQueryOf(r).replace(/"/g,'')}" alt="${r.n}" loading="lazy"><span class="img-cap">Image d’illustration (non réelle)</span></div>
+    <div class="rcard-img"><img ${dishImgAttr(r,on)} alt="${r.n}" loading="lazy"><span class="img-cap">Image d’illustration (non réelle)</span></div>
     <div class="meta">${r.course?`<span class="course-pill">${COURSE_LABEL[r.course]}</span>`:''}<span class="kind k-${r.d}">${KIND[r.d]}</span>${r.ai?`<span class="tag">${ICON.sparkle} IA</span>`:''}${r.tier==='gourmet'&&!noel?'<span class="tag gold">Gourmet</span>':''}<span class="time">${ICON.clock}${r.t} min</span></div>
     <h3><button class="rlink" data-act="open" data-id="${r.id}">${r.n}</button></h3>
     <p class="ings">${r.ing.slice(0,4).map(([g])=>g.name.toLowerCase()).join(', ')}</p>

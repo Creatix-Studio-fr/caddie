@@ -1,16 +1,51 @@
-pasta.webp | Wikimedia Commons: Espaguetis_carbonara.jpg (via fr.wikipedia.org/wiki/Pâtes_à_la_carbonara)
-risotto.webp | Wikimedia Commons: Flickr_-_cyclonebill_-_Risotto_med_citron_og_grønne_bønner.jpg (via fr.wikipedia.org/wiki/Risotto)
-poultry.webp | Wikimedia Commons: Coq_au_vin_rouge.jpg (via fr.wikipedia.org/wiki/Coq_au_vin)
-duck_beef.webp | Wikimedia Commons: Anec_confitat.jpg (via fr.wikipedia.org/wiki/Confit_de_canard)
-pork_stew.webp | Wikimedia Commons: Blanquette_de_veau_à_l'ancienne_04.jpg (via fr.wikipedia.org/wiki/Blanquette_de_veau)
-fish.webp | Wikimedia Commons: Sole_meuniere_(4689490702).jpg (via fr.wikipedia.org/wiki/Sole_meunière)
-foiegras.webp | Wikimedia Commons: Foie_gras_IMGP2349.jpg (via fr.wikipedia.org/wiki/Foie_gras)
-soup.webp | Wikimedia Commons: Velouté_de_champignon,_crème_mousseuse_et_lard.JPG (via fr.wikipedia.org/wiki/Velouté)
-tart_pastry.webp | Wikimedia Commons: Quiche_Lorraine.jpg (via fr.wikipedia.org/wiki/Quiche)
-curry_wok.webp | Wikimedia Commons: Red_roast_duck_curry.jpg (via en.wikipedia.org/wiki/Thai_curry)
-salad_bowl.webp | Wikimedia Commons: BuddhaBowlLot.jpg (via en.wikipedia.org/wiki/Buddha_bowl)
-veggie_eggs.webp | Wikimedia Commons: Shakshuka_by_Calliopejen1.jpg (via en.wikipedia.org/wiki/Shakshouka)
-potatoes_gratin.webp | Wikimedia Commons: Gratin_dauphinois.jpg (via fr.wikipedia.org/wiki/Gratin_dauphinois)
-chocolate_dessert.webp | Wikimedia Commons: Fondant_chocolat.png (via fr.wikipedia.org/wiki/Fondant_au_chocolat)
-fruit_dessert.webp | Wikimedia Commons: Tarte_Tatin_a_la_Michalak.jpg (via fr.wikipedia.org/wiki/Tarte_Tatin)
-seafood.webp | Wikimedia Commons: Gambas_al_ajillo.jpg (via en.wikipedia.org/wiki/Gambas_al_ajillo)
+apple_tart.webp | Pixabay (Roses_Street) | https://pixabay.com/photos/texture-tart-apple-pie-apples-4935189/
+beef_steak.webp | Pixabay (RitaE) | https://pixabay.com/photos/steak-meat-beef-steak-food-beef-3640560/
+beef_stew.webp | Pixabay (Hansuan_Fabregas) | https://pixabay.com/photos/stew-beef-food-potatoes-carrots-7556613/
+burger_homemade.webp | Pixabay (JRMartins) | https://pixabay.com/photos/hamburger-sandwich-fast-food-5630646/
+cheese_platter.webp | Pixabay (lee_2) | https://pixabay.com/photos/cheese-brie-cheese-food-630511/
+chicken_cream.webp | Pixabay (robertokabana) | https://pixabay.com/photos/chicken-dish-filet-roast-food-1812604/
+chocolate_lava.webp | Pixabay (SaMaDa_) | https://pixabay.com/photos/chocolate-lava-cake-vanilla-ice-cream-10545751/
+chocolate_mousse.webp | Pixabay (RitaE) | https://pixabay.com/photos/nougat-mousse-chocolate-mousse-3078581/
+citrus_pavlova.webp | Pixabay (alyerika) | https://pixabay.com/photos/meringue-strawberries-dessert-cream-10338870/
+couscous_tajine.webp | Pixabay (tookapic) | https://pixabay.com/photos/salad-lunch-food-healthy-meal-933268/
+creme_brulee.webp | Pixabay (RitaE) | https://pixabay.com/photos/cream-milk-cream-strawberries-4183408/
+curry_dal.webp | Pixabay (PublicDomainPictures) | https://pixabay.com/photos/buffet-indian-food-spices-lunch-315691/
+duck_breast.webp | Pixabay (RitaE) | https://pixabay.com/photos/roasted-duck-meal-dish-duck-7479127/
+foie_gras.webp | Unsplash (Luna Wang) | https://unsplash.com/photos/foie-gras-with-toast-and-olives-on-a-plate-yBdaWY5tsKI
+fruit_crumble.webp | Pixabay (pixel2013) | https://pixabay.com/photos/plums-crumble-cake-pastry-3641851/
+galette_bretonne.webp | Pixabay (zarpe77) | https://pixabay.com/photos/crepe-egg-pancake-food-cook-eat-5026468/
+gnocchi_lasagna.webp | Pixabay (Levoqd) | https://pixabay.com/photos/gnocchi-pasta-italian-dinner-meal-493522/
+gratin_dauphinois.webp | Pixabay (TehzeebNoah) | https://pixabay.com/photos/shepherds-pie-mashed-potato-meat-10366225/
+lamb_sausage.webp | Pixabay (TheAndrasBarta) | https://pixabay.com/photos/bangers-mash-peas-gravy-sauce-2430853/
+lasagna_baked.webp | Pixabay (RitaE) | https://pixabay.com/photos/lasagna-cheese-tomatoes-noodles-1900529/
+omelette_crepe.webp | Pixabay (eatde) | https://pixabay.com/photos/pancakes-crepes-dessert-to-bake-8031139/
+oysters_seafood.webp | Pixabay (mp1746) | https://pixabay.com/photos/mussels-steamed-shellfish-delicacy-2796911/
+pasta_carbonara.webp | Pixabay (Wow_Pho) | https://pixabay.com/photos/pasta-carbonara-spaghetti-712664/
+pasta_mushroom.webp | Pixabay (Engin_Akyurt) | https://pixabay.com/photos/pasta-pastry-sos-food-penne-meat-2776645/
+pasta_pesto.webp | Pixabay (Pexels) | https://pixabay.com/photos/pasta-pesto-farfalle-pesto-pasta-1854245/
+pasta_tomato.webp | Pixabay (Myriams-Fotos) | https://pixabay.com/photos/noodles-spaghetti-pasta-knotted-4851996/
+pizza_homemade.webp | Pixabay (zuzi99) | https://pixabay.com/photos/pizza-plate-food-cheese-lunch-3010062/
+poached_pear.webp | Pixabay (RitaE) | https://pixabay.com/photos/pear-red-wine-red-wine-pear-meal-662131/
+pork_tenderloin.webp | Pixabay (Lebensmittelfotos) | https://pixabay.com/photos/pork-tenderloin-flesh-pork-meal-74328/
+puff_pastry.webp | Pixabay (tehzeebkazmii) | https://pixabay.com/photos/meat-pie-pastry-crust-savory-beef-10366164/
+quiche_tart.webp | Pixabay (saritalarson) | https://pixabay.com/photos/quiche-pie-crust-cheese-homemade-2468840/
+ratatouille_veggie.webp | Pixabay (PetiaS) | https://pixabay.com/photos/ratatouille-casserole-dish-5316201/
+risotto_mushroom.webp | Pixabay (romjanaly) | https://pixabay.com/photos/food-risotto-flat-lay-dish-rice-5981246/
+roast_poultry.webp | Pixabay (Wow_Pho) | https://pixabay.com/photos/chicken-roasted-whole-grilled-1199243/
+salad_buddha.webp | Pixabay (Einladung_zum_Essen) | https://pixabay.com/photos/quinoa-salad-tomatoes-lime-rocket-1822176/
+salmon_baked.webp | Unsplash (Ella Olsson) | https://unsplash.com/photos/salmon-dinner-with-quinoa-and-broccoli-mmnKI8kMxpc
+salmon_tartare.webp | Pixabay (LUM3N) | https://pixabay.com/photos/salmon-bun-chunks-salmon-rolls-2303843/
+scallops.webp | Unsplash (Sunira Moses) | https://unsplash.com/photos/a-plate-of-lobster-shrimp-scallops-and-green-beans-qft0cj-wdF0
+shakshuka_eggs.webp | Pixabay (DanielaElenaTentis) | https://pixabay.com/photos/kagyana-strapatsada-gdarta-2955466/
+shrimp_gambas.webp | Pixabay (RitaE) | https://pixabay.com/photos/spaghetti-pasta-noodles-food-meal-660748/
+tartiflette_cheese.webp | Pixabay (Couleur) | https://pixabay.com/photos/oven-baked-cheese-cheese-baked-2817144/
+texmex_fajitas.webp | Pixabay (VinaConstanze) | https://pixabay.com/photos/tacos-mexican-meal-yummy-1613795/
+tiramisu_verrine.webp | Pixabay (Emilia_Baczynska) | https://pixabay.com/photos/dessert-cake-food-chocolate-cream-3302502/
+tuna_fish_pasta.webp | Pixabay (DanielaElenaTentis) | https://pixabay.com/photos/food-linguini-pasta-tuna-olives-1485030/
+veal_blanquette.webp | Pixabay (RitaE) | https://pixabay.com/photos/ossobuco-flesh-calf-veal-beef-2535546/
+veloute_chestnut.webp | Pixabay (ivabalk) | https://pixabay.com/photos/cauliflower-soup-vegetable-soup-7025398/
+veloute_squash.webp | Pixabay (Einladung_zum_Essen) | https://pixabay.com/photos/soup-carrot-ginger-food-meal-2006317/
+verrine_savory.webp | Pixabay (RitaE) | https://pixabay.com/photos/bruschetta-loaf-baguette-tomatoes-3540405/
+white_fish.webp | Pixabay (RitaE) | https://pixabay.com/photos/fish-sea-bream-potatoes-kitchen-3483465/
+wok_noodles.webp | Pixabay (Huahom) | https://pixabay.com/photos/pad-thai-pad-thai-prawn-thai-food-4705276/
+yule_log.webp | Pixabay (0xCoffe) | https://pixabay.com/photos/cake-chocolate-fruits-strawberries-6212196/
