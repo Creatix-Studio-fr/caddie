@@ -1348,7 +1348,7 @@ function applyPhotoResult(img,res){
 function hydratePhotos(root){
   if(photoApiDisabled||hidePhotos||!root) return;
   const imgs=[...root.querySelectorAll('img[data-pq]')].filter(img=>!img.closest('.drawer'));
-  let budget=2;
+  let budget=6;
   imgs.forEach(img=>{
     const q=(img.dataset.pq||'').trim();
     if(!q) return;
@@ -1458,8 +1458,7 @@ function dishPhotoInfo(r){
 function dishPhoto(r){return dishPhotoInfo(r).src;}
 function dishImgAttr(r,allowApi=true){
   const info=dishPhotoInfo(r);
-  const needApi=allowApi&&r&&r.ai&&!info.exact;
-  return `src="${info.src}"${needApi?` data-pq="${photoQueryOf(r).replace(/"/g,'')}"`:''}`;
+  return `src="${info.src}"${allowApi&&r?` data-pq="${photoQueryOf(r).replace(/"/g,'')}"`:''}`;
 }
 const TIPS={
   carbonara:'Hors du feu impératif au moment d’ajouter les œufs, sinon ils brouillent au lieu de former une crème.',

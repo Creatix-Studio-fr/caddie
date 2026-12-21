@@ -30,6 +30,50 @@ const DRINK_META_RE = /\b(coffee|espresso|latte|cappuccino|tea cup|cup of coffee
 
 const DISH_BONUS_RE = /\b(plate|bowl|dish|meal|cooked|roasted|baked|grilled|seared|dinner|lunch|dessert|cake|tart|pie|soup|veloute|salad|pasta|risotto|curry|stew|fillet|steak|breast|cuisine|gourmet|food|delicious|serving|plated)\b/i;
 
+const SYNONYMS = {
+  cod: ['fish', 'fillet', 'whitefish'],
+  bream: ['fish', 'fillet', 'seafood'],
+  hake: ['fish', 'fillet'],
+  pollock: ['fish', 'fillet'],
+  trout: ['fish', 'salmon', 'fillet'],
+  bavette: ['steak', 'beef'],
+  flank: ['steak', 'beef'],
+  entrecote: ['steak', 'beef'],
+  sirloin: ['steak', 'beef'],
+  guinea: ['chicken', 'poultry', 'turkey'],
+  fowl: ['chicken', 'poultry'],
+  capon: ['chicken', 'poultry', 'turkey'],
+  turkey: ['chicken', 'poultry'],
+  veal: ['stew', 'meat', 'beef'],
+  blanquette: ['stew', 'veal', 'cream'],
+  butternut: ['pumpkin', 'squash', 'soup'],
+  squash: ['pumpkin', 'soup'],
+  chestnut: ['mushroom', 'soup', 'veloute'],
+  veloute: ['soup'],
+  potage: ['soup'],
+  feuillete: ['pastry', 'tart', 'pie'],
+  wellington: ['pastry', 'pie', 'beef'],
+  puff: ['pastry', 'tart'],
+  tagliatelle: ['pasta', 'spaghetti', 'noodles'],
+  penne: ['pasta', 'noodles'],
+  spaghetti: ['pasta', 'noodles'],
+  fusilli: ['pasta'],
+  gambas: ['shrimp', 'prawns'],
+  prawn: ['shrimp', 'prawns'],
+  prawns: ['shrimp'],
+  scallop: ['scallops', 'seafood'],
+  scallops: ['scallop', 'seafood'],
+  fondant: ['chocolate', 'cake', 'lava'],
+  moelleux: ['chocolate', 'cake'],
+  buche: ['chocolate', 'cake', 'roll'],
+  yule: ['chocolate', 'cake', 'roll'],
+  verrine: ['tiramisu', 'parfait', 'dessert', 'mousse'],
+  galette: ['crepe', 'pancake'],
+  hachis: ['shepherds', 'casserole', 'gratin'],
+  dauphinois: ['gratin', 'potato'],
+  tartiflette: ['gratin', 'cheese', 'potato']
+};
+
 function cleanQuery(raw) {
   return String(raw || '')
     .replace(/<[^>]*>/g, '')
@@ -62,14 +106,19 @@ function scoreCandidate(metaText, keywords, rawQuery) {
   if (BAD_META_RE.test(txt)) return -20;
   if (!/\b(coffee|tiramisu|mocha|espresso|tea|matcha)\b/i.test(rawQuery) && DRINK_META_RE.test(txt)) return -20;
 
-  // Vérifier combien de mots-clés réels du plat apparaissent en MOTS ENTIERS dans les tags / description
-  let hits = 0;
+  // Vérifier combien de mots-clés réels (ou synonymes culinaires proches) apparaissent en mots entiers
+  let exactHits = 0, synHits = 0;
   for (const kw of keywords) {
-    if (hasWord(txt, kw)) hits++;
+    if (hasWord(txt, kw)) {
+      exactHits++;
+    } else {
+      const syns = SYNONYMS[kw] || SYNONYMS[stem(kw)] || [];
+      if (syns.some(s => hasWord(txt, s))) synHits++;
+    }
   }
-  if (keywords.length > 0 && hits === 0) return -5; // Aucun mot-clé du plat -> hors-sujet !
+  if (keywords.length > 0 && exactHits === 0 && synHits === 0) return -5; // Aucun lien avec le plat -> hors-sujet !
 
-  let score = hits * 4;
+  let score = exactHits * 5 + synHits * 3;
   if (DISH_BONUS_RE.test(txt)) score += 2;
   // Pénalise les ingrédients crus non cuisinés (sauf tartare/salade/huîtres/foie gras)
   const rawAllowed = /\b(tartare|carpaccio|salad|oyster|foie|smoked|avocado|cheese|fruit)\b/i.test(rawQuery);
@@ -83,7 +132,7 @@ function pickBest(items, keywords, rawQuery, toEntry) {
     const entry = toEntry(item);
     if (!entry || !entry.url) continue;
     const sc = scoreCandidate(entry.meta, keywords, rawQuery);
-    if (sc >= 4 && (!best || sc > best.sc)) {
+    if (sc >= 3 && (!best || sc > best.sc)) {
       best = { sc, entry };
     }
   }
@@ -125,7 +174,7 @@ async function fetchWithTimeout(url, headers, ms = 7000) {
 
 async function searchUnsplash(q, keywords, key) {
   const query = `${q} plated food`.trim();
-  const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&orientation=landscape&content_filter=high&per_page=10`;
+  const url = `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&orientation=landscape&content_filter=high&per_page=6`;
   const r = await fetchWithTimeout(url, { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' });
   if (!r.ok || !r.json || !Array.isArray(r.json.results) || !r.json.results.length) return null;
   return pickBest(r.json.results, keywords, q, p => {
@@ -145,7 +194,7 @@ async function searchUnsplash(q, keywords, key) {
 
 async function searchPexels(q, keywords, key) {
   const query = `${q} plated food`.trim();
-  const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&orientation=landscape&size=medium&per_page=10`;
+  const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&orientation=landscape&size=medium&per_page=6`;
   const r = await fetchWithTimeout(url, { Authorization: key });
   if (!r.ok || !r.json || !Array.isArray(r.json.photos) || !r.json.photos.length) return null;
   return pickBest(r.json.photos, keywords, q, p => {
@@ -162,7 +211,7 @@ async function searchPexels(q, keywords, key) {
 }
 
 async function searchPixabay(q, keywords, key) {
-  const url = `https://pixabay.com/api/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&category=food&image_type=photo&orientation=horizontal&safesearch=true&per_page=12`;
+  const url = `https://pixabay.com/api/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&category=food&image_type=photo&orientation=horizontal&safesearch=true&per_page=8`;
   const r = await fetchWithTimeout(url, {});
   if (!r.ok || !r.json || !Array.isArray(r.json.hits) || !r.json.hits.length) return null;
   return pickBest(r.json.hits, keywords, q, p => {
