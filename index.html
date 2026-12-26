@@ -7,14 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Caddie">
-<meta name="description" content="Compose tes menus de la semaine ou ton repas de Noël selon ton budget (petit prix à gourmet), ton matériel et les prix réels de ton magasin. 100 % gratuit et sans compte.">
-<meta property="og:title" content="Caddie — Menus de la semaine & Réveillon de Noël au budget">
-<meta property="og:description" content="Petit budget ou repas gourmet, menus de la semaine ou Réveillon de Noël : prix réels de ton magasin et liste de courses prête en 30 secondes. 100 % gratuit.">
+<meta name="description" content="Compose tes menus de la semaine ou ton repas de fête selon ton budget (petit prix à gourmet), ton matériel et les prix réels de ton magasin. 100 % gratuit et sans compte.">
+<meta property="og:title" content="Caddie — Menus de la semaine & Repas de fête au budget">
+<meta property="og:description" content="Petit budget ou repas gourmet, menus de la semaine ou repas de fête : prix réels de ton magasin et liste de courses prête en 30 secondes. 100 % gratuit.">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230A7B54'/%3E%3Cg transform='translate(11 12) scale(1.75)' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6.2'/%3E%3Ccircle cx='9' cy='19.2' r='1.4' fill='%23fff'/%3E%3Ccircle cx='17' cy='19.2' r='1.4' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E">
 <style>[hidden]{display:none!important}img{max-width:100%}</style>
-<title>Caddie — Menus &amp; Réveillon au budget</title>
+<title>Caddie — Menus &amp; Repas de fête au budget</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -63,16 +63,16 @@
   --shadow-lg:0 8px 28px rgba(0,0,0,.45);
   color-scheme:dark}
 
-/* Ambiance subtile Mode Noël (vert sapin + touches champagne/or) */
-:root[data-season="noel"]{
+/* Ambiance subtile Mode Fête (vert émeraude profond + touches champagne/or) */
+:root[data-season="fete"]{
   --brand:#0E5E43; --brand-hover:#0A4C36; --brand-2:#D4A346; --soft:#E4EFE9;
   --glow:rgba(212,163,70,.20);
 }
-:root[data-season="noel"][data-theme="dark"]{
+:root[data-season="fete"][data-theme="dark"]{
   --brand:#E2B85E; --brand-hover:#F0CB7B; --brand-2:#54C79A; --brand-ink:#1C1406; --soft:#252014;
   --glow:rgba(226,184,94,.16);
 }
-@media (prefers-color-scheme:dark){:root[data-season="noel"]:not([data-theme="light"]){
+@media (prefers-color-scheme:dark){:root[data-season="fete"]:not([data-theme="light"]){
   --brand:#E2B85E; --brand-hover:#F0CB7B; --brand-2:#54C79A; --brand-ink:#1C1406; --soft:#252014;
   --glow:rgba(226,184,94,.16);
 }}
@@ -99,20 +99,20 @@ body{
   animation:breathe 12s ease-in-out infinite alternate;
 }
 
-/* Flocons de neige légers 60 fps (GPU uniquement, désactivables) */
+/* Paillettes dorées légères 60 fps (GPU uniquement, désactivables) */
 .snow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s ease}
 .snow.on{opacity:1}
 .snow i{
   position:absolute;top:-16px;left:var(--x,50%);width:var(--sz,6px);height:var(--sz,6px);
-  border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(195,225,215,.35));
-  box-shadow:0 0 8px rgba(10,123,84,.12);
+  border-radius:50%;background:radial-gradient(circle,rgba(246,215,143,.95),rgba(212,163,70,.35));
+  box-shadow:0 0 8px rgba(212,163,70,.22);
   opacity:var(--op,.55);
   animation:snowfall var(--dur,11s) linear infinite;
   animation-delay:var(--del,0s);
 }
-:root:not([data-theme="dark"]) .snow i{background:radial-gradient(circle,rgba(14,94,67,.28),rgba(212,163,70,.22))}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .snow i{background:radial-gradient(circle,rgba(255,250,235,.85),rgba(226,184,94,.25))}}
-:root[data-theme="dark"] .snow i{background:radial-gradient(circle,rgba(255,250,235,.85),rgba(226,184,94,.25))}
+:root:not([data-theme="dark"]) .snow i{background:radial-gradient(circle,rgba(197,146,46,.42),rgba(14,94,67,.18))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .snow i{background:radial-gradient(circle,rgba(255,238,186,.9),rgba(226,184,94,.28))}}
+:root[data-theme="dark"] .snow i{background:radial-gradient(circle,rgba(255,238,186,.9),rgba(226,184,94,.28))}
 
 .wrap{max-width:1040px;margin:0 auto}
 h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance;letter-spacing:-.025em}
@@ -620,8 +620,8 @@ details.rdet>.rd{padding:4px 20px 20px}
 .intro{max-width:780px;justify-content:flex-start;padding-top:1vh}
 .intro-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(18px,5vh,46px)}
 .logo{position:relative;display:flex;align-items:center;gap:10px;font:700 26px var(--f-head);color:var(--brand);letter-spacing:-.03em}
-.santa-hat{position:absolute;top:-12px;left:-4px;width:24px;height:20px;pointer-events:none;transition:transform .35s var(--spring),opacity .3s;transform:scale(0) rotate(-18deg);opacity:0}
-:root[data-season="noel"] .santa-hat{transform:scale(1) rotate(-10deg);opacity:1}
+.santa-hat{position:absolute;top:-11px;left:-5px;width:24px;height:20px;pointer-events:none;transition:transform .35s var(--spring),opacity .3s;transform:scale(0) rotate(-14deg);opacity:0}
+:root[data-season="fete"] .santa-hat{transform:scale(1) rotate(-6deg);opacity:1}
 .intro .q{font-size:clamp(34px,8.2vw,72px);line-height:1.02;max-width:15ch;margin-bottom:12px}
 .intro .sub{margin-bottom:18px}
 .trust{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
@@ -1143,7 +1143,7 @@ const REC=[
  {id:'doradefenouil',n:'Filets de dorade rôtis, fenouil braisé, citron et riz basmati',t:30,d:'poisson',b:'riz',c:[],g:['mediterraneen','leger','four'],tier:'gourmet',i:{dorade:125,fenouil:0.5,citron:0.5,tomcerise:80,rizbasmati:80}},
  {id:'blanquetteveau',n:'Blanquette de veau aux carottes, poireaux et champignons',t:60,d:'viande',b:'riz',c:['lactose'],g:['francais','confort','cremeux'],tier:'gourmet',i:{blanquette:160,carottes:80,poireaux:100,champis:70,creme:45,rizbasmati:80}},
  {id:'risottopotimarron',n:'Risotto crémeux au potimarron, parmesan et noisettes',t:35,d:'vegetarien',b:'riz',c:['lactose'],g:['italien','cremeux','confort'],tier:'gourmet',i:{rizarborio:90,potimarron:180,echalote:25,vinblanc:50,parmesan:30,noisettes:20}},
- /* Recettes Spéciales Noël (Entrées · Plats · Desserts) */
+ /* Recettes Spéciales Fête (Entrées · Plats · Desserts) */
  {id:'noel-veloute',noel:true,course:'entree',n:'Velouté de marrons, crème et éclats de noix',t:25,d:'vegetarien',b:'autre',c:['lactose'],g:['francais','cremeux','festif','tradition','simple','champignons_marrons'],tier:'eco',i:{chataignes:75,pdt:80,oignons:30,creme:35,noix:15}},
  {id:'noel-feuillete',noel:true,course:'entree',n:'Feuilletés croustillants au chèvre, miel et noix',t:25,d:'vegetarien',b:'autre',c:['gluten','lactose'],g:['francais','four','festif','simple','fromage'],tier:'eco',i:{patefeuil:0.25,chevre:45,miel:12,noix:15,salade:0.2}},
  {id:'noel-tartare',noel:true,course:'entree',n:'Tartare de saumon fumé, avocat et toast pain d’épices',t:15,d:'poisson',b:'autre',c:['gluten'],g:['leger','festif','original','simple','mer'],tier:'std',i:{saumonfume:65,avocat:0.5,painepices:35,creme:20}},
@@ -1153,12 +1153,12 @@ const REC=[
  {id:'noel-vege',noel:true,course:'plat',n:'Feuilleté festif aux champignons, marrons, brie et noix',t:40,d:'vegetarien',b:'autre',c:['gluten','lactose'],g:['francais','four','confort','festif','original','champignons_marrons','fromage'],tier:'std',i:{patefeuil:0.33,champis:90,chataignes:60,brie:50,noix:20,salade:0.25}},
  {id:'noel-magret',noel:true,course:'plat',n:'Magret de canard sauce miel-vin blanc, marrons et patate douce',t:40,d:'viande',b:'autre',c:['lactose'],g:['francais','confort','festif','gastro','tradition','volaille','champignons_marrons'],tier:'gourmet',i:{magret:175,patatedouce:180,chataignes:60,miel:15,vinblanc:50,beurre:15}},
  {id:'noel-poires',noel:true,course:'dessert',n:'Poires fondantes nappées de chocolat noir chaud',t:20,d:'vegetarien',b:'autre',c:['lactose'],g:['francais','leger','festif','simple','chocolat','fruits'],tier:'eco',i:{poires:160,chocolat:35,creme:25}},
- {id:'noel-verrine',noel:true,course:'dessert',n:'Verrines de Noël pain d’épices, poires et crème vanillée',t:15,d:'vegetarien',b:'autre',c:['gluten','lactose'],g:['francais','cremeux','festif','simple','fruits','epices_noel','leger'],tier:'eco',i:{painepices:45,poires:130,creme:45,miel:10}},
+ {id:'noel-verrine',noel:true,course:'dessert',n:'Verrines festives pain d’épices, poires et crème vanillée',t:15,d:'vegetarien',b:'autre',c:['gluten','lactose'],g:['francais','cremeux','festif','simple','fruits','epices_noel','leger'],tier:'eco',i:{painepices:45,poires:130,creme:45,miel:10}},
  {id:'noel-tarte',noel:true,course:'dessert',n:'Tarte fine feuilletée aux poires, miel et éclats de noix',t:30,d:'vegetarien',b:'autre',c:['gluten','lactose'],g:['francais','four','festif','tradition','fruits'],tier:'std',i:{patefeuil:0.25,poires:150,miel:15,noix:20,beurre:10}},
  {id:'noel-fondant',noel:true,course:'dessert',n:'Fondant au chocolat noir, beurre doux et cerneaux de noix',t:25,d:'vegetarien',b:'autre',c:['oeuf','lactose'],g:['francais','four','confort','festif','gastro','chocolat'],tier:'gourmet',i:{chocolat:55,beurre:35,oeufs:1,noix:20,creme:25}},
  {id:'noel-foiegras',noel:true,course:'entree',n:'Foie gras sur pain d’épices grillé, confit de figues et mâche',t:10,d:'viande',b:'autre',c:['gluten'],g:['francais','festif','gastro','tradition','simple','foiegras'],tier:'gourmet',i:{foiegras:50,painepices:40,confitfigue:20,mache:30}},
  {id:'noel-pintade',noel:true,course:'plat',n:'Suprêmes de pintade aux champignons forestiers et pommes noisettes',t:40,d:'viande',b:'pdt',c:['lactose'],g:['francais','cremeux','festif','gastro','tradition','volaille','champignons_marrons'],tier:'gourmet',i:{pintade:160,champiforest:100,echalote:25,vinblanc:50,creme:45,pommesnoisettes:180}},
- {id:'noel-tiramisu',noel:true,course:'dessert',n:'Verrine tiramisu de Noël aux spéculoos, mascarpone et fruits rouges',t:15,d:'vegetarien',b:'autre',c:['gluten','lactose','oeuf'],g:['italien','cremeux','festif','original','simple','fruits','epices_noel'],tier:'std',i:{speculoos:45,mascarpone:65,oeufs:0.5,fruitsrouges:75}}
+ {id:'noel-tiramisu',noel:true,course:'dessert',n:'Verrine tiramisu festif aux spéculoos, mascarpone et fruits rouges',t:15,d:'vegetarien',b:'autre',c:['gluten','lactose','oeuf'],g:['italien','cremeux','festif','original','simple','fruits','epices_noel'],tier:'std',i:{speculoos:45,mascarpone:65,oeufs:0.5,fruitsrouges:75}}
 ];
 
 const EXTRA={
@@ -1492,9 +1492,9 @@ const TASTE_GROUPS=[
   ['Cuisine',[['francais','Français'],['italien','Italien'],['mexicain','Tex-Mex'],['curry','Curry'],['mediterraneen','Méditerranéen']]]
 ];
 const NOEL_TASTE_GROUPS=[
-  ['Esprit du Réveillon',[['tradition','Noël traditionnel'],['gastro','Chic & gastronomique'],['original','Moderne & surprenant'],['simple','Simple & préparable à l’avance'],['vegetarien','100 % végétarien']]],
-  ['Côté salé (entrée & plat)',[['volaille','Volaille de fête (canard, pintade, dinde)'],['vianderouge','Viande noble (bœuf, veau, agneau)'],['mer','Mer & crustacés (Saint-Jacques, saumon, huîtres)'],['foiegras','Foie gras'],['champignons_marrons','Marrons & champignons'],['fromage','Fromages fondants']]],
-  ['Côté dessert de Noël',[['chocolat','Bûche & chocolat intense'],['fruits','Fruits d’hiver & agrumes'],['epices_noel','Pain d’épices, miel & spéculoos'],['leger','Dessert léger & frais']]]
+  ['Esprit de la soirée',[['tradition','Classique français'],['gastro','Chic & gastronomique'],['original','Moderne & surprenant'],['simple','Simple & préparable à l’avance'],['vegetarien','100 % végétarien']]],
+  ['Côté salé (entrée & plat)',[['volaille','Volaille de fête (canard, pintade, volaille rôtie)'],['vianderouge','Viande noble (bœuf, veau, agneau)'],['mer','Mer & crustacés (Saint-Jacques, saumon, gambas)'],['foiegras','Foie gras & entrées fines'],['champignons_marrons','Champignons forestiers & marrons'],['fromage','Fromages fondants']]],
+  ['Côté dessert de fête',[['chocolat','Chocolat intense & fondant'],['fruits','Fruits frais, poires & fruits rouges'],['epices_noel','Spéculoos, miel & pain d’épices'],['leger','Dessert léger & frais']]]
 ];
 const TASTES=TASTE_GROUPS.flatMap(g=>g[1]);
 const NOEL_TASTES=NOEL_TASTE_GROUPS.flatMap(g=>g[1]);
@@ -1506,7 +1506,7 @@ const AVOID_GROUPS=[
 ];
 const NOEL_AVOID_GROUPS=[
   ['Régimes & convictions',[['viande','Aucune viande'],['porc','Sans porc'],['foiegras','Sans foie gras'],['alcool','Sans alcool (ni vin, ni cidre)']]],
-  ['Allergies fréquentes à Noël',[['crustaces','Fruits de mer & crustacés (huîtres, Saint-Jacques…)'],['poisson','Tout poisson & fruits de mer'],['noix','Fruits à coque (noix, noisettes, amandes…)'],['lactose','Lactose & beurre'],['gluten','Gluten'],['oeuf','Œufs']]],
+  ['Allergies fréquentes chez les invités',[['crustaces','Fruits de mer & crustacés (huîtres, Saint-Jacques…)'],['poisson','Tout poisson & fruits de mer'],['noix','Fruits à coque (noix, noisettes, amandes…)'],['lactose','Lactose & beurre'],['gluten','Gluten'],['oeuf','Œufs']]],
   ['Autres goûts à écarter',[['champignons','Champignons'],['oignons','Oignons & ail']]]
 ];
 const AVOID=AVOID_GROUPS.flatMap(g=>g[1]);
@@ -1543,14 +1543,15 @@ try{
   if(raw){const o=JSON.parse(raw); S={...S,...o,prefs:{...defaults,...(o.prefs||{})}}; (S.extra||[]).forEach(registerRecipe); S.sel=(S.sel||[]).filter(id=>REC_BY[id]); S.pool=(S.pool||[]).filter(id=>REC_BY[id]);
     const hadEquip=!!(o.prefs&&Array.isArray(o.prefs.equip));
     S.prefs.equip=(hadEquip?o.prefs.equip:defaults.equip).filter(x=>EQUIP_NAME[x]);
-    if(S.prefs.mode!=='noel') S.prefs.mode='semaine';
+    if(S.prefs.mode==='noel') S.prefs.mode='fete';
+    if(S.prefs.mode!=='fete') S.prefs.mode='semaine';
     if(!hadEquip&&S.sig) S.sig=sigNow();}
 }catch(e){}
 S.prefs.tastes=[...S.prefs.tastes]; S.prefs.avoid=[...S.prefs.avoid]; S.prefs.equip=[...S.prefs.equip];
 {const pl=S.prefs.place; if(!pl||!Number.isFinite(pl.lat)||!Number.isFinite(pl.lon)||!/^\d{5}$/.test(String(pl.cp))) S.prefs.place=null; else S.prefs.place={cp:String(pl.cp),label:String(pl.label||pl.cp).slice(0,60),lat:pl.lat,lon:pl.lon};}
 if(!S.prices||typeof S.prices!=='object'||!S.prices.items) S.prices=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const isNoel=()=>S.prefs.mode==='noel';
+const isNoel=()=>S.prefs.mode==='fete'||S.prefs.mode==='noel';
 
 /* ---------- Analytics Umami Cloud (100 % gratuit, sans cookies, chargé via /api/config) ---------- */
 const _trackQueue=[];
@@ -1615,9 +1616,9 @@ function budgetTier(){
 function toneOf(){
   const tier=budgetTier();
   if(isNoel()){
-    if(tier==='eco') return {k:'eco',badge:'Réveillon malin',t:'Petit budget festif',h:'Caddie privilégie les produits malins partagés entre entrée, plat et dessert.'};
-    if(tier==='gourmet') return {k:'gourmet',badge:'Grand Réveillon',t:'Menu gastronomique',h:'Budget généreux : Caddie vise des plats nobles (Saint-Jacques, magret, fondant…) pour exploiter ton budget !'};
-    return {k:'equilibre',badge:'Réveillon festif',t:'Festif & maîtrisé',h:'Un bel équilibre pour un Réveillon savoureux sans dépasser.'};
+    if(tier==='eco') return {k:'eco',badge:'Fête maline',t:'Petit budget festif',h:'Caddie privilégie les produits malins partagés entre entrée, plat et dessert.'};
+    if(tier==='gourmet') return {k:'gourmet',badge:'Grand dîner',t:'Menu gastronomique',h:'Budget généreux : Caddie vise des plats nobles (Saint-Jacques, magret, fondant…) pour exploiter ton budget !'};
+    return {k:'equilibre',badge:'Menu festif',t:'Festif & maîtrisé',h:'Un bel équilibre pour un repas de fête savoureux sans dépasser.'};
   }
   if(tier==='eco') return {k:'eco',badge:'Mode Anti-inflation',t:'Petit budget optimisé',h:'Caddie réutilise au maximum les mêmes paquets d’un plat à l’autre pour éviter tout gaspillage.'};
   if(tier==='gourmet') return {k:'gourmet',badge:'Mode Gourmet',t:'Budget large & raffiné',h:'Caddie compose des recettes plus sophistiquées (magret, crevettes, saumon, sauces maison…) pour se rapprocher de ton budget !'};
@@ -1669,7 +1670,7 @@ function sample(cand,n){
    - gourmet : vise 80 % à 98 % du budget avec des plats sophistiqués ! */
 function evalSelection(pick,p,tier){
   const b=basket(pick.map(r=>r.id),p.people);
-  const noel=p.mode==='noel';
+  const noel=p.mode==='fete'||p.mode==='noel';
   const over=Math.max(0,b.total-p.budget);
   const taste=pick.reduce((a,r)=>a+score(r),0);
   const cnt={}; pick.forEach(r=>{cnt[r.b]=(cnt[r.b]||0)+1});
@@ -1774,7 +1775,7 @@ function buildSnow(){
 }
 function syncSeasonAndSnow(){
   const noel=isNoel();
-  if(noel) document.documentElement.setAttribute('data-season','noel');
+  if(noel) document.documentElement.setAttribute('data-season','fete');
   else document.documentElement.removeAttribute('data-season');
   const el=$('#snow');
   const showSnow=noel&&snowEnabled&&!reduced;
@@ -1783,7 +1784,7 @@ function syncSeasonAndSnow(){
   document.querySelectorAll('[data-act="snow"]').forEach(b=>{
     b.hidden=!noel;
     b.setAttribute('aria-pressed',String(snowEnabled));
-    b.setAttribute('aria-label',snowEnabled?'Couper la neige':'Activer la neige');
+    b.setAttribute('aria-label',snowEnabled?'Couper les paillettes':'Activer les paillettes');
   });
 }
 function toggleSnow(){
@@ -1791,7 +1792,7 @@ function toggleSnow(){
   snowEnabled=!snowEnabled;
   try{localStorage.setItem(SNOW_KEY,snowEnabled?'on':'off');}catch(e){}
   syncSeasonAndSnow();
-  flash(snowEnabled?'Neige activée':'Neige désactivée');
+  flash(snowEnabled?'Paillettes activées':'Paillettes désactivées');
 }
 
 function isDark(){
@@ -1834,17 +1835,17 @@ function nextStepOf(s){
   return (i>-1&&i<seq.length-1)?seq[i+1]:null;
 }
 const EDITABLE=['people','meals','budget','store','tastes','avoid','equip','note'];
-let busy=false, editing=false, shown=0, shownPct=0, fresh=null, drawerOpen=false, fallbackText='', coursesTab='liste', hideChecked=false, forceFreshAI=false, pendingFeedback='', pendingAvoidNames=[], regenChips=[], driveTab='fill', driveFocusId='', driveOpened={}, tipTimer=null, noelCardTitle='Réveillon de Noël';
+let busy=false, editing=false, shown=0, shownPct=0, fresh=null, drawerOpen=false, fallbackText='', coursesTab='liste', hideChecked=false, forceFreshAI=false, pendingFeedback='', pendingAvoidNames=[], regenChips=[], driveTab='fill', driveFocusId='', driveOpened={}, tipTimer=null, noelCardTitle='Dîner de fête';
 
 const ICON={
   arrow:'<svg class="arr" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   back:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
   check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.7a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9" cy="19.2" r="1.3"/><circle cx="17" cy="19.2" r="1.3"/></svg>',
-  hat:'<svg class="santa-hat" viewBox="0 0 36 28" aria-hidden="true"><path d="M4 22 C8 8, 20 3, 30 12 L25 22 Z" fill="#C92A38"/><rect x="2" y="20" width="25" height="6" rx="3" fill="#FFFFFF"/><circle cx="31" cy="13" r="4" fill="#FFFFFF"/></svg>',
+  hat:'<svg class="santa-hat" viewBox="0 0 36 28" aria-hidden="true"><path d="M16 2l2.3 6.2L24.5 10.5l-6.2 2.3L16 19l-2.3-6.2L7.5 10.5l6.2-2.3z" fill="#E2B85E"/><path d="M28.5 13l1.2 3.2 3.3 1.3-3.3 1.2-1.2 3.3-1.3-3.3-3.2-1.2 3.2-1.3z" fill="#F6D78F"/><circle cx="6.5" cy="20.5" r="2.1" fill="#D4A346"/></svg>',
   sun:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
   moon:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
-  snow:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>',
+  snow:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/><path d="M5 3l.7 1.8L7.5 5.5 5.7 6.2 5 8l-.7-1.8L2.5 5.5l1.8-.7z"/></svg>',
   clock:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   refresh:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>',
   share:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>',
@@ -1853,7 +1854,7 @@ const ICON={
   sparkle:'<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>'
 };
 const CHEV='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-const peopleNote=n=>isNoel()?(n<=2?'Réveillon en duo':n<=5?`Réveillon intimiste (${n} convives)`:`Grande tablée de fête (${n} convives)`):(n===1?'Solo · portions ajustées':n===2?'Duo · idéal sans gaspillage':n<=4?`Foyer de ${n} · portions familiales`:`Grande tablée (${n} parts)`);
+const peopleNote=n=>isNoel()?(n<=2?'Dîner de fête en duo':n<=5?`Table conviviale (${n} convives)`:`Grande tablée de fête (${n} convives)`):(n===1?'Solo · portions ajustées':n===2?'Duo · idéal sans gaspillage':n<=4?`Foyer de ${n} · portions familiales`:`Grande tablée (${n} parts)`);
 const compatCount=()=>activePool().filter(r=>!excluded(r)).length;
 const compatAvoid=()=>activePool().filter(r=>!avoided(r)).length;
 const plural=(n,w)=>n>1?w+'s':w;
@@ -1907,7 +1908,7 @@ function recipeDetail(r,head=true){
 }
 function recipesText(){
   const p=S.prefs;
-  const head=isNoel()?`Menu de Noël Caddie · ${p.people} convives`:`Recettes Caddie · ${p.people} pers. · ${S.sel.length} repas`;
+  const head=isNoel()?`Menu de fête Caddie · ${p.people} convives`:`Recettes Caddie · ${p.people} pers. · ${S.sel.length} repas`;
   return head+'\n\n'+S.sel.map(id=>{
     const r=REC_BY[id];
     const prefix=r.course?`[${COURSE_LABEL[r.course]}] `:'';
@@ -1950,7 +1951,7 @@ function drawNoelCardCanvas(canvas,title){
   ctx.fillStyle='#E5B95C'; ctx.font='600 28px Inter,system-ui,sans-serif';
   ctx.fillText('MENU DE FÊTE',W/2,235);
   ctx.fillStyle='#FAF7EF'; ctx.font='700 84px "Space Grotesk",system-ui,sans-serif';
-  const cleanTitle=(title||'Réveillon de Noël').trim().slice(0,30);
+  const cleanTitle=(title||'Dîner de fête').trim().slice(0,30);
   ctx.fillText(cleanTitle,W/2,338);
   ctx.fillStyle='rgba(235,244,239,0.75)'; ctx.font='500 32px Inter,system-ui,sans-serif';
   ctx.fillText(`Pour ${S.prefs.people} ${plural(S.prefs.people,'convive')}`,W/2,402);
@@ -1995,7 +1996,7 @@ function drawNoelCardCanvas(canvas,title){
   ctx.strokeStyle='rgba(226,184,94,0.35)'; ctx.lineWidth=1.5;
   ctx.beginPath(); ctx.moveTo(W/2-180,H-210); ctx.lineTo(W/2+180,H-210); ctx.stroke();
   ctx.fillStyle='rgba(247,223,159,0.88)'; ctx.font='600 28px "Space Grotesk",system-ui,sans-serif';
-  ctx.fillText('Joyeuses fêtes !',W/2,H-152);
+  ctx.fillText('Bon appétit & belle soirée !',W/2,H-152);
   ctx.fillStyle='rgba(224,239,231,0.52)'; ctx.font='500 23px Inter,system-ui,sans-serif';
   ctx.fillText('Menu composé gratuitement sur Caddie',W/2,H-108);
 }
@@ -2004,8 +2005,8 @@ const isInAppBrowser=()=>/Instagram|FBAN|FBAV|FB_IAB|Musical_ly|BytedanceWebview
 function noelMenuText(){
   const ordered=COURSES_ORDER.map(c=>S.sel.map(id=>REC_BY[id]).find(r=>r&&r.course===c)).filter(Boolean);
   const items=ordered.length?ordered:S.sel.slice(0,3).map(id=>REC_BY[id]).filter(Boolean);
-  const head=`${(noelCardTitle||'Réveillon de Noël').trim()} (pour ${S.prefs.people} ${plural(S.prefs.people,'convive')})`;
-  return head+'\n\n'+items.map(r=>`${r.course?COURSE_LABEL[r.course].toUpperCase()+' : ':''}${r.n}`).join('\n')+'\n\nJoyeuses fêtes !';
+  const head=`${(noelCardTitle||'Dîner de fête').trim()} (pour ${S.prefs.people} ${plural(S.prefs.people,'convive')})`;
+  return head+'\n\n'+items.map(r=>`${r.course?COURSE_LABEL[r.course].toUpperCase()+' : ':''}${r.n}`).join('\n')+'\n\nBon appétit & belle soirée !';
 }
 function syncNoelCardImg(){
   const cv=$('#noelcanvas'), img=$('#noelimg');
@@ -2031,11 +2032,11 @@ function openNoelCardModal(){
     <div class="rm-body" tabindex="-1">
       <div class="rd">
         <div class="rd-head"><span class="course-pill">Prête à envoyer aux invités</span><h2>Ta carte du menu</h2><p class="rd-note">Sans aucun prix affiché : parfaite pour WhatsApp ou en Story Instagram. Tu peux aussi faire un <b>appui long</b> sur l’image pour l’enregistrer.</p></div>
-        <input class="card-title-inp" id="cardtitle" maxlength="30" value="${noelCardTitle.replace(/"/g,'&quot;')}" placeholder="Ex. Réveillon chez nous">
+        <input class="card-title-inp" id="cardtitle" maxlength="30" value="${noelCardTitle.replace(/"/g,'&quot;')}" placeholder="Ex. Soirée chez nous, Anniversaire…">
         <div class="card-inapp" id="cardhelp" ${inApp?'':'hidden'}><b>Navigateur Instagram / appli détecté :</b> fais un <b>appui long sur la carte ci-dessous</b> → « Enregistrer dans Photos » (ou touche « Copier en texte » pour l’envoyer sur WhatsApp).</div>
         <div class="card-preview">
           <canvas id="noelcanvas" hidden></canvas>
-          <img id="noelimg" alt="Carte du menu de Noël">
+          <img id="noelimg" alt="Carte du menu de fête">
           <button class="chipbtn" data-act="copynoeltxt">${ICON.copy.replace('<svg','<svg width="14" height="14"')}Copier le menu en texte (sans prix)</button>
         </div>
       </div>
@@ -2062,9 +2063,9 @@ async function exportNoelCard(share){
   if(share){
     // 1. Partage natif de l'image (Safari, Chrome mobile, etc.)
     try{
-      const file=new File([blob],'menu-noel-caddie.png',{type:'image/png'});
+      const file=new File([blob],'menu-fete-caddie.png',{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){
-        await navigator.share({title:noelCardTitle||'Notre menu de Noël',text:'Voici le menu du Réveillon !',files:[file]});
+        await navigator.share({title:noelCardTitle||'Notre menu de fête',text:'Voici le menu de la soirée !',files:[file]});
         track('noel_card_shared',{people:S.prefs.people,kind:'file'});
         return;
       }
@@ -2072,7 +2073,7 @@ async function exportNoelCard(share){
     // 2. Secours partage texte natif (fonctionne sur de nombreux navigateurs intégrés)
     if(navigator.share){
       try{
-        await navigator.share({title:noelCardTitle||'Notre menu de Noël',text:noelMenuText()});
+        await navigator.share({title:noelCardTitle||'Notre menu de fête',text:noelMenuText()});
         track('noel_card_shared',{people:S.prefs.people,kind:'text'});
         showInAppCardHelp('<b>Menu texte partagé !</b> Pour l’image : fais un <b>appui long sur la carte ci-dessous</b> → « Enregistrer dans Photos ».');
         return;
@@ -2094,7 +2095,7 @@ async function exportNoelCard(share){
     return;
   }
   const url=URL.createObjectURL(blob);
-  const a=document.createElement('a'); a.href=url; a.download='menu-noel-caddie.png';
+  const a=document.createElement('a'); a.href=url; a.download='menu-fete-caddie.png';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
   track('noel_card_downloaded',{people:S.prefs.people});
@@ -2108,7 +2109,7 @@ const LOADING_TIPS_SEMAINE=[
   'Tu pourras cocher chaque article rayon par rayon directement dans le magasin.'
 ];
 const LOADING_TIPS_NOEL=[
-  'Je compose un vrai Réveillon complet : Entrée, Plat de fête et Dessert.',
+  'Je compose un vrai repas de fête complet : Entrée, Plat de fête et Dessert.',
   'Je prépare plusieurs idées par temps pour que tu puisses échanger en 1 clic.',
   'Tu pourras télécharger une jolie carte du menu (sans les prix) pour tes invités !',
   'Les prix sont calculés au paquet entier avec les relevés de ton supermarché.'
@@ -2122,25 +2123,25 @@ intro(){
     <div class="intro-head">
       <div class="logo">${ICON.hat}${ICON.cart.replace('<svg','<svg width="32" height="32"')}caddie</div>
       <div class="top-actions">
-        <button class="iconbtn" data-act="snow" aria-pressed="${snowEnabled}" aria-label="Neige" ${noel?'':'hidden'}>${ICON.snow}</button>
+        <button class="iconbtn" data-act="snow" aria-pressed="${snowEnabled}" aria-label="Paillettes" ${noel?'':'hidden'}>${ICON.snow}</button>
         <button class="iconbtn" data-act="theme" aria-label="Changer de thème">${isDark()?ICON.sun:ICON.moon}</button>
       </div>
     </div>
-    <h1 class="q">${noel?'Ton Réveillon de Noël au budget exact.':'Des menus qui tiennent dans ton budget.'}</h1>
-    <p class="sub">${noel?'Entrée, plat de fête et dessert pour tes convives, calculés au centime près avec les vrais prix de ton magasin — du réveillon malin au grand dîner gourmet.':'Petit budget anti-inflation ou budget large gourmet : Caddie adapte tes recettes, relève les prix réels de ton magasin et prépare ta liste de courses.'}</p>
+    <h1 class="q">${noel?'Ton repas de fête au budget exact.':'Des menus qui tiennent dans ton budget.'}</h1>
+    <p class="sub">${noel?'Entrée, plat de fête et dessert pour tes convives, calculés au centime près avec les vrais prix de ton magasin — de la soirée maline au grand dîner gourmet.':'Petit budget anti-inflation ou budget large gourmet : Caddie adapte tes recettes, relève les prix réels de ton magasin et prépare ta liste de courses.'}</p>
     <div class="mode-switch" role="group" aria-label="Choisir un mode">
       <button class="mode-card" aria-pressed="${!noel}" data-act="mode" data-val="semaine">
         <div class="m-top"><b>Semaine</b><span class="tag">Quotidien</span></div>
         <small>De 1 à 14 repas · Éco à gourmet</small>
       </button>
-      <button class="mode-card noel-card" aria-pressed="${noel}" data-act="mode" data-val="noel">
-        <div class="m-top"><b>Noël</b><span class="mode-badge">Spécial fêtes</span></div>
+      <button class="mode-card noel-card" aria-pressed="${noel}" data-act="mode" data-val="fete">
+        <div class="m-top"><b>Fête</b><span class="mode-badge">Dîners &amp; soirées</span></div>
         <small>Entrée + Plat + Dessert + carte invités</small>
       </button>
     </div>
     <div class="trust"><span>100 % gratuit</span><span>Sans compte</span><span>Prix réels</span></div>
-    <div class="bar"><button class="btn primary big" data-act="next">${noel?'Composer mon Réveillon':'Commencer'}${ICON.arrow}</button></div>
-    <span class="intro-ex-lab">${noel?'Idées de Réveillon calculées':'Exemples du petit prix au gourmet'}</span>
+    <div class="bar"><button class="btn primary big" data-act="next">${noel?'Composer mon menu de fête':'Commencer'}${ICON.arrow}</button></div>
+    <span class="intro-ex-lab">${noel?'Idées de menus de fête calculées':'Exemples du petit prix au gourmet'}</span>
     <ul class="floaters" aria-label="Exemples de recettes">${ex.map((r,i)=>`<li style="--i:${i}"><span class="kind k-${r.d}">${r.course?COURSE_LABEL[r.course]:KIND[r.d]}</span><b>${r.n}</b><span class="fprice">${E(cost(r))} / pers. · ${r.t} min</span></li>`).join('')}</ul>
   </section>`;
 },
@@ -2168,7 +2169,7 @@ budget(){
   const slVal=Math.min(slMax,Math.max(slMin,Math.round(p.budget/slStep)*slStep));
   const slPct=((slVal-slMin)/(slMax-slMin)*100).toFixed(1)+'%';
   const presets=noel?[...new Set([8,14,20,28,38].map(x=>Math.max(15,Math.round(x*p.people/5)*5)))]:[25,40,65,100,150];
-  return step(noel?'Quel budget pour ton Réveillon ?':'Quel est ton budget ?',
+  return step(noel?'Quel budget pour ton repas de fête ?':'Quel est ton budget ?',
     noel?`Entrée, plat et dessert inclus pour tes ${p.people} ${plural(p.people,'convive')}. Caddie cale ton menu au plus près de ce budget.`:'Petit budget = anti-gaspi · Budget large = recettes plus sophistiquées.',
     `<div class="moneybig"><input id="budget" type="number" inputmode="decimal" min="1" step="1" value="${p.budget}" aria-label="Budget en euros" style="--len:${String(p.budget).length||1}"><span>€</span></div>
      <div class="slider-wrap"><input id="bslider" class="bslider" type="range" min="${slMin}" max="${slMax}" step="${slStep}" value="${slVal}" style="--pct:${slPct}" aria-label="Ajuster le budget"></div>
@@ -2182,7 +2183,7 @@ budget(){
 },
 store(){
   const p=S.prefs, noel=isNoel();
-  return step(noel?'Où fais-tu les courses du Réveillon ?':'Où fais-tu tes courses ?','Prix réels relevés dans ton enseigne, puis affinés autour de ton code postal.',
+  return step(noel?'Où fais-tu les courses pour la fête ?':'Où fais-tu tes courses ?','Prix réels relevés dans ton enseigne, puis affinés autour de ton code postal.',
     `<div class="tiles">${STORES.map(s=>{
       const d=Math.round((s.k-1)*100);
       const cls=d<0?'cheap':d===0?'ref':'';
@@ -2196,10 +2197,10 @@ store(){
 },
 tastes(){
   const p=S.prefs, noel=isNoel();
-  return step(noel?'Quel style de Réveillon te fait envie ?':'Qu’est-ce qui te fait envie ?',
+  return step(noel?'Quel style de repas de fête te fait envie ?':'Qu’est-ce qui te fait envie ?',
     noel?'Choisis l’ambiance, les produits phares et le dessert — ou passe cette étape.':'Choisis autant que tu veux, ou passe cette étape.',
     `${groupChips(noel?NOEL_TASTE_GROUPS:TASTE_GROUPS,'toggle','tastes',p.tastes,noel?()=>undefined:tasteCount)}
-     <div class="compat-bar"><p class="compat"><b id="tastecount">${noel?(p.tastes.length||'294'):tasteMatches()}</b><span id="tastelabel">${noel?(p.tastes.length?`${plural(p.tastes.length,'envie')} pour guider ton Réveillon`:'ingrédients de fête disponibles pour l’IA'):tasteLabel()}</span></p></div>`,
+     <div class="compat-bar"><p class="compat"><b id="tastecount">${noel?(p.tastes.length||'294'):tasteMatches()}</b><span id="tastelabel">${noel?(p.tastes.length?`${plural(p.tastes.length,'envie')} pour guider ton menu de fête`:'ingrédients de fête disponibles pour l’IA'):tasteLabel()}</span></p></div>`,
     `<button class="btn primary big" data-act="next" id="nextlabel">${p.tastes.length?'Continuer':'Passer'}${ICON.arrow}</button>`);
 },
 avoid(){
@@ -2207,16 +2208,16 @@ avoid(){
   return step(noel?'Des allergies ou aliments à éviter chez tes invités ?':'Des aliments à éviter ?',
     noel?'On les retire automatiquement de l’entrée, du plat et du dessert.':'On les retire automatiquement de tous tes menus.',
     `${groupChips(noel?NOEL_AVOID_GROUPS:AVOID_GROUPS,'toggle','avoid',p.avoid,noel?()=>undefined:avoidCount)}
-     <div class="compat-bar"><p class="compat"><b id="compat">${noel?(p.avoid.length||'0'):n}</b><span id="compatlab">${noel?(p.avoid.length?`${plural(p.avoid.length,'exclusion')} active${p.avoid.length>1?'s':''} sur tout le Réveillon`:'exclusion · tous les produits de fête sont autorisés'):`recettes compatibles sur ${tot}`}</span></p></div>
+     <div class="compat-bar"><p class="compat"><b id="compat">${noel?(p.avoid.length||'0'):n}</b><span id="compatlab">${noel?(p.avoid.length?`${plural(p.avoid.length,'exclusion')} active${p.avoid.length>1?'s':''} sur tout le menu`:'exclusion · tous les produits de fête sont autorisés'):`recettes compatibles sur ${tot}`}</span></p></div>
      <p class="bad" style="margin-top:8px" id="compatwarn" ${!noel&&n<p.meals&&n>0?'':'hidden'}>Peu de recettes locales compatibles : l’IA complétera au mieux.</p>`,
     `<button class="btn primary big" data-act="next" id="nextlabel" ${!noel&&n===0?'disabled':''}>${p.avoid.length?'Continuer':'Rien à éviter'}${ICON.arrow}</button>`);
 },
 equip(){
   const p=S.prefs, noel=isNoel(), n=compatCount(), tot=activePool().length;
   return step(noel?'Quel matériel as-tu pour cuisiner ?':'Quel matériel as-tu ?',
-    noel?'Ton menu de Noël sera 100 % réalisable avec tes appareils.':'On ne te propose que des recettes réalisables avec tes appareils.',
+    noel?'Ton menu de fête sera 100 % réalisable avec tes appareils.':'On ne te propose que des recettes réalisables avec tes appareils.',
     `${groupChips(EQUIP_GROUPS,'toggle','equip',p.equip,()=>undefined)}
-     <div class="compat-bar"><p class="compat"><b id="equipcount">${noel?p.equip.length:n}</b><span id="equiplab">${noel?`${plural(p.equip.length,'appareil')} disponible${p.equip.length>1?'s':''} pour le Réveillon`:`recettes réalisables sur ${tot}`}</span></p></div>
+     <div class="compat-bar"><p class="compat"><b id="equipcount">${noel?p.equip.length:n}</b><span id="equiplab">${noel?`${plural(p.equip.length,'appareil')} disponible${p.equip.length>1?'s':''} pour le repas`:`recettes réalisables sur ${tot}`}</span></p></div>
      <p class="bad" style="margin-top:8px" id="equipwarn" ${!noel&&n===0?'':'hidden'}>Aucune recette ne correspond. Ajoute au moins des plaques ou un four.</p>`,
     `<button class="btn primary big" data-act="next" id="nextlabel" ${!noel&&n===0?'disabled':''}>Continuer${ICON.arrow}</button>`);
 },
@@ -2240,19 +2241,19 @@ recap(){
   const p=S.prefs, noel=isNoel(), t=toneOf();
   const names=(list,all)=>list.length?list.map(v=>(all.find(x=>x[0]===v)||[0,v])[1]).join(', '):'Aucun';
   const rows=[
-    ...(noel?[['Format','Réveillon de Noël · Entrée + Plat + Dessert','intro']]:[]),
+    ...(noel?[['Format','Mode Fête · Entrée + Plat + Dessert','intro']]:[]),
     [noel?'Convives':'Personnes',String(p.people),'people'],
     ...(noel?[]:[['Repas',String(p.meals),'meals']]),
     ['Budget',`${E(p.budget)} · ${t.badge} (${E(perUnit())} / ${noel?'convive':'repas / pers.'})`,'budget'],
     ['Magasin',store().n+(S.prefs.place?' · '+S.prefs.place.label:''),'store'],
-    [noel?'Style du Réveillon':'Envies',names(p.tastes,noel?NOEL_TASTES:ALL_TASTES),'tastes'],
+    [noel?'Style de fête':'Envies',names(p.tastes,noel?NOEL_TASTES:ALL_TASTES),'tastes'],
     ['À éviter',names(p.avoid,noel?NOEL_AVOID:ALL_AVOID),'avoid'],
     ['Matériel',names(p.equip,EQUIP),'equip'],
     ['Note libre IA',(p.note||'').trim()||'Aucune','note']
   ];
-  return step(noel?'On vérifie ton Réveillon ?':'On vérifie ?','Touche « Modifier » pour ajuster un choix.',
+  return step(noel?'On vérifie ton menu de fête ?':'On vérifie ?','Touche « Modifier » pour ajuster un choix.',
     `<div class="recap">${rows.map(([l,v,s],i)=>`<div class="rrow" style="--i:${i}"><div><small>${l}</small><b>${v}</b></div><button class="edit" data-act="edit" data-val="${s}" aria-label="Modifier : ${l}">Modifier</button></div>`).join('')}</div>`,
-    nextBtn(noel?'Composer mon Réveillon':'Composer mes menus'));
+    nextBtn(noel?'Composer mon menu de fête':'Composer mes menus'));
 },
 loading(){
   const noel=isNoel(), tips=noel?LOADING_TIPS_NOEL:LOADING_TIPS_SEMAINE, t=toneOf();
@@ -2263,7 +2264,7 @@ loading(){
       <i class="spark"></i><i class="spark"></i><i class="spark"></i>
       <div class="cart-track"></div>
     </div>
-    <h1 class="q">${noel?'Je compose ton Réveillon':'Je prépare tes menus'}</h1>
+    <h1 class="q">${noel?'Je compose ton menu de fête':'Je prépare tes menus'}</h1>
     <ul class="ticks">${li(.25,'Je filtre tes exclusions et ton matériel')}${li(.9,noel?'J’accorde Entrée, Plat de fête et Dessert':`J’adapte les recettes (${t.badge})`)}${li(1.55,'J’ajuste selon les prix réels en magasin')}</ul>
     <div class="load-bar" aria-hidden="true"><span></span></div>
     <p class="tip-box" id="loadtip">${tips[0]}</p>
@@ -2287,8 +2288,8 @@ menu(){
       ?`${spare.length?`<button class="chipbtn" data-act="swap" data-id="${r.id}">Autre idée</button>`:''}${noel?'':`<button class="chipbtn danger" data-act="remove" data-id="${r.id}" aria-label="Retirer ${r.n}">Retirer</button>`}`
       :`<button class="chipbtn solid" data-act="add" data-id="${r.id}">+ Ajouter</button>`}</span></div></article>`;
   const grid=(list)=>`<div class="cards ${hidePhotos?'hide-photos':''}" style="margin-top:14px">${list.map((r,i)=>card(r,i,false)).join('')}</div>`;
-  const noelCardBanner=noel&&n?`<div class="noel-banner"><div><b>Partage ton menu aux invités</b><small>Jolie carte de Réveillon sans les prix · idéale WhatsApp &amp; Story</small></div><button class="btn gold" data-act="noelcard">${ICON.card}Carte du menu</button></div>`:'';
-  return step(noel?'Voilà ton menu de Noël':'Voilà ton menu',
+  const noelCardBanner=noel&&n?`<div class="noel-banner"><div><b>Partage ton menu aux invités</b><small>Jolie carte de menu sans les prix · idéale WhatsApp &amp; Story</small></div><button class="btn gold" data-act="noelcard">${ICON.card}Carte du menu</button></div>`:'';
+  return step(noel?'Voilà ton menu de fête':'Voilà ton menu',
     noel?`Entrée, plat et dessert pour ${p.people} ${plural(p.people,'convive')} · ${t.badge}.`:`${n} repas pour ${p.people} ${plural(p.people,'personne')} · ${t.badge}.`,
     `<div class="bcard">
        <div class="bcard-total"><span class="lab">Panier estimé</span><div class="total" id="total">${E(shown)}</div></div>
@@ -2308,7 +2309,7 @@ courses(){
   const p=S.prefs, noel=isNoel(), b=basket(S.sel,p.people), over=b.total-p.budget, total=b.lines.length, done=b.lines.filter(l=>S.checked[l.ing.id]).length;
   const tabIdx=coursesTab==='recettes'?1:0;
   const tabs=`<div class="tabs" role="tablist" aria-label="Affichage" data-idx="${tabIdx}"><span class="thumb" aria-hidden="true"></span><button role="tab" aria-selected="${coursesTab==='liste'}" data-act="tab" data-val="liste">Liste (${total})</button><button role="tab" aria-selected="${coursesTab==='recettes'}" data-act="tab" data-val="recettes">Recettes (${S.sel.length})</button></div>`;
-  if(coursesTab==='recettes') return step(noel?'Tes recettes de Noël':'Tes recettes',`${S.sel.length} plats pour ${p.people} ${plural(p.people,noel?'convive':'personne')}. Touche une recette pour la déplier.`,
+  if(coursesTab==='recettes') return step(noel?'Tes recettes de fête':'Tes recettes',`${S.sel.length} plats pour ${p.people} ${plural(p.people,noel?'convive':'personne')}. Touche une recette pour la déplier.`,
     `${tabs}<div class="tools"><span class="muted">Quantités pour ${p.people} ${plural(p.people,noel?'convive':'personne')}</span><button class="chipbtn" data-act="toggleall">Tout déplier</button></div>
      <div class="rlist">${S.sel.map(id=>{const r=REC_BY[id]; return `<details class="rdet"><summary><h3>${r.course?COURSE_LABEL[r.course]+' · ':''}${r.n}</h3><span class="chev">${CHEV}</span><span class="sm">${r.t} min · ${E(cost(r)*p.people)} pour ${p.people} ${plural(p.people,noel?'convive':'personne')}${r.ai?' · IA':''}</span></summary>${recipeDetail(r,false)}</details>`}).join('')}</div>
      ${fallbackText?`<textarea class="copybox" id="copybox" rows="8" readonly aria-label="Recettes à copier">${fallbackText}</textarea>`:''}`,
@@ -2328,7 +2329,7 @@ courses(){
     <p class="rd-note">Les prix « relevés » viennent d’<a href="https://prices.openfoodfacts.org" target="_blank" rel="noopener">Open Prices</a> (Open Food Facts) : des prix saisis par des habitants, avec date et photo de preuve.</p>
     <ul class="rd-ings">${b.lines.map(l=>{const x=livePrice(l.ing); return `<li><span>${l.ing.name}<small>${x?srcText(x)+(x.code?` · <a href="https://prices.openfoodfacts.org/products/${encodeURIComponent(x.code)}" target="_blank" rel="noopener">voir les relevés</a>`:''):'Estimation (pas assez de relevés)'}</small></span><span class="qty"><b>${E(priceOf(l.ing))}</b><small>${l.ing.unit==='pc'&&l.ing.pack===1?'l’unité':'paquet '+fmtQty(l.ing.pack,l.ing)}</small></span></li>`}).join('')}</ul>
     <p class="rd-note">Données Open Prices © Open Food Facts et contributeurs, licence ODbL.</p></div></details>`;
-  return step(noel?'Courses du Réveillon':'Ta liste de courses',`${store().n} · ${p.people} ${plural(p.people,noel?'convive':'personne')} · ${S.sel.length} ${noel?'temps':'repas'}`,
+  return step(noel?'Courses du repas de fête':'Ta liste de courses',`${store().n} · ${p.people} ${plural(p.people,noel?'convive':'personne')} · ${S.sel.length} ${noel?'temps':'repas'}`,
     `${tabs}
      <div class="bcard">
        <div class="bcard-total"><span class="lab">Total estimé</span><div class="total" id="total">${E(shown)}</div></div>
@@ -2341,7 +2342,7 @@ courses(){
        <button class="chipbtn" id="uncheckbtn" data-act="uncheckall" ${done?'':'hidden'}>Tout décocher</button>
        ${noel?`<button class="chipbtn" data-act="noelcard">${ICON.card}Carte invités</button>`:''}
      </div>
-     <div class="done-msg" id="donemsg" ${done===total?'':'hidden'}>${ICON.check.replace('<svg','<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"').replace('<path ','<path style="stroke-dasharray:none" ')} ${noel?'Tout est prêt pour le Réveillon ! Joyeuses fêtes !':'Tout est dans le caddie ! Bonnes courses !'}</div>
+     <div class="done-msg" id="donemsg" ${done===total?'':'hidden'}>${ICON.check.replace('<svg','<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"').replace('<path ','<path style="stroke-dasharray:none" ')} ${noel?'Tout est prêt pour la fête ! Belle soirée !':'Tout est dans le caddie ! Bonnes courses !'}</div>
      <div id="aisles" class="${hideChecked?'hide-done':''}">${aisles}</div>
      <div class="drive-banner"><div><b>Commander en Drive (${store().n})</b><small>Guide visuel en 3 étapes + recherche en 1 clic pour chaque ingrédient</small></div><button class="btn primary" data-act="drive">Lancer le guide Drive${ICON.arrow}</button></div>
      ${pbox}
@@ -2366,7 +2367,7 @@ function bump(el,text,up=true){if(!el) return; el.textContent=text; if(reduced) 
 function burst(box){
   if(reduced||!box) return;
   const w=document.createElement('span'); w.className='burst';
-  const colors=isNoel()?['#E2B85E','#C92A38','#0E5E43','#FAF0C8']:['var(--brand)','var(--brand-2)','var(--accent)','#F4C430'];
+  const colors=isNoel()?['#E2B85E','#D4A346','#0E5E43','#FAF0C8']:['var(--brand)','var(--brand-2)','var(--accent)','#F4C430'];
   for(let i=0;i<10;i++){const d=document.createElement('i'); d.style.setProperty('--a',(i*36)+'deg'); d.style.setProperty('--c',colors[i%colors.length]); w.appendChild(d);}
   box.appendChild(w); setTimeout(()=>w.remove(),600);
 }
@@ -2374,7 +2375,7 @@ function celebrate(){
   if(reduced) return;
   haptic([12,45,18]);
   const layer=document.createElement('div'); layer.className='confetti-layer';
-  const colors=isNoel()?['#D4A346','#C92A38','#0E5E43','#F7DF9F','#FFFFFF']:['#0A7B54','#4CC79A','#E8512B','#F6C945','#3DCB98','#38BDF8'];
+  const colors=isNoel()?['#D4A346','#E2B85E','#0E5E43','#F7DF9F','#FFFFFF']:['#0A7B54','#4CC79A','#E8512B','#F6C945','#3DCB98','#38BDF8'];
   for(let i=0;i<40;i++){
     const c=document.createElement('i'); c.className='confetti-piece';
     c.style.left=(Math.random()*100)+'%'; c.style.background=colors[i%colors.length];
@@ -2393,7 +2394,7 @@ function flash(msg){const t=$('#toast'); t.textContent=msg; t.classList.add('on'
 /* ---------- Barre du haut dynamique ---------- */
 function renderTopBar(){
   const seq=seqNow();
-  $('#top').innerHTML=`<button class="iconbtn" data-act="back" aria-label="Retour">${ICON.back}</button><div class="seg" role="progressbar" aria-label="Progression" aria-valuemin="1" aria-valuemax="${seq.length}">${seq.map(()=>'<i></i>').join('')}</div><span class="cnt" id="cnt"></span><div class="top-actions"><button class="iconbtn" data-act="snow" aria-pressed="${snowEnabled}" aria-label="Neige" ${isNoel()?'':'hidden'}>${ICON.snow}</button><button class="iconbtn" data-act="theme" aria-label="Changer de thème">${isDark()?ICON.sun:ICON.moon}</button></div>`;
+  $('#top').innerHTML=`<button class="iconbtn" data-act="back" aria-label="Retour">${ICON.back}</button><div class="seg" role="progressbar" aria-label="Progression" aria-valuemin="1" aria-valuemax="${seq.length}">${seq.map(()=>'<i></i>').join('')}</div><span class="cnt" id="cnt"></span><div class="top-actions"><button class="iconbtn" data-act="snow" aria-pressed="${snowEnabled}" aria-label="Paillettes" ${isNoel()?'':'hidden'}>${ICON.snow}</button><button class="iconbtn" data-act="theme" aria-label="Changer de thème">${isDark()?ICON.sun:ICON.moon}</button></div>`;
 }
 function updateTop(){
   const s=S.step, top=$('#top'); top.hidden=(s==='intro'); if(s==='intro') return;
@@ -2627,11 +2628,11 @@ async function runLoading(){
 
 /* ---------- Interactions ---------- */
 function setMode(val){
-  const m=val==='noel'?'noel':'semaine';
+  const m=(val==='fete'||val==='noel')?'fete':'semaine';
   if(S.prefs.mode===m) return;
   haptic(10);
   S.prefs.mode=m;
-  if(m==='noel'){
+  if(m==='fete'){
     S.prefs.people=Math.max(2,S.prefs.people===2?4:S.prefs.people);
     S.prefs.budget=S.prefs.budget===40?75:S.prefs.budget;
     S.prefs.meals=3;
@@ -2696,7 +2697,7 @@ function updateTasteUI(){
   const a=S.prefs.tastes, noel=isNoel();
   if(noel){
     const tc=$('#tastecount'); if(tc) tc.textContent=a.length?String(a.length):'294';
-    const l=$('#tastelabel'); if(l) l.textContent=a.length?`${plural(a.length,'envie')} pour guider ton Réveillon`:'ingrédients de fête disponibles pour l’IA';
+    const l=$('#tastelabel'); if(l) l.textContent=a.length?`${plural(a.length,'envie')} pour guider ton menu de fête`:'ingrédients de fête disponibles pour l’IA';
   }else{
     countUp($('#tastecount'),tasteMatches(),undefined,x=>String(Math.round(x)),300);
     const l=$('#tastelabel'); if(l) l.textContent=tasteLabel();
@@ -2707,7 +2708,7 @@ function updateAvoidUI(){
   const n=compatAvoid(), p=S.prefs, noel=isNoel();
   if(noel){
     const c=$('#compat'); if(c) c.textContent=String(p.avoid.length);
-    const l=$('#compatlab'); if(l) l.textContent=p.avoid.length?`${plural(p.avoid.length,'exclusion')} active${p.avoid.length>1?'s':''} sur tout le Réveillon`:'exclusion · tous les produits de fête sont autorisés';
+    const l=$('#compatlab'); if(l) l.textContent=p.avoid.length?`${plural(p.avoid.length,'exclusion')} active${p.avoid.length>1?'s':''} sur tout le menu`:'exclusion · tous les produits de fête sont autorisés';
     const nb=$('#nextlabel'); if(nb){nb.disabled=false; nb.firstChild.textContent=p.avoid.length?'Continuer':'Rien à éviter';}
     return;
   }
@@ -2720,7 +2721,7 @@ function updateEquipUI(){
   if(noel){
     const c=$('#equipcount'), l=$('#equiplab'), nEq=S.prefs.equip.length;
     if(c) c.textContent=String(nEq);
-    if(l) l.textContent=`${plural(nEq,'appareil')} disponible${nEq>1?'s':''} pour le Réveillon`;
+    if(l) l.textContent=`${plural(nEq,'appareil')} disponible${nEq>1?'s':''} pour le repas`;
     const nb=$('#nextlabel'); if(nb) nb.disabled=false;
     return;
   }
@@ -2939,7 +2940,7 @@ function updateChecked(){
 }
 function listText(){
   const p=S.prefs, b=basket(S.sel,p.people);
-  const head=isNoel()?`Liste de courses Réveillon Caddie · ${store().n} · ${p.people} convives\n`:`Liste de courses Caddie · ${store().n} · ${p.people} pers. · ${S.sel.length} repas\n`;
+  const head=isNoel()?`Liste de courses Fête Caddie · ${store().n} · ${p.people} convives\n`:`Liste de courses Caddie · ${store().n} · ${p.people} pers. · ${S.sel.length} repas\n`;
   const body=RAYONS.map(([k,label])=>({label,lines:b.lines.filter(l=>l.ing.rayon===k)})).filter(g=>g.lines.length)
     .map(g=>g.label+'\n'+g.lines.map(l=>`- ${l.ing.name} : ${buyText(l)} (${E(l.cost)})`).join('\n')).join('\n\n');
   return head+'\n'+body+`\n\nTotal estimé : ${E(b.total)}`;

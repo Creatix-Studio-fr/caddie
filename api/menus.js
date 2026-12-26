@@ -1,6 +1,6 @@
 'use strict';
 /* Serveur IA de Caddie.
-   Gère le mode Semaine (3 paliers de budget : éco / équilibré / gourmet) et le mode Noël (Entrée + Plat + Dessert).
+   Gère le mode Semaine (3 paliers de budget : éco / équilibré / gourmet) et le mode Fête (Entrée + Plat + Dessert).
    Revérifie strictement chaque recette renvoyée par l'IA ; les prix restent calculés côté client. */
 const crypto = require('crypto');
 const { INGREDIENTS } = require('../lib/catalogue.js');
@@ -50,12 +50,12 @@ const TASTE_LABELS = {
   poulet: 'poulet', boeuf: 'bœuf', poisson: 'poisson', vegetarien: 'végétarien', legumineuses: 'légumineuses',
   francais: 'cuisine française', italien: 'cuisine italienne', mexicain: 'cuisine tex-mex', curry: 'curry',
   mediterraneen: 'cuisine méditerranéenne', festif: 'festif et raffiné',
-  tradition: 'Réveillon traditionnel français', gastro: 'Réveillon gastronomique et chic', original: 'Réveillon moderne et original',
-  simple: 'Réveillon facile et sans stress', volaille: 'volaille festive (canard, pintade, dinde)',
-  vianderouge: 'viande noble (bœuf, veau, agneau)', mer: 'produits de la mer (Saint-Jacques, saumon, huîtres, poisson noble)',
-  foiegras: 'foie gras et charcuterie fine', champignons_marrons: 'marrons et champignons forestiers',
+  tradition: 'repas de fête classique français', gastro: 'dîner gastronomique et chic', original: 'menu de fête moderne et original',
+  simple: 'repas de fête facile et sans stress', volaille: 'volaille festive (canard, pintade, volaille rôtie)',
+  vianderouge: 'viande noble (bœuf, veau, agneau)', mer: 'produits de la mer (Saint-Jacques, saumon, gambas, poisson noble)',
+  foiegras: 'foie gras et entrées fines', champignons_marrons: 'champignons forestiers et marrons',
   fromage: 'fromages fondants (brie, chèvre, comté)', chocolat: 'dessert au chocolat intense',
-  fruits: 'dessert aux fruits d’hiver (poires, fruits rouges, agrumes)', epices_noel: 'dessert au pain d’épices, miel ou spéculoos'
+  fruits: 'dessert aux fruits (poires, fruits rouges, agrumes)', epices_noel: 'dessert aux spéculoos, miel ou pain d’épices'
 };
 const AVOID_LABELS = {
   viande: 'aucune viande', porc: 'pas de porc (ni lardons, jambon, saucisses)', boeuf: 'pas de bœuf', poulet: 'pas de poulet ni volaille',
@@ -117,8 +117,10 @@ function ingForbidden(id, avoid) {
 const NOEL_LUXURY_ONLY = new Set(['foiegras', 'huitres', 'sourisagneau', 'rotiboeuf']);
 const NOEL_ECO_SKIP = new Set(['foiegras', 'huitres', 'stjacques', 'sourisagneau', 'chapondinde', 'pintade', 'magret', 'gambas', 'entrecote', 'rotiboeuf', 'cepessecs', 'oeufstruite']);
 
+const isFeteMode = m => m === 'fete' || m === 'noel';
+
 function allowedIngredientIds(p, tier, dealsSet) {
-  const isNoel = p.mode === 'noel';
+  const isNoel = isFeteMode(p.mode);
   const perGuest = p.budget / Math.max(1, p.people);
   const base = IDS.filter(id => !ingForbidden(id, p.avoid));
   const filtered = base.filter(id => {
@@ -151,12 +153,12 @@ function cleanPrefs(p) {
   p = p && typeof p === 'object' ? p : {};
   const num = (v, min, max, def) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def; };
   const cleanTxt = (v, max) => String(v || '').replace(/<[^>]*>/g, '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
-  const mode = p.mode === 'noel' ? 'noel' : 'semaine';
+  const mode = isFeteMode(p.mode) ? 'fete' : 'semaine';
   return {
     mode,
-    people: Math.round(num(p.people, 1, 12, mode === 'noel' ? 4 : 2)),
-    meals: mode === 'noel' ? 3 : Math.round(num(p.meals, 1, 14, 6)),
-    budget: num(p.budget, 1, 1500, mode === 'noel' ? 75 : 40),
+    people: Math.round(num(p.people, 1, 12, mode === 'fete' ? 4 : 2)),
+    meals: mode === 'fete' ? 3 : Math.round(num(p.meals, 1, 14, 6)),
+    budget: num(p.budget, 1, 1500, mode === 'fete' ? 75 : 40),
     store: STORES.includes(p.store) ? p.store : 'leclerc',
     tastes: (Array.isArray(p.tastes) ? p.tastes : []).filter(x => TASTE_LABELS[x]).slice(0, 12),
     avoid: (Array.isArray(p.avoid) ? p.avoid : []).filter(x => AVOID_TEST[x]).slice(0, 15),
@@ -180,7 +182,7 @@ function cleanPrices(raw, store) {
 }
 
 function budgetTierOf(p) {
-  if (p.mode === 'noel') {
+  if (isFeteMode(p.mode)) {
     const perGuest = p.budget / Math.max(1, p.people);
     return perGuest < 10 ? 'eco' : perGuest <= 22 ? 'equilibre' : 'gourmet';
   }
@@ -189,11 +191,12 @@ function budgetTierOf(p) {
 }
 
 function cacheKeyOf(p) {
-  const unit = p.mode === 'noel' ? (p.budget / Math.max(1, p.people)) : (p.budget / Math.max(1, p.meals * p.people));
-  const step = p.mode === 'noel' ? 2 : 0.5;
+  const fete = isFeteMode(p.mode);
+  const unit = fete ? (p.budget / Math.max(1, p.people)) : (p.budget / Math.max(1, p.meals * p.people));
+  const step = fete ? 2 : 0.5;
   const bucket = Math.round(unit / step) * step;
   return JSON.stringify({
-    md: p.mode,
+    md: fete ? 'fete' : 'semaine',
     s: p.store,
     m: p.meals,
     pm: Math.min(40, Math.max(0.5, bucket)),
@@ -220,7 +223,7 @@ function setCached(key, recipes, model) {
 }
 
 function buildPrompt(p) {
-  const isNoel = p.mode === 'noel';
+  const isNoel = isFeteMode(p.mode);
   const tier = budgetTierOf(p);
   p.want = isNoel ? 9 : Math.min(MAX_RECIPES, p.meals * 2);
   const perMeal = Math.round((p.budget / (p.meals * p.people)) * 100) / 100;
@@ -244,26 +247,26 @@ function buildPrompt(p) {
 
   const tierGuidance = tier === 'eco'
     ? (isNoel
-      ? `- MODE RÉVEILLON MALIN (petit budget) : propose un menu de fête chaleureux et bluffant avec des ingrédients abordables (pâte feuilletée, marrons, potimarron, volaille, boudin blanc, légumes d’hiver, poires, pommes, spéculoos, chocolat noir). Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) en mutualisant les mêmes ingrédients.`
+      ? `- MODE FÊTE MALINE (petit budget) : propose un menu de fête chaleureux et bluffant avec des ingrédients abordables (pâte feuilletée, champignons, chèvre, volaille, légumes rôtis, poires, pommes, spéculoos, chocolat noir). Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) en mutualisant les mêmes ingrédients.`
       : '- MODE PETIT BUDGET / ANTI-INFLATION : réutilise au maximum les mêmes ingrédients de base d’une recette à l’autre (oignons, carottes, poireaux, chou, courges, pâtes, gnocchis, riz, boulgour, lentilles, œufs, tofu, pommes de terre) pour minimiser le nombre de paquets à acheter et éviter tout dépassement.')
     : tier === 'gourmet'
       ? (isNoel
-        ? `- MODE GRAND RÉVEILLON GASTRONOMIQUE (budget généreux) : la personne souhaite un vrai repas de fête raffiné qui exploite son budget ! Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) avec les produits nobles du catalogue (foie gras, huîtres, Saint-Jacques, saumon fumé, gambas, magret de canard, pintade, chapon/dinde festive, souris d’agneau, cèpes, champignons forestiers, marrons, confit de figues, mascarpone, chocolat, fruits rouges) et de belles garnitures + sauces maison.`
+        ? `- MODE GRAND DÎNER DE FÊTE GASTRONOMIQUE (budget généreux) : la personne souhaite un vrai repas de fête raffiné qui exploite son budget ! Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) avec les produits nobles du catalogue (foie gras, Saint-Jacques, saumon fumé, gambas, magret de canard, pintade, souris d’agneau, bœuf noble, cèpes, champignons forestiers, confit de figues, mascarpone, chocolat, fruits rouges) et de belles garnitures + sauces maison.`
         : `- MODE GOURMET / BUDGET LARGE : la personne a un budget confortable et veut se faire plaisir avec des plats sophistiqués ! NE fais PAS des plats trop bon marché : vise 80 % à 95 % de ${perMeal} €/repas/pers. avec les produits raffinés du catalogue (magret, entrecôte, rumsteck, veau, agneau, filet mignon, dorade, bar, saumon, gambas, Saint-Jacques, burrata, comté, reblochon, halloumi, asperges, pleurotes, shiitake, risotto arborio, noisettes, pignons, vins, herbes fraîches) et des sauces maison.`)
       : (isNoel
-        ? `- MODE RÉVEILLON FESTIF ÉQUILIBRÉ : compose un vrai menu de fête gourmand et généreux ! Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) — surtout PAS un menu trop basique ! Accorde produits festifs (Saint-Jacques, saumon fumé, foie gras, magret, pintade, filet mignon, dorade, burrata, marrons, champignons forestiers, mascarpone, chocolat, fruits d’hiver) et garnitures soignées.`
+        ? `- MODE MENU FESTIF ÉQUILIBRÉ : compose un vrai repas de fête gourmand et généreux (soirée entre amis, anniversaire, dîner chic ou réveillon) ! Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) — surtout PAS un menu trop basique ! Accorde produits festifs (Saint-Jacques, saumon fumé, foie gras, magret, pintade, filet mignon, dorade, burrata, champignons forestiers, mascarpone, chocolat, fruits) et garnitures soignées.`
         : `- MODE ÉQUILIBRÉ : vise un coût moyen entre 75 % et 95 % de ${perMeal} €/repas/pers., varié (cuisine française, italienne, asiatique, méditerranéenne, végétarienne…) sans dépasser.`);
 
   const system = [
     isNoel
-      ? 'Tu es un chef français qui compose des menus de Noël (Entrée, Plat, Dessert) gourmands, faisables à la maison et calés sur le budget.'
+      ? 'Tu es un chef français qui compose des menus de fête (Entrée, Plat, Dessert — pour soirée entre amis, dîner festif, anniversaire ou réveillon) gourmands, faisables à la maison et calés sur le budget. N’ajoute pas « de Noël » dans les noms des plats sauf demande explicite.'
       : 'Tu es un cuisinier français qui compose des menus simples ou gourmets selon le budget, variés et bien calculés.',
     'Règles strictes :',
     '- Tu utilises UNIQUEMENT les ingrédients de la liste fournie, avec leur identifiant exact.',
     '- RÈGLE CRITIQUE DES QUANTITÉS : chaque qty est STRICTEMENT POUR 1 SEULE PERSONNE (1 portion individuelle), JAMAIS pour toute la tablée ! Exemples pour 1 personne : viande/poisson en plat = 150 à 180 g ; Saint-Jacques/saumon/crevettes en entrée = 70 à 100 g ; foie gras = 50 g ; légumes/accompagnement = 150 à 220 g ; chocolat = 35 à 55 g ; mascarpone/crème = 35 à 65 g/ml ; beurre = 15 à 30 g ; œufs = 0.5 ou 1. Ne dépasse JAMAIS 250 g pour un seul ingrédient.',
-    '- STRUCTURE OBLIGATOIRE D’UN VRAI PLAT COMPLET (Semaine ET Plat de fête Noël) : un plat principal NE DOIT JAMAIS être uniquement une viande ou un poisson + une sauce ! Chaque plat principal DOIT impérativement contenir : (1) l’élément principal (viande, poisson, œufs, fromage, tofu ou légumineuses) + (2) AU MOINS UN accompagnement consistant (féculent et/ou légume : pommes de terre, patate douce, riz, pâtes, gnocchis, polenta, quinoa, marrons, poêlée de légumes, haricots verts, poireaux, carottes, fenouil, champignons, gratin…) + (3) une sauce ou touche aromatique. Exemple interdit : « Bavette sauce au vin blanc et échalotes » seule. Exemple attendu : « Bavette poêlée sauce aux échalotes, écrasé de patate douce et haricots verts ».',
+    '- STRUCTURE OBLIGATOIRE D’UN VRAI PLAT COMPLET (Semaine ET Plat de fête) : un plat principal NE DOIT JAMAIS être uniquement une viande ou un poisson + une sauce ! Chaque plat principal DOIT impérativement contenir : (1) l’élément principal (viande, poisson, œufs, fromage, tofu ou légumineuses) + (2) AU MOINS UN accompagnement consistant (féculent et/ou légume : pommes de terre, patate douce, riz, pâtes, gnocchis, polenta, quinoa, marrons, poêlée de légumes, haricots verts, poireaux, carottes, fenouil, champignons, gratin…) + (3) une sauce ou touche aromatique. Exemple interdit : « Bavette sauce au vin blanc et échalotes » seule. Exemple attendu : « Bavette poêlée sauce aux échalotes, écrasé de patate douce et haricots verts ».',
     isNoel
-      ? '- Chaque recette de Noël est complète, équilibrée et cohérente : 4 à 7 ingrédients (Entrée = base + garniture/croquant ; Plat = protéine + accompagnement consistant + sauce ; Dessert = vrai dessert gourmand équilibré). Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, herbes fraîches, etc. qui sont dans la liste).'
+      ? '- Chaque recette de fête est complète, équilibrée et cohérente : 4 à 7 ingrédients (Entrée = base + garniture/croquant ; Plat = protéine + accompagnement consistant + sauce ; Dessert = vrai dessert gourmand équilibré). Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, herbes fraîches, etc. qui sont dans la liste).'
       : '- Chaque recette a 4 à 7 ingrédients formant un vrai repas complet (jamais juste une viande + une sauce sans accompagnement). Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, etc. qui sont dans la liste).',
     isNoel
       ? `- Tu génères EXACTEMENT 9 recettes : 3 entrées ("course":"entree"), 3 plats principaux de fête ("course":"plat") et 3 desserts festifs ("course":"dessert"), TOUTES avec des quantités POUR 1 SEULE PERSONNE. Repères de coût pour 1 personne : Entrée ~${Math.round(perGuest * 0.25 * 10) / 10} €, Plat ~${Math.round(perGuest * 0.50 * 10) / 10} €, Dessert ~${Math.round(perGuest * 0.20 * 10) / 10} €. Réutilise les bases communes (beurre, crème, échalotes, vin blanc, herbes) entre les services.`
@@ -283,7 +286,7 @@ function buildPrompt(p) {
 
   const user = [
     isNoel
-      ? 'Compose un choix de Réveillon de Noël (quantités STRICTEMENT POUR 1 SEULE PERSONNE par recette) : EXACTEMENT 3 entrées (course="entree"), 3 plats de fête (course="plat") et 3 desserts de Noël (course="dessert"), soit 9 recettes différentes au total.'
+      ? 'Compose un choix de menu de fête (quantités STRICTEMENT POUR 1 SEULE PERSONNE par recette) : EXACTEMENT 3 entrées (course="entree"), 3 plats de fête (course="plat") et 3 desserts festifs (course="dessert"), soit 9 recettes différentes au total.'
       : `Compose exactement ${p.want} recettes différentes (le double des ${p.meals} repas demandés), avec les quantités POUR 1 SEULE PERSONNE.`,
     `Matériel disponible : ${p.equip.length ? p.equip.map(e => `${e} (${EQUIP_LABELS[e]})`).join(', ') : 'aucun appareil de cuisson, uniquement des préparations froides'}.`,
     isNoel
@@ -473,8 +476,8 @@ function convert(raw, prefs) {
   if (!raw || typeof raw !== 'object') return null;
   const name = String(raw.name || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim().slice(0, 80);
   if (name.length < 3 || !Array.isArray(raw.ingredients)) return null;
-  const course = prefs.mode === 'noel' ? (COURSES.includes(raw.course) ? raw.course : null) : null;
-  if (prefs.mode === 'noel' && !course) return null;
+  const course = isFeteMode(prefs.mode) ? (COURSES.includes(raw.course) ? raw.course : null) : null;
+  if (isFeteMode(prefs.mode) && !course) return null;
   const i = {};
   for (const it of raw.ingredients) {
     const g = it && INGREDIENTS[it.id];
@@ -494,8 +497,8 @@ function convert(raw, prefs) {
   }
   const ids = Object.keys(i);
   if (ids.length < 2 || ids.length > 8) return null;
-  // Un plat principal (Semaine ou Plat de fête Noël) doit impérativement avoir au moins un accompagnement (légume ou féculent), jamais juste viande + sauce !
-  if ((prefs.mode !== 'noel' || course === 'plat') && !ids.some(isSubstantialSide)) return null;
+  // Un plat principal (Semaine ou Plat de fête) doit impérativement avoir au moins un accompagnement (légume ou féculent), jamais juste viande + sauce !
+  if ((!isFeteMode(prefs.mode) || course === 'plat') && !ids.some(isSubstantialSide)) return null;
   const clean = x => String(x || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim();
   const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(x => cleanStepIds(clean(x), ids).slice(0, 420)).filter(x => x.length >= 5).slice(0, 9);
   if (steps.length < 2) return null;
@@ -535,7 +538,7 @@ function parseRecipes(text, prefs) {
 
 function isSufficientRecipes(recipes, prefs) {
   if (!Array.isArray(recipes) || !recipes.length) return false;
-  if (prefs.mode === 'noel') {
+  if (isFeteMode(prefs.mode)) {
     const courses = new Set(recipes.map(r => r.course));
     return courses.has('entree') && courses.has('plat') && courses.has('dessert');
   }
@@ -569,7 +572,7 @@ async function handler(req, res) {
   const deadline = Date.now() + TOTAL_BUDGET_MS;
   const geminiDeadline = fallbackProvider ? (deadline - FALLBACK_RESERVE_MS) : deadline;
   const geminiReqTimeout = fallbackProvider ? GEMINI_TIMEOUT_WITH_FALLBACK_MS : REQUEST_TIMEOUT_MS;
-  const schema = buildSchema(prefs.mode === 'noel');
+  const schema = buildSchema(isFeteMode(prefs.mode));
 
   const base = {
     systemInstruction: { parts: [{ text: system }] },

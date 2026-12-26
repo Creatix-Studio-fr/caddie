@@ -1,7 +1,7 @@
 {
   "name": "Caddie — Menus & courses au budget",
   "short_name": "Caddie",
-  "description": "Compose tes menus de la semaine selon ton budget, ton matériel et les prix réels de ton magasin.",
+  "description": "Compose tes menus de la semaine ou tes repas de fête selon ton budget, ton matériel et les prix réels de ton magasin.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
