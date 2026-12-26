@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "caddie-tan\\.vercel\\.app" }],
+      "destination": "https://caddie.creatix-studio.fr/:path*",
+      "permanent": true
+    }
+  ],
   "functions": {
     "api/menus.js": {
       "maxDuration": 60
