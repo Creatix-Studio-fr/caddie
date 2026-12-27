@@ -1,9 +1,13 @@
 'use strict';
-/* Serveur IA de Caddie.
-   Gère le mode Semaine (3 paliers de budget : éco / équilibré / gourmet) et le mode Fête (Entrée + Plat + Dessert).
-   Revérifie strictement chaque recette renvoyée par l'IA ; les prix restent calculés côté client. */
+/* Serveur IA international de Caddie.
+   Gère le mode Semaine (3 paliers de budget : éco / équilibré / gourmet) et le mode Fête (Entrée + Plat + Dessert)
+   dans 7 langues (FR, EN, DE, ES, NL, AR, IT) et 12 pays (FR, BE, CH, CA, GB, US, IE, DE, ES, NL, MA, IT).
+   Revérifie strictement chaque recette renvoyée par l'IA ; l'IA n'invente jamais aucun prix et les prix restent calculés indépendamment. */
 const crypto = require('crypto');
 const { INGREDIENTS } = require('../lib/catalogue.js');
+const { LANGUAGES, getCountry, getLang, getStore, countryName } = require('../lib/countries.js');
+const { getIngredientName } = require('../i18n/ingredients.js');
+const { dictOf, fmtUnitNoun } = require('../i18n/ui.js');
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const FALLBACK_MODEL = (process.env.GEMINI_FALLBACK_MODEL || '').trim();
@@ -31,41 +35,48 @@ const IDS = Object.keys(INGREDIENTS);
 
 const WARM_CACHE = new Map();
 const CACHE_TTL_MS = 15 * 60 * 1000;
-const CACHE_MAX = 60;
+const CACHE_MAX = 90;
 
 const EQUIP_LABELS = {
-  plaques: 'plaques de cuisson', four: 'four', micro: 'micro-ondes', airfryer: 'air fryer', cocotte: 'cocotte-minute',
-  robot: 'robot cuiseur (type Cookeo ou Monsieur Cuisine)', mijoteuse: 'mijoteuse', cuiseurriz: 'cuiseur à riz', mixeur: 'mixeur ou blender'
+  plaques: 'stovetop / hob (plaques de cuisson)',
+  four: 'oven (four)',
+  micro: 'microwave (micro-ondes)',
+  airfryer: 'air fryer',
+  cocotte: 'pressure cooker (cocotte-minute)',
+  robot: 'multi-cooker (robot cuiseur)',
+  mijoteuse: 'slow cooker (mijoteuse)',
+  cuiseurriz: 'rice cooker (cuiseur à riz)',
+  mixeur: 'blender / immersion blender (mixeur)'
 };
 const EQUIP_IDS = Object.keys(EQUIP_LABELS);
 const DEFAULT_EQUIP = ['plaques', 'four', 'micro'];
 const MAX_RECIPES = 28;
 const COURSES = ['entree', 'plat', 'dessert'];
 
-const STORES = ['leclerc', 'intermarche', 'auchan', 'carrefour', 'systemeu', 'lidl', 'aldi'];
-const STORE_K = { leclerc: 1, intermarche: 1.04, auchan: 1.06, carrefour: 1.08, systemeu: 1.07, lidl: 0.94, aldi: 0.93 };
+const CURRENCY_SCALE = { EUR: 1, GBP: 0.88, USD: 1.15, CAD: 1.55, CHF: 1.35, MAD: 10.5 };
+
 const TASTE_LABELS = {
-  rapide: 'rapide (25 min max)', eco: 'petit prix', leger: 'léger', confort: 'réconfortant', cremeux: 'crémeux',
-  epice: 'épicé', four: 'gratins et plats au four', pates: 'pâtes', riz: 'riz', pdt: 'pommes de terre', oeufs: 'œufs',
-  poulet: 'poulet', boeuf: 'bœuf', poisson: 'poisson', vegetarien: 'végétarien', legumineuses: 'légumineuses',
-  francais: 'cuisine française', italien: 'cuisine italienne', mexicain: 'cuisine tex-mex', curry: 'curry',
-  mediterraneen: 'cuisine méditerranéenne', festif: 'festif et raffiné',
-  tradition: 'repas de fête classique français', gastro: 'dîner gastronomique et chic', original: 'menu de fête moderne et original',
-  simple: 'repas de fête facile et sans stress', volaille: 'volaille festive (canard, pintade, volaille rôtie)',
-  vianderouge: 'viande noble (bœuf, veau, agneau)', mer: 'produits de la mer (Saint-Jacques, saumon, gambas, poisson noble)',
-  foiegras: 'foie gras et entrées fines', champignons_marrons: 'champignons forestiers et marrons',
-  fromage: 'fromages fondants (brie, chèvre, comté)', chocolat: 'dessert au chocolat intense',
-  fruits: 'dessert aux fruits (poires, fruits rouges, agrumes)', epices_noel: 'dessert aux spéculoos, miel ou pain d’épices'
+  rapide: 'quick (25 min max)', eco: 'low cost / budget-friendly', leger: 'light & fresh', confort: 'comfort food', cremeux: 'creamy',
+  epice: 'spicy / well-spiced', four: 'oven bakes & gratins', pates: 'pasta', riz: 'rice', pdt: 'potatoes', oeufs: 'eggs',
+  poulet: 'chicken', boeuf: 'beef', poisson: 'fish & seafood', vegetarien: 'vegetarian', legumineuses: 'legumes & beans',
+  francais: 'French cuisine', italien: 'Italian cuisine', mexicain: 'Tex-Mex cuisine', curry: 'curry',
+  mediterraneen: 'Mediterranean cuisine', festif: 'festive & refined',
+  tradition: 'classic traditional festive dinner', gastro: 'chic fine-dining gourmet menu', original: 'modern & creative festive menu',
+  simple: 'stress-free make-ahead festive meal', volaille: 'festive poultry (duck, roast poultry)',
+  vianderouge: 'prime red meat (beef, veal, lamb)', mer: 'seafood (scallops, salmon, prawns, noble fish)',
+  foiegras: 'fine starters & foie gras', champignons_marrons: 'wild mushrooms & chestnuts',
+  fromage: 'melting cheeses', chocolat: 'intense chocolate dessert',
+  fruits: 'fruit dessert (pears, berries, citrus)', epices_noel: 'speculoos, honey or warm spiced dessert'
 };
 const AVOID_LABELS = {
-  viande: 'aucune viande', porc: 'pas de porc (ni lardons, jambon, saucisses)', boeuf: 'pas de bœuf', poulet: 'pas de poulet ni volaille',
-  poisson: 'aucun poisson ni fruits de mer', lactose: 'pas de produits laitiers ni beurre', gluten: 'pas de gluten (ni pâtes, semoule, tortillas, pâte feuilletée, pain d’épices)',
-  oeuf: 'pas d’œufs', alcool: 'pas d’alcool (ni vin blanc, ni vin rouge, ni cidre)', foiegras: 'pas de foie gras',
-  crustaces: 'pas de fruits de mer ni crustacés (ni huîtres, Saint-Jacques, crevettes, gambas, crabe, moules, calamars)',
-  noix: 'pas de fruits à coque (ni noix, noisettes, amandes, pistaches, pignons, cajou)',
-  champignons: 'pas de champignons', oignons: 'ni oignons ni ail', poivrons: 'pas de poivrons',
-  tomate: 'pas de tomate (ni coulis, ni tomates concassées)', legumineuses: 'pas de légumineuses (lentilles, pois chiches, haricots)',
-  coco: 'pas de lait de coco', epice: 'pas de plats épicés'
+  viande: 'NO meat at all', porc: 'NO pork (no bacon, lardons, ham, pork sausages)', boeuf: 'NO beef', poulet: 'NO chicken or poultry',
+  poisson: 'NO fish or seafood', lactose: 'NO dairy, milk, cheese, cream, or butter', gluten: 'NO gluten (no wheat pasta, couscous, flour tortillas, puff pastry, bread)',
+  oeuf: 'NO eggs', alcool: 'NO alcohol (no white wine, red wine, or cider)', foiegras: 'NO foie gras',
+  crustaces: 'NO shellfish or crustaceans (no oysters, scallops, shrimp, prawns, crab, mussels, squid)',
+  noix: 'NO tree nuts or peanuts (no walnuts, hazelnuts, almonds, pistachios, pine nuts, cashews, peanut butter)',
+  champignons: 'NO mushrooms', oignons: 'NO onions, shallots, scallions, or garlic', poivrons: 'NO bell peppers',
+  tomate: 'NO tomatoes, tomato sauce, or tomato paste', legumineuses: 'NO legumes (no lentils, chickpeas, beans, hummus)',
+  coco: 'NO coconut milk or coconut', epice: 'NO spicy food'
 };
 const AI_TAGS = ['cremeux', 'leger', 'confort', 'italien', 'francais', 'mexicain', 'curry', 'mediterraneen', 'oeufs', 'legumineuses', 'four', 'epice', 'festif', 'tradition', 'gastro', 'original', 'simple', 'volaille', 'vianderouge', 'mer', 'foiegras', 'champignons_marrons', 'fromage', 'chocolat', 'fruits', 'epices_noel'];
 
@@ -101,6 +112,15 @@ const BASE_PDT = ['pdt', 'pdtgrenaille', 'pommesnoisettes', 'frites', 'pdtpersil
 const NOEL_CASUAL_SKIP = new Set(['surimi', 'merguez', 'painburger', 'frites', 'ramen', 'chipolatas', 'rillettes', 'maquereauxboite', 'sardines', 'cornichons', 'painmie', 'beurrecacahuete']);
 const SEMAINE_NOEL_ONLY = new Set(['foiegras', 'huitres', 'oeufstruite', 'chapondinde', 'pintade', 'sourisagneau', 'boudinblanc', 'painepices', 'crememarrons', 'confitoignon', 'confitfigue', 'blinis', 'cremeanglaise', 'chocolatblanc']);
 
+/* Country-specific uncommon specialty items to deprioritize unless locally priced */
+const COUNTRY_RARE = {
+  US: new Set(['pintade', 'boudinblanc', 'boudinnoir', 'paupiette', 'saucissefumee', 'rillettes', 'flageolets', 'saintnectaire', 'cantal', 'reblochon', 'pdtpersillade', 'oeufstruite']),
+  CA: new Set(['pintade', 'boudinblanc', 'boudinnoir', 'paupiette', 'saucissefumee', 'flageolets', 'saintnectaire', 'cantal']),
+  GB: new Set(['pintade', 'boudinblanc', 'paupiette', 'saucissefumee', 'rillettes', 'flageolets', 'saintnectaire', 'cantal', 'pdtpersillade']),
+  IE: new Set(['pintade', 'boudinblanc', 'paupiette', 'saucissefumee', 'rillettes', 'flageolets', 'saintnectaire', 'cantal', 'pdtpersillade']),
+  MA: new Set(['lardons', 'jambon', 'jamboncru', 'bacon', 'poitrinefumee', 'filetmignon', 'coteporc', 'echineporc', 'rotiporc', 'saucisses', 'chipolatas', 'saucissefumee', 'boudinblanc', 'boudinnoir', 'pancetta', 'rillettes', 'viandehacheeporc', 'chorizo', 'vinblanc', 'vinrouge', 'cidre', 'foiegras', 'reblochon', 'saintnectaire', 'cantal'])
+};
+
 function ingForbidden(id, avoid) {
   const g = INGREDIENTS[id];
   if (!g) return true;
@@ -121,15 +141,23 @@ const isFeteMode = m => m === 'fete' || m === 'noel';
 
 function allowedIngredientIds(p, tier, dealsSet) {
   const isNoel = isFeteMode(p.mode);
+  const countryCfg = getCountry(p.country);
+  const bCfg = countryCfg.budget;
   const perGuest = p.budget / Math.max(1, p.people);
+  const rareSet = COUNTRY_RARE[countryCfg.code] || null;
   const base = IDS.filter(id => !ingForbidden(id, p.avoid));
   const filtered = base.filter(id => {
     const g = INGREDIENTS[id];
+    if (rareSet && rareSet.has(id) && p.prices[id] == null) {
+      // In Morocco, strictly skip pork & cooking alcohol by default unless user explicitly asks in note
+      if (countryCfg.code === 'MA') return false;
+      return false;
+    }
     if (dealsSet && dealsSet.has(id)) return true;
     if (isNoel) {
       if (NOEL_CASUAL_SKIP.has(id)) return false;
-      if (perGuest < 10) return !NOEL_ECO_SKIP.has(id);
-      if (perGuest < 15) return !NOEL_LUXURY_ONLY.has(id);
+      if (perGuest < bCfg.ecoGuest) return !NOEL_ECO_SKIP.has(id);
+      if (perGuest < bCfg.ecoGuest * 1.5) return !NOEL_LUXURY_ONLY.has(id);
       return true;
     }
     if (tier === 'eco') return (g.tier === 'eco' || g.tier === 'std') && !SEMAINE_NOEL_ONLY.has(id);
@@ -146,7 +174,7 @@ function tooMany(ip) {
   list.push(now);
   hits.set(ip, list);
   if (hits.size > 500) hits.clear();
-  return list.length > 8;
+  return list.length > 10;
 }
 
 function cleanPrefs(p) {
@@ -154,14 +182,23 @@ function cleanPrefs(p) {
   const num = (v, min, max, def) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def; };
   const cleanTxt = (v, max) => String(v || '').replace(/<[^>]*>/g, '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
   const mode = isFeteMode(p.mode) ? 'fete' : 'semaine';
+  const countryCfg = getCountry(p.country || 'FR');
+  const langCfg = getLang(p.lang || countryCfg.defaultLang || 'fr');
+  const storeCfg = getStore(countryCfg.code, p.store);
+  const maxBudget = countryCfg.currency === 'MAD' ? 15000 : 3000;
+  const defBudget = mode === 'fete' ? countryCfg.budget.feteDefault : countryCfg.budget.weekDefault;
+  const avoid = (Array.isArray(p.avoid) ? p.avoid : []).filter(x => AVOID_TEST[x]).slice(0, 15);
   return {
     mode,
+    country: countryCfg.code,
+    currency: countryCfg.currency,
+    lang: langCfg.code,
     people: Math.round(num(p.people, 1, 12, mode === 'fete' ? 4 : 2)),
     meals: mode === 'fete' ? 3 : Math.round(num(p.meals, 1, 14, 6)),
-    budget: num(p.budget, 1, 1500, mode === 'fete' ? 75 : 40),
-    store: STORES.includes(p.store) ? p.store : 'leclerc',
+    budget: num(p.budget, 1, maxBudget, defBudget),
+    store: storeCfg.id,
     tastes: (Array.isArray(p.tastes) ? p.tastes : []).filter(x => TASTE_LABELS[x]).slice(0, 12),
-    avoid: (Array.isArray(p.avoid) ? p.avoid : []).filter(x => AVOID_TEST[x]).slice(0, 15),
+    avoid,
     equip: Array.isArray(p.equip) ? [...new Set(p.equip.filter(x => EQUIP_IDS.includes(x)))] : DEFAULT_EQUIP,
     note: cleanTxt(p.note, 280),
     feedback: cleanTxt(p.feedback, 280),
@@ -170,36 +207,52 @@ function cleanPrefs(p) {
   };
 }
 
-function cleanPrices(raw, store) {
+function cleanPrices(raw, countryCode, storeId) {
   const out = {};
   if (!raw || typeof raw !== 'object') return out;
+  const countryCfg = getCountry(countryCode);
+  const storeCfg = getStore(countryCfg.code, storeId);
+  const sc = CURRENCY_SCALE[countryCfg.currency] || 1;
   IDS.forEach(id => {
     const v = Number(raw[id]);
-    const ref = INGREDIENTS[id].price * STORE_K[store];
-    if (Number.isFinite(v) && v >= ref * 0.35 && v <= ref * 3) out[id] = Math.round(v * 100) / 100;
+    if (!Number.isFinite(v) || v <= 0) return;
+    if (countryCfg.hasLocalBaseline) {
+      const ref = INGREDIENTS[id].price * (storeCfg.k || 1);
+      if (v >= ref * 0.28 && v <= ref * 3.5) out[id] = Math.round(v * 100) / 100;
+    } else {
+      const approxRef = INGREDIENTS[id].price * sc;
+      if (v >= Math.min(0.15 * sc, approxRef * 0.15) && v <= Math.max(120 * sc, approxRef * 5.5)) {
+        out[id] = Math.round(v * 100) / 100;
+      }
+    }
   });
   return out;
 }
 
 function budgetTierOf(p) {
+  const b = getCountry(p.country).budget;
   if (isFeteMode(p.mode)) {
     const perGuest = p.budget / Math.max(1, p.people);
-    return perGuest < 10 ? 'eco' : perGuest <= 22 ? 'equilibre' : 'gourmet';
+    return perGuest < b.ecoGuest ? 'eco' : perGuest <= b.eqGuest ? 'equilibre' : 'gourmet';
   }
   const perMeal = p.budget / Math.max(1, p.meals * p.people);
-  return perMeal <= 2.2 ? 'eco' : perMeal <= 4.5 ? 'equilibre' : 'gourmet';
+  return perMeal <= b.ecoMeal ? 'eco' : perMeal <= b.eqMeal ? 'equilibre' : 'gourmet';
 }
 
 function cacheKeyOf(p) {
   const fete = isFeteMode(p.mode);
+  const sc = CURRENCY_SCALE[p.currency] || 1;
   const unit = fete ? (p.budget / Math.max(1, p.people)) : (p.budget / Math.max(1, p.meals * p.people));
-  const step = fete ? 2 : 0.5;
-  const bucket = Math.round(unit / step) * step;
+  const step = (fete ? 2 : 0.5) * sc;
+  const bucket = Math.round((unit / step)) * step;
   return JSON.stringify({
     md: fete ? 'fete' : 'semaine',
+    c: p.country,
+    cur: p.currency,
+    l: p.lang,
     s: p.store,
     m: p.meals,
-    pm: Math.min(40, Math.max(0.5, bucket)),
+    pm: Math.round(bucket * 100) / 100,
     t: [...p.tastes].sort(),
     a: [...p.avoid].sort(),
     e: [...p.equip].sort(),
@@ -224,22 +277,45 @@ function setCached(key, recipes, model) {
 
 function buildPrompt(p) {
   const isNoel = isFeteMode(p.mode);
+  const countryCfg = getCountry(p.country);
+  const storeCfg = getStore(p.country, p.store);
+  const langCfg = LANGUAGES[p.lang] || LANGUAGES.fr;
+  const cur = countryCfg.currency;
+  const cName = countryName(p.country, 'en');
   const tier = budgetTierOf(p);
   p.want = isNoel ? 9 : Math.min(MAX_RECIPES, p.meals * 2);
   const perMeal = Math.round((p.budget / (p.meals * p.people)) * 100) / 100;
   const perGuest = Math.round((p.budget / p.people) * 100) / 100;
 
-  const ratio = id => p.prices[id] / (INGREDIENTS[id].price * STORE_K[p.store]);
+  const sc = CURRENCY_SCALE[cur] || 1;
+  const ratio = id => p.prices[id] / (INGREDIENTS[id].price * sc * (storeCfg.k || 1));
   const live = Object.keys(p.prices).filter(id => !ingForbidden(id, p.avoid));
-  const deals = live.filter(id => ratio(id) <= 0.88).sort((a, b) => ratio(a) - ratio(b)).slice(0, 8);
-  const dear = live.filter(id => ratio(id) >= 1.2).sort((a, b) => ratio(b) - ratio(a)).slice(0, 6);
+  const deals = live.filter(id => ratio(id) <= 0.85).sort((a, b) => ratio(a) - ratio(b)).slice(0, 8);
+  const dear = live.filter(id => ratio(id) >= 1.28).sort((a, b) => ratio(b) - ratio(a)).slice(0, 6);
   const allowedIds = allowedIngredientIds(p, tier, new Set(deals));
 
-  const catalogue = allowedIds.map(id => {
+  // Put locally priced ingredients first so the AI strongly prefers verified local prices!
+  const sortedIds = [...allowedIds].sort((a, b) => {
+    const pa = p.prices[a] != null ? 0 : 1;
+    const pb = p.prices[b] != null ? 0 : 1;
+    return pa - pb;
+  });
+
+  const locName = id => getIngredientName(id, p.lang, INGREDIENTS[id].name);
+
+  const catalogue = sortedIds.map(id => {
     const g = INGREDIENTS[id];
-    const unit = g.unit === 'pc' ? `pc(${g.noun})` : g.unit;
-    const price = p.prices[id] != null ? p.prices[id] : Math.round(g.price * STORE_K[p.store] * 100) / 100;
-    return `${id}|${g.name}|${unit}|${g.pack}=${price}€`;
+    const nounLoc = g.noun ? fmtUnitNoun(p.lang, g.noun, 1) : '';
+    const unit = g.unit === 'pc' ? `pc(${nounLoc || g.noun})` : g.unit;
+    let priceStr;
+    if (p.prices[id] != null) {
+      priceStr = `${p.prices[id]} ${cur}`;
+    } else if (countryCfg.hasLocalBaseline) {
+      priceStr = `${Math.round(g.price * (storeCfg.k || 1) * 100) / 100} ${cur} (est)`;
+    } else {
+      priceStr = 'unpriced';
+    }
+    return `${id}|${locName(id)}|${unit}|${g.pack}=${priceStr}`;
   }).join('\n');
 
   const minGuest = Math.round(perGuest * (tier === 'eco' ? 0.65 : tier === 'gourmet' ? 0.80 : 0.72) * 10) / 10;
@@ -247,62 +323,67 @@ function buildPrompt(p) {
 
   const tierGuidance = tier === 'eco'
     ? (isNoel
-      ? `- MODE FÊTE MALINE (petit budget) : propose un menu de fête chaleureux et bluffant avec des ingrédients abordables (pâte feuilletée, champignons, chèvre, volaille, légumes rôtis, poires, pommes, spéculoos, chocolat noir). Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) en mutualisant les mêmes ingrédients.`
-      : '- MODE PETIT BUDGET / ANTI-INFLATION : réutilise au maximum les mêmes ingrédients de base d’une recette à l’autre (oignons, carottes, poireaux, chou, courges, pâtes, gnocchis, riz, boulgour, lentilles, œufs, tofu, pommes de terre) pour minimiser le nombre de paquets à acheter et éviter tout dépassement.')
+      ? `- SMART FESTIVE BUDGET: compose a warm, crowd-pleasing 3-course festive menu sharing affordable versatile ingredients across courses, aiming for ${minGuest}–${maxGuest} ${cur} PER GUEST (Starter + Main + Dessert).`
+      : `- TIGHT BUDGET / ANTI-INFLATION: reuse the exact same base packs across multiple recipes (onions, carrots, cabbage, squash, pasta, rice, lentils, eggs, potatoes, tofu) to minimize purchased packs and avoid exceeding ${perMeal} ${cur}/meal/person.`)
     : tier === 'gourmet'
       ? (isNoel
-        ? `- MODE GRAND DÎNER DE FÊTE GASTRONOMIQUE (budget généreux) : la personne souhaite un vrai repas de fête raffiné qui exploite son budget ! Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) avec les produits nobles du catalogue (foie gras, Saint-Jacques, saumon fumé, gambas, magret de canard, pintade, souris d’agneau, bœuf noble, cèpes, champignons forestiers, confit de figues, mascarpone, chocolat, fruits rouges) et de belles garnitures + sauces maison.`
-        : `- MODE GOURMET / BUDGET LARGE : la personne a un budget confortable et veut se faire plaisir avec des plats sophistiqués ! NE fais PAS des plats trop bon marché : vise 80 % à 95 % de ${perMeal} €/repas/pers. avec les produits raffinés du catalogue (magret, entrecôte, rumsteck, veau, agneau, filet mignon, dorade, bar, saumon, gambas, Saint-Jacques, burrata, comté, reblochon, halloumi, asperges, pleurotes, shiitake, risotto arborio, noisettes, pignons, vins, herbes fraîches) et des sauces maison.`)
+        ? `- GRAND GOURMET FESTIVE DINNER: the user has a generous budget! Aim for ${minGuest}–${maxGuest} ${cur} PER GUEST (Starter + Main + Dessert) using elevated festive proteins, seafood, cheeses, homemade sauces, and refined sides.`
+        : `- GOURMET / GENEROUS BUDGET: do NOT make ultra-cheap basic dishes! Aim for 80%–95% of ${perMeal} ${cur}/meal/person with refined proteins, fish/seafood, quality cheeses, fresh herbs, and homemade sauces.`)
       : (isNoel
-        ? `- MODE MENU FESTIF ÉQUILIBRÉ : compose un vrai repas de fête gourmand et généreux (soirée entre amis, anniversaire, dîner chic ou réveillon) ! Vise entre ${minGuest} € et ${maxGuest} € PAR PERSONNE (Entrée + Plat + Dessert) — surtout PAS un menu trop basique ! Accorde produits festifs (Saint-Jacques, saumon fumé, foie gras, magret, pintade, filet mignon, dorade, burrata, champignons forestiers, mascarpone, chocolat, fruits) et garnitures soignées.`
-        : `- MODE ÉQUILIBRÉ : vise un coût moyen entre 75 % et 95 % de ${perMeal} €/repas/pers., varié (cuisine française, italienne, asiatique, méditerranéenne, végétarienne…) sans dépasser.`);
+        ? `- BALANCED FESTIVE MENU: compose a generous, celebratory 3-course dinner (dinner party, birthday, celebration) aiming for ${minGuest}–${maxGuest} ${cur} PER GUEST.`
+        : `- BALANCED WEEKLY MENU: aim for 75%–95% of ${perMeal} ${cur}/meal/person with varied, appetizing home cooking.`);
+
+  const pricedRule = !countryCfg.hasLocalBaseline && live.length >= 20
+    ? `- VERIFIED LOCAL PRICES PRIORITY: ${live.length} ingredients in the list have a real verified local price in ${cur} (shown at the top of the list), while others are marked "unpriced". Strongly prioritize ingredients that have a verified ${cur} price (aim for at least 85%–100% priced ingredients in every recipe) so the user's basket total is accurate. NEVER invent or output prices.`
+    : '- NEVER output or invent any prices: prices are calculated independently on the client from verified local data.';
 
   const system = [
     isNoel
-      ? 'Tu es un chef français qui compose des menus de fête (Entrée, Plat, Dessert — pour soirée entre amis, dîner festif, anniversaire ou réveillon) gourmands, faisables à la maison et calés sur le budget. N’ajoute pas « de Noël » dans les noms des plats sauf demande explicite.'
-      : 'Tu es un cuisinier français qui compose des menus simples ou gourmets selon le budget, variés et bien calculés.',
-    'Règles strictes :',
-    '- Tu utilises UNIQUEMENT les ingrédients de la liste fournie, avec leur identifiant exact.',
-    '- RÈGLE CRITIQUE DES QUANTITÉS : chaque qty est STRICTEMENT POUR 1 SEULE PERSONNE (1 portion individuelle), JAMAIS pour toute la tablée ! Exemples pour 1 personne : viande/poisson en plat = 150 à 180 g ; Saint-Jacques/saumon/crevettes en entrée = 70 à 100 g ; foie gras = 50 g ; légumes/accompagnement = 150 à 220 g ; chocolat = 35 à 55 g ; mascarpone/crème = 35 à 65 g/ml ; beurre = 15 à 30 g ; œufs = 0.5 ou 1. Ne dépasse JAMAIS 250 g pour un seul ingrédient.',
-    '- STRUCTURE OBLIGATOIRE D’UN VRAI PLAT COMPLET (Semaine ET Plat de fête) : un plat principal NE DOIT JAMAIS être uniquement une viande ou un poisson + une sauce ! Chaque plat principal DOIT impérativement contenir : (1) l’élément principal (viande, poisson, œufs, fromage, tofu ou légumineuses) + (2) AU MOINS UN accompagnement consistant (féculent et/ou légume : pommes de terre, patate douce, riz, pâtes, gnocchis, polenta, quinoa, marrons, poêlée de légumes, haricots verts, poireaux, carottes, fenouil, champignons, gratin…) + (3) une sauce ou touche aromatique. Exemple interdit : « Bavette sauce au vin blanc et échalotes » seule. Exemple attendu : « Bavette poêlée sauce aux échalotes, écrasé de patate douce et haricots verts ».',
+      ? `You are an expert home-dining chef creating festive 3-course menus (Starter, Main Course, Dessert) tailored to shoppers in ${cName} (${storeCfg.n}, currency: ${cur}). Do not add "Christmas" / "de Noël" to dish titles unless explicitly requested.`
+      : `You are an expert home cook creating varied, budget-smart weekly recipes tailored to shoppers in ${cName} (${storeCfg.n}, currency: ${cur}).`,
+    `MANDATORY OUTPUT LANGUAGE: Write ALL recipe "name", "steps", and "tip" fields 100% in natural, idiomatic ${langCfg.aiName} (ISO code: "${p.lang}"). Never mix another language into "name", "steps", or "tip". (Exception: "photoQuery" MUST always be 2–3 simple English words).`,
+    `LOCAL CULINARY CONTEXT (${cName}): ${countryCfg.culinaryHint}`,
+    'Strict rules:',
+    '- Use ONLY ingredients from the provided list, with their exact "id".',
+    '- CRITICAL QUANTITY RULE: every "qty" is STRICTLY FOR 1 SINGLE PERSON (1 individual serving), NEVER for the whole table! Examples for 1 person: main meat/fish = 150–180 g; starter scallops/salmon/shrimp = 70–100 g; vegetables/side = 150–220 g; chocolate = 35–55 g; cream/mascarpone = 35–65 g/ml; butter = 15–30 g; eggs = 0.5 or 1. NEVER exceed 250 g for a single ingredient.',
+    '- COMPLETE MAIN DISH STRUCTURE (both Weekly meals AND Festive "plat"): a main dish MUST NEVER be just a meat/fish + a sauce! Every main dish MUST include: (1) a main protein/element (meat, fish, eggs, cheese, tofu, or legumes) + (2) AT LEAST ONE substantial side (starch and/or vegetable: potatoes, sweet potato, rice, pasta, gnocchi, polenta, quinoa, couscous, chestnuts, green beans, leeks, carrots, fennel, mushrooms, gratin…) + (3) a sauce or aromatic finish.',
+    '- Each recipe uses 4 to 7 ingredients. Assume basic pantry staples (salt, pepper, cooking oil, sugar, flour, basic dried spices) are already at home — never list them as ingredients.',
     isNoel
-      ? '- Chaque recette de fête est complète, équilibrée et cohérente : 4 à 7 ingrédients (Entrée = base + garniture/croquant ; Plat = protéine + accompagnement consistant + sauce ; Dessert = vrai dessert gourmand équilibré). Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, herbes fraîches, etc. qui sont dans la liste).'
-      : '- Chaque recette a 4 à 7 ingrédients formant un vrai repas complet (jamais juste une viande + une sauce sans accompagnement). Jamais de sel, poivre, huile, sucre, farine ni épices de base : ils sont déjà dans le placard (mais tu peux utiliser beurre, miel, vinblanc, chocolat, etc. qui sont dans la liste).',
-    isNoel
-      ? `- Tu génères EXACTEMENT 9 recettes : 3 entrées ("course":"entree"), 3 plats principaux de fête ("course":"plat") et 3 desserts festifs ("course":"dessert"), TOUTES avec des quantités POUR 1 SEULE PERSONNE. Repères de coût pour 1 personne : Entrée ~${Math.round(perGuest * 0.25 * 10) / 10} €, Plat ~${Math.round(perGuest * 0.50 * 10) / 10} €, Dessert ~${Math.round(perGuest * 0.20 * 10) / 10} €. Réutilise les bases communes (beurre, crème, échalotes, vin blanc, herbes) entre les services.`
-      : '- Recettes réalisables en 15 à 60 minutes, avec un nom de plat clair en français. Les recettes sont toutes différentes, avec au plus deux plats ayant la même base (pâtes, riz ou pommes de terre).',
-    '- Tu n’utilises QUE le matériel de cuisine disponible indiqué par la personne, jamais un autre appareil.',
-    '- Chaque recette a 5 à 7 étapes détaillées et pédagogiques (1 à 2 phrases claires par étape, 15 à 45 mots) : précise les découpes, la puissance du feu ou la température du four (°C), les durées exactes, les repères visuels de cuisson (doré, fondant, nappé) et l’assaisonnement. Cite les ingrédients par leur nom, sans identifiant.',
-    '- Ajoute un champ « tip » (1 phrase concrète, 25 mots max : astuce de chef, préparation à l’avance ou idée de dressage) et un champ « photoQuery » : EXACTEMENT 2 à 3 mots simples en ANGLAIS décrivant UNIQUEMENT l’élément principal du plat fini (ex. "baked salmon", "roast duck breast", "seared scallops", "chocolate lava cake", "poached pear", "mushroom risotto", "foie gras toast", "veal stew" — JAMAIS plus de 3 mots).',
-    '- « prep » = minutes de préparation, « cook » = minutes de cuisson. « equipment » liste uniquement les identifiants du matériel utilisé.',
-    '- Tu respectes strictement les aliments à éviter et les éventuelles consignes libres de la personne (tout en restant dans le catalogue fourni et le matériel disponible).',
+      ? `- Generate EXACTLY 9 recipes: 3 starters ("course":"entree"), 3 festive main courses ("course":"plat"), and 3 festive desserts ("course":"dessert"), ALL with quantities FOR 1 SINGLE PERSON. Target per-person split: Starter ~${Math.round(perGuest * 0.25 * 10) / 10} ${cur}, Main ~${Math.round(perGuest * 0.50 * 10) / 10} ${cur}, Dessert ~${Math.round(perGuest * 0.20 * 10) / 10} ${cur}.`
+      : `- Recipes doable in 15 to 60 minutes, all distinct, with at most two dishes sharing the same starch base (pasta, rice, or potatoes).`,
+    '- Use ONLY the kitchen equipment available to the user.',
+    `- Each recipe has 5 to 7 clear, detailed cooking steps in ${langCfg.aiName} (1–2 sentences per step, 15–45 words): specify cuts, heat level or oven temperature, exact minutes, visual doneness cues, and seasoning. Refer to ingredients by their ${langCfg.aiName} name, NEVER by internal id.`,
+    `- Include "tip" (1 concise chef tip in ${langCfg.aiName}, max 25 words) and "photoQuery": EXACTLY 2 to 3 simple ENGLISH words describing ONLY the finished dish (e.g. "baked salmon", "roast duck breast", "seared scallops", "chocolate lava cake", "mushroom risotto").`,
+    '- "prep" = prep minutes, "cook" = cook minutes. "equipment" lists only the used equipment IDs.',
+    '- Strictly respect all excluded foods and any user free-text note.',
     tierGuidance,
-    live.length ? '- Les prix des paquets sont des prix réels relevés récemment pour l’enseigne choisie : fie-toi à eux.' : '- Les prix des paquets sont des estimations.',
+    pricedRule,
     isNoel
-      ? '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","course":"entree|plat|dessert","prep":15,"cook":20,"equipment":["four"],"tags":["festif"],"tip":"...","photoQuery":"...","ingredients":[{"id":"...","qty":80}],"steps":["..."]}]}, sans aucun texte autour.'
-      : '- Tu réponds uniquement par un JSON {"recipes":[{"name":"...","prep":10,"cook":20,"equipment":["plaques"],"tags":["..."],"tip":"...","photoQuery":"...","ingredients":[{"id":"...","qty":100}],"steps":["..."]}]}, sans aucun texte autour.',
-    `- Tags possibles : ${AI_TAGS.join(', ')}.`
+      ? '- Respond ONLY with valid JSON: {"recipes":[{"name":"...","course":"entree|plat|dessert","prep":15,"cook":20,"equipment":["four"],"tags":["festif"],"tip":"...","photoQuery":"...","ingredients":[{"id":"...","qty":80}],"steps":["..."]}]}'
+      : '- Respond ONLY with valid JSON: {"recipes":[{"name":"...","prep":10,"cook":20,"equipment":["plaques"],"tags":["..."],"tip":"...","photoQuery":"...","ingredients":[{"id":"...","qty":100}],"steps":["..."]}]}',
+    `- Allowed tags: ${AI_TAGS.join(', ')}.`
   ].join('\n');
 
   const user = [
+    `Output language: ${langCfg.aiName} (${p.lang}). Country: ${cName} (${p.country}), Store: ${storeCfg.n}, Currency: ${cur}.`,
     isNoel
-      ? 'Compose un choix de menu de fête (quantités STRICTEMENT POUR 1 SEULE PERSONNE par recette) : EXACTEMENT 3 entrées (course="entree"), 3 plats de fête (course="plat") et 3 desserts festifs (course="dessert"), soit 9 recettes différentes au total.'
-      : `Compose exactement ${p.want} recettes différentes (le double des ${p.meals} repas demandés), avec les quantités POUR 1 SEULE PERSONNE.`,
-    `Matériel disponible : ${p.equip.length ? p.equip.map(e => `${e} (${EQUIP_LABELS[e]})`).join(', ') : 'aucun appareil de cuisson, uniquement des préparations froides'}.`,
+      ? 'Compose a 3-course festive menu selection (quantities STRICTLY FOR 1 SINGLE PERSON): EXACTLY 3 starters (course="entree"), 3 mains (course="plat"), and 3 desserts (course="dessert") = 9 distinct recipes.'
+      : `Compose exactly ${p.want} distinct recipes (twice the ${p.meals} requested meals), with quantities FOR 1 SINGLE PERSON.`,
+    `Available kitchen equipment: ${p.equip.length ? p.equip.map(e => `${e} (${EQUIP_LABELS[e]})`).join(', ') : 'no cooking appliance, cold no-cook dishes only'}.`,
     isNoel
-      ? `Objectif de coût par personne (Entrée + Plat + Dessert réunis) : entre ${minGuest} € et ${maxGuest} € par convive (niveau ${tier}).`
-      : `Objectif de coût : environ ${perMeal} € par personne et par repas (niveau ${tier}).`,
-    p.tastes.length ? `Envies : ${p.tastes.map(t => TASTE_LABELS[t]).join(', ')}.` : 'Envies : aucune préférence, varie les plaisirs.',
-    p.avoid.length ? `À éviter absolument : ${p.avoid.map(a => AVOID_LABELS[a]).join(' ; ')}.` : 'À éviter : rien.',
-    p.note ? `Note libre / consigne particulière de la personne : ${p.note}.` : '',
-    p.feedback ? `RETOUR SUR LA PROPOSITION PRÉCÉDENTE (la personne a demandé à recomposer — corrige impérativement cela) : ${p.feedback}.` : '',
-    p.avoidNames.length ? `Recettes déjà proposées à NE PAS répéter : ${p.avoidNames.join(' ; ')}.` : '',
-    deals.length ? `Bons plans du moment : ${deals.map(id => INGREDIENTS[id].name + ' (' + id + ')').join(', ')}.` : '',
-    dear.length ? `Plus chers que d'habitude : ${dear.map(id => INGREDIENTS[id].name + ' (' + id + ')').join(', ')}.` : '',
+      ? `Target cost per guest (Starter + Main + Dessert combined): between ${minGuest} ${cur} and ${maxGuest} ${cur} per guest (tier: ${tier}).`
+      : `Target cost: around ${perMeal} ${cur} per person per meal (tier: ${tier}).`,
+    p.tastes.length ? `Cravings / preferences: ${p.tastes.map(t => TASTE_LABELS[t]).join(', ')}.` : 'Cravings: open to variety.',
+    p.avoid.length ? `STRICTLY EXCLUDE: ${p.avoid.map(a => AVOID_LABELS[a]).join(' ; ')}.` : 'Exclusions: none.',
+    p.note ? `User free-text note: ${p.note}.` : '',
+    p.feedback ? `USER FEEDBACK ON PREVIOUS PROPOSAL (must address this): ${p.feedback}.` : '',
+    p.avoidNames.length ? `Previously shown dishes — DO NOT repeat: ${p.avoidNames.join(' ; ')}.` : '',
+    deals.length ? `Current local good-value items: ${deals.map(id => `${locName(id)} (${id})`).join(', ')}.` : '',
+    dear.length ? `Currently pricier items: ${dear.map(id => `${locName(id)} (${id})`).join(', ')}.` : '',
     '',
-    'Ingrédients autorisés (id|nom|unité|paquet=prix) :',
+    `Allowed ingredients (id|localized_name|unit|pack_size=local_pack_price_in_${cur}) :`,
     catalogue
-  ].join('\n');
+  ].filter(Boolean).join('\n');
   return { system, user, tier };
 }
 
@@ -460,10 +541,10 @@ function isSubstantialSide(id) {
   return false;
 }
 
-function cleanStepIds(text, ids) {
+function cleanStepIds(text, ids, lang) {
   let out = text;
   for (const id of ids) {
-    const label = INGREDIENTS[id].name.toLowerCase();
+    const label = getIngredientName(id, lang, INGREDIENTS[id].name).toLowerCase();
     const firstWord = label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s'-]+/)[0];
     if (id.length >= 6 && id !== firstWord && out.includes(id)) {
       out = out.replace(new RegExp(`\\b${id}\\b`, 'g'), label);
@@ -474,8 +555,8 @@ function cleanStepIds(text, ids) {
 
 function convert(raw, prefs) {
   if (!raw || typeof raw !== 'object') return null;
-  const name = String(raw.name || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim().slice(0, 80);
-  if (name.length < 3 || !Array.isArray(raw.ingredients)) return null;
+  const name = String(raw.name || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim().slice(0, 90);
+  if (name.length < 2 || !Array.isArray(raw.ingredients)) return null;
   const course = isFeteMode(prefs.mode) ? (COURSES.includes(raw.course) ? raw.course : null) : null;
   if (isFeteMode(prefs.mode) && !course) return null;
   const i = {};
@@ -485,7 +566,6 @@ function convert(raw, prefs) {
     if (!g || !Number.isFinite(qty) || qty <= 0) return null;
     const max = g.unit === 'pc' ? (g.pack >= 10 ? 12 : 4) : 450;
     if (qty > max) return null;
-    // Garde-fou portions réalistes en mode Noël (évite les 50 g de bavette en plat principal !)
     if (course === 'plat' && (g.d === 'viande' || g.d === 'poisson') && g.unit === 'g' && !GARNISH_PROTEINS.has(it.id) && qty < 130) {
       qty = 150;
     } else if (course === 'entree' && it.id === 'foiegras' && qty < 45) {
@@ -497,12 +577,11 @@ function convert(raw, prefs) {
   }
   const ids = Object.keys(i);
   if (ids.length < 2 || ids.length > 8) return null;
-  // Un plat principal (Semaine ou Plat de fête) doit impérativement avoir au moins un accompagnement (légume ou féculent), jamais juste viande + sauce !
   if ((!isFeteMode(prefs.mode) || course === 'plat') && !ids.some(isSubstantialSide)) return null;
   const clean = x => String(x || '').replace(/<[^>]*>/g, '').replace(/[<>]/g, '').trim();
-  const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(x => cleanStepIds(clean(x), ids).slice(0, 420)).filter(x => x.length >= 5).slice(0, 9);
+  const steps = (Array.isArray(raw.steps) ? raw.steps : []).map(x => cleanStepIds(clean(x), ids, prefs.lang).slice(0, 460)).filter(x => x.length >= 4).slice(0, 9);
   if (steps.length < 2) return null;
-  const tip = clean(raw.tip || '').slice(0, 240);
+  const tip = clean(raw.tip || '').slice(0, 260);
   const pq = clean(raw.photoQuery || '').replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
   const equipment = [...new Set((Array.isArray(raw.equipment) ? raw.equipment : []).map(String))];
   if (equipment.some(e => !EQUIP_IDS.includes(e) || !prefs.equip.includes(e))) return null;
@@ -513,18 +592,18 @@ function convert(raw, prefs) {
   const prepOut = hasPC ? Math.min(prep, total) : Math.min(10, total);
   const metas = ids.map(id => INGREDIENTS[id]);
   const r = {
-    n: name, t: total, p: prepOut, s: steps, eq: equipment,
+    n: name, t: total, p: prepOut, s: steps, eq: equipment, lang: prefs.lang,
     d: metas.some(m => m.d === 'viande') ? 'viande' : metas.some(m => m.d === 'poisson') ? 'poisson' : 'vegetarien',
     b: ids.some(x => BASE_PATES.includes(x)) ? 'pates' : ids.some(x => BASE_RIZ.includes(x)) ? 'riz' : ids.some(x => BASE_PDT.includes(x)) ? 'pdt' : 'autre',
     c: [...new Set(metas.flatMap(m => m.c))],
     g: [...new Set([...metas.flatMap(m => m.t), ...(Array.isArray(raw.tags) ? raw.tags : []).filter(x => AI_TAGS.includes(x))])],
     i, ids
   };
-  if (tip.length >= 6) r.tip = tip;
+  if (tip.length >= 5) r.tip = tip;
   if (pq.length >= 3) r.pq = pq;
   if (course) { r.course = course; r.noel = true; }
   if (prefs.avoid.some(a => AVOID_TEST[a](r))) return null;
-  const id = 'ia-' + crypto.createHash('sha1').update((course || '') + name + JSON.stringify(i)).digest('hex').slice(0, 10);
+  const id = 'ia-' + crypto.createHash('sha1').update((prefs.lang || 'fr') + (course || '') + name + JSON.stringify(i)).digest('hex').slice(0, 10);
   delete r.ids;
   return { id, ...r };
 }
@@ -557,14 +636,14 @@ async function handler(req, res) {
   let body = req.body;
   try { if (typeof body === 'string') body = JSON.parse(body); } catch (e) { return res.status(400).json({ error: 'json' }); }
   const prefs = cleanPrefs(body && body.prefs);
-  prefs.prices = cleanPrices(body && body.prices, prefs.store);
+  prefs.prices = cleanPrices(body && body.prices, prefs.country, prefs.store);
   const wantsFresh = !!(body && body.fresh) || !!prefs.feedback || !!prefs.avoidNames.length;
   const ckey = cacheKeyOf(prefs);
 
   if (!wantsFresh) {
     const cached = getCached(ckey);
     if (cached && cached.recipes.length) {
-      return res.status(200).json({ recipes: cached.recipes, model: cached.model, tier: budgetTierOf(prefs), cached: true });
+      return res.status(200).json({ recipes: cached.recipes, model: cached.model, tier: budgetTierOf(prefs), lang: prefs.lang, country: prefs.country, cached: true });
     }
   }
 
@@ -610,7 +689,6 @@ async function handler(req, res) {
       }
     }
 
-    // Secours automatique Groq / Grok si Gemini échoue OU renvoie trop peu de recettes valides
     if (!isSufficientRecipes(recipes, prefs) && fallbackProvider && (deadline - Date.now()) >= MIN_ATTEMPT_MS) {
       console.warn('Switching to fallback AI provider', JSON.stringify({
         provider: fallbackProvider.kind, model: fallbackProvider.model,
@@ -645,11 +723,11 @@ async function handler(req, res) {
       return res.status(502).json({ error: status === 503 ? 'service_indisponible' : 'ia_indisponible' });
     }
     setCached(ckey, recipes, usedModel);
-    return res.status(200).json({ recipes, model: usedModel, tier });
+    return res.status(200).json({ recipes, model: usedModel, tier, lang: prefs.lang, country: prefs.country });
   } catch (e) {
     console.error('Erreur IA inattendue', JSON.stringify({ name: e && e.name, message: String(e && e.message || 'Erreur inconnue').slice(0, 500) }));
     return res.status(502).json({ error: 'ia_indisponible' });
   }
 }
-handler._internal = { allowedIngredientIds, buildPrompt, buildSchema, convert, parseRecipes, isSufficientRecipes, getFallbackProvider, AVOID_TEST, IDS, cleanPrefs };
+handler._internal = { allowedIngredientIds, buildPrompt, buildSchema, convert, parseRecipes, isSufficientRecipes, getFallbackProvider, AVOID_TEST, IDS, cleanPrefs, cleanPrices, budgetTierOf, cacheKeyOf };
 module.exports = handler;
