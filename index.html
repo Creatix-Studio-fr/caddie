@@ -891,6 +891,7 @@ details.rdet>.rd{padding:4px 20px 20px}
 <script src="/i18n/ingredients.js"></script>
 <script src="/i18n/recipes.js"></script>
 <script>
+if(typeof location!=='undefined'&&location.hostname==='caddie-tan.vercel.app'){location.replace('https://caddie.creatix-studio.fr'+(location.pathname||'/')+(location.search||'')+(location.hash||''));}
 /*LOGIC*/
 /* ---------- Catalogue (294 ingrédients : éco, quotidien, gourmet et fêtes) ----------
    Format RAW : [nom FR, rayon, unité, taille paquet, référence France E.Leclerc 2026 EUR, nom unité FR si pc] */
@@ -2178,7 +2179,11 @@ function applyLanguageChange(newLang){
   if(S.prefs.lang===lo.code) return;
   haptic(8);
   S.prefs.lang=lo.code;
-  // Si un menu IA d'une autre langue était sélectionné, on invalide la signature pour que la prochaine génération soit dans la nouvelle langue
+  noelCardTitle='';
+  // Si des recettes IA générées dans une autre langue sont affichées, basculer immédiatement sur un menu 100 % traduit dans la nouvelle langue
+  if(S.sel.some(id=>REC_BY[id]&&REC_BY[id].ai&&REC_BY[id].lang&&REC_BY[id].lang!==lo.code)){
+    generate();
+  }
   save();
   syncLocaleDOM();
   renderTopBar();
@@ -3006,8 +3011,14 @@ async function getMenus(){
           S.pool=[...S.sel,...ids.filter(id=>!S.sel.includes(id)),...localFallback.filter(r=>!S.sel.includes(r.id)).map(r=>r.id)];
         }else{
           const meals=S.prefs.meals;
-          const picked=ids.length>meals?chooseSet(candAI,meals):ids.slice();
-          const rest=sample(activePool().filter(r=>!excluded(r)&&!picked.includes(r.id)),Math.max(0,meals-picked.length)).map(r=>r.id);
+          const localFallback=activePool().filter(r=>!excluded(r)&&!ids.includes(r.id));
+          let picked=ids.length>meals?chooseSet(candAI,meals):ids.slice();
+          const bAI=basket(picked,S.prefs.people);
+          if(bAI.pricedCount>0&&bAI.total>S.prefs.budget*1.05&&localFallback.length){
+            const mixed=chooseSet([...candAI,...localFallback],meals);
+            if(mixed.length===meals&&evalSelection(mixed.map(id=>REC_BY[id]),S.prefs,budgetTier())<evalSelection(picked.map(id=>REC_BY[id]),S.prefs,budgetTier())) picked=mixed;
+          }
+          const rest=sample(localFallback.filter(r=>!picked.includes(r.id)),Math.max(0,meals-picked.length)).map(r=>r.id);
           S.sel=[...picked,...rest];
           const spare=ids.filter(id=>!S.sel.includes(id));
           const topUp=sample(activePool().filter(r=>!excluded(r)&&!S.sel.includes(r.id)&&!spare.includes(r.id)),Math.max(0,meals-spare.length)).map(r=>r.id);
