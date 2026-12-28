@@ -1865,9 +1865,9 @@ async function resolveIpCountryFallback(){
     }
     let seen='';
     try{seen=sessionStorage.getItem('caddie-geopop-v1')||'';}catch(_){}
-    if(switched||!seen){
+    if((switched||!seen)&&S.prefs.country===detected){
       try{sessionStorage.setItem('caddie-geopop-v1',detected);}catch(_){}
-      showGeoPopup(S.prefs.country);
+      showGeoPopup(detected);
     }
   });
   // Mesure fidèle de la durée de lecture active sur Umami (uniquement si l'utilisateur interagit et garde l'onglet visible)
