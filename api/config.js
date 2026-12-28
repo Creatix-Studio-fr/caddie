@@ -6,7 +6,7 @@ module.exports = function handler(req, res) {
   const h = (req && req.headers) || {};
   const umamiId = (process.env.UMAMI_WEBSITE_ID || '').trim();
   const umamiSrc = (process.env.UMAMI_SCRIPT_URL || 'https://cloud.umami.is/script.js').trim();
-  const rawCountry = String(h['x-vercel-ip-country'] || h['cf-ipcountry'] || '').trim().toUpperCase();
+  const rawCountry = String(h['x-vercel-ip-country'] || h['cf-ipcountry'] || h['x-country-code'] || '').trim().toUpperCase();
   const ipCountry = /^[A-Z]{2}$/.test(rawCountry) && rawCountry !== 'XX' && rawCountry !== 'T1' ? rawCountry : '';
   let ipCity = '';
   const rawCity = String(h['x-vercel-ip-city'] || '').trim();

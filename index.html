@@ -103,7 +103,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
 body{
-  margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);
+  margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);
   font:16.5px/1.5 var(--f-body);font-variant-numeric:tabular-nums;
   padding-top:max(12px,env(safe-area-inset-top,0px));
   padding-bottom:max(24px,env(safe-area-inset-bottom,0px));
@@ -393,7 +393,7 @@ button{cursor:pointer;touch-action:manipulation;user-select:none}
 .loc-ctry[aria-pressed="true"] .c-cur{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .loc-units{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
-/* Badges visuels des 4 états de prix (Relevé · Moyen · Estimé · Indisponible) */
+/* Badges visuels des 5 états de prix (Relevé · Moyen · Estimé · Saisi · Indisponible) */
 .pbadge{
   display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;
   padding:2px 8px;border-radius:999px;width:max-content;justify-self:end;line-height:1.35;
@@ -401,8 +401,41 @@ button{cursor:pointer;touch-action:manipulation;user-select:none}
 .pbadge.p-live{background:var(--soft);color:var(--brand)}
 .pbadge.p-avg{background:var(--avg-bg);color:var(--avg-ink)}
 .pbadge.p-est{background:var(--gold-soft);color:var(--gold-ink)}
+.pbadge.p-user{background:var(--soft);color:var(--ink);border:1px solid var(--brand)}
 .pbadge.p-na{background:var(--surface-2);color:var(--muted);border:1px dashed var(--line-strong)}
+.pbadge-btn{
+  display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;
+  padding:3px 9px;border-radius:999px;border:1.5px solid var(--brand);
+  background:var(--soft);color:var(--brand);justify-self:end;line-height:1.3;
+  transition:transform .16s var(--spring),background-color .2s,color .2s;
+}
+.pbadge-btn:hover{background:var(--brand);color:var(--brand-ink)}
+.pbadge-btn:active{transform:scale(.94)}
+.pbadge-edit{
+  border:0;background:none;color:var(--brand);font-size:11.5px;font-weight:700;
+  padding:1px 4px;text-decoration:underline;text-underline-offset:2px;justify-self:end;
+}
+:root[dir="rtl"] .pbadge-btn,:root[dir="rtl"] .pbadge-edit{justify-self:start}
 .unit-sub{font-size:11.5px;color:var(--muted);display:block}
+.src-sub{font-size:11.5px;color:var(--muted);display:block;opacity:.88;margin-top:1px}
+.cov-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.cov-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--brand)}
+.cov-pill.partial{background:var(--gold-soft);color:var(--gold-ink)}
+.meter.partial>span{background:linear-gradient(90deg,var(--gold),#E8B954)}
+.warn-note{color:var(--gold-ink);font-weight:600;font-size:13.5px;line-height:1.4}
+.mp-link{margin-top:6px;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--gold);background:var(--gold-soft);color:var(--gold-ink);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;transition:transform .16s var(--spring),filter .2s}
+.mp-link:hover{filter:brightness(.97)}
+.mp-link:active{transform:scale(.95)}
+.mp-list{display:grid;gap:10px;margin-top:4px}
+.mp-item{display:grid;gap:7px;background:var(--bg);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.mp-item.focus{border-color:var(--brand)}
+.mp-item-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mp-item-top b{font-size:15.5px;font-weight:700}
+.mp-item-top small{font-size:12.5px;color:var(--muted)}
+.mp-inp-row{display:flex;align-items:center;gap:8px}
+.mp-inp-row input{flex:1;min-width:0;height:44px;border:1.5px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:700 16px var(--f-body);padding:0 12px;direction:ltr}
+.mp-inp-row input:focus{outline:0;border-color:var(--brand)}
+.mp-cur{font:700 14.5px var(--f-head);color:var(--muted);flex:none}
 
 .compat-bar{margin-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 16px}
 .compat{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;color:var(--muted)}
@@ -697,9 +730,9 @@ details.rdet>.rd{padding:4px 20px 20px}
 .intro .sub{margin-bottom:18px}
 .trust{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .trust span{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--brand);background:var(--soft);padding:5px 12px;border-radius:999px}
-.intro .bar{position:static;margin-top:0;background:none;padding-block:4px 10px;flex-wrap:wrap}
-.intro-quick{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:22px}
-.btn-quick{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--brand) 38%,var(--line));background:var(--surface);color:var(--ink);font-weight:600;font-size:14.5px;box-shadow:var(--shadow);transition:transform .18s var(--spring),border-color .2s,background-color .2s}
+.intro .bar{position:static;margin-top:0;background:none;padding-block:2px 10px;flex-wrap:wrap}
+.intro-quick{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:16px}
+.btn-quick{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--line-strong);border-color:color-mix(in srgb,var(--brand) 38%,var(--line));background:var(--surface);color:var(--ink);font-weight:600;font-size:14.5px;box-shadow:var(--shadow);transition:transform .18s var(--spring),border-color .2s,background-color .2s}
 .btn-quick:hover{border-color:var(--brand);background:var(--soft);color:var(--brand)}
 .btn-quick:active{transform:scale(.97)}
 .btn-quick .qbolt{color:var(--gold);font-size:15px;line-height:1}
@@ -712,7 +745,7 @@ details.rdet>.rd{padding:4px 20px 20px}
 .floaters b{font:700 17.5px var(--f-head);line-height:1.2}
 .floaters .fprice{font-size:14px;color:var(--muted)}
 
-#geopop{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-18px) scale(.96);width:min(460px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--brand) 42%,var(--line));border-radius:18px;padding:11px 13px 14px;box-shadow:var(--shadow-lg);z-index:65;opacity:0;pointer-events:none;overflow:hidden;transition:opacity .26s var(--ease-out),transform .32s var(--spring)}
+#geopop{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(18px) scale(.96);width:min(460px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1.5px solid var(--line-strong);border-color:color-mix(in srgb,var(--brand) 42%,var(--line));border-radius:18px;padding:11px 13px 14px;box-shadow:var(--shadow-lg);z-index:65;opacity:0;pointer-events:none;overflow:hidden;transition:opacity .26s var(--ease-out),transform .32s var(--spring)}
 #geopop.on{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0) scale(1)}
 .geopop-row{display:flex;align-items:center;gap:10px}
 .geopop-ico{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center}
@@ -818,18 +851,18 @@ details.rdet>.rd{padding:4px 20px 20px}
   .sub{font-size:15px;margin-bottom:16px}
   .body{margin-bottom:16px}
 
-  .intro-head{margin-bottom:14px}
-  .intro .q{font-size:clamp(30px,8.8vw,40px);margin-bottom:8px}
-  .intro .sub{margin-bottom:12px;font-size:14.5px}
-  .mode-switch{gap:9px;margin-bottom:14px}
-  .mode-card{padding:13px 13px;border-radius:18px}
-  .mode-card b{font-size:16px}
-  .mode-card small{font-size:12.5px}
-  .trust{gap:6px;margin-bottom:12px}
-  .trust span{font-size:12px;padding:4px 10px}
+  .intro-head{margin-bottom:10px}
+  .intro .q{font-size:clamp(27px,8vw,38px);margin-bottom:6px}
+  .intro .sub{margin-bottom:10px;font-size:14px;line-height:1.42}
+  .mode-switch{gap:8px;margin-bottom:10px}
+  .mode-card{padding:11px 12px;border-radius:16px}
+  .mode-card b{font-size:15.5px}
+  .mode-card small{font-size:12px;line-height:1.3}
+  .trust{gap:6px;margin-bottom:14px}
+  .trust span{font-size:11.8px;padding:4px 10px}
   .intro .bar{margin-top:0;margin-inline:0;padding:2px 0 8px;background:none;backdrop-filter:none;border-top:0}
-  .intro-quick{align-items:stretch;margin-bottom:16px}
-  .btn-quick{width:100%;min-height:44px;font-size:13.8px}
+  .intro-quick{align-items:stretch;margin-bottom:12px}
+  .btn-quick{width:100%;min-height:46px;font-size:14px}
   .intro-quick small{text-align:center}
   .floaters{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-14px;padding:4px 14px 10px;scrollbar-width:none;-ms-overflow-style:none}
   .floaters::-webkit-scrollbar{display:none}
@@ -897,10 +930,15 @@ details.rdet>.rd{padding:4px 20px 20px}
   details.rdet>summary{padding:14px 15px} details.rdet>.rd{padding:2px 15px 16px}
 }
 @media (max-width:380px){
-  .mode-switch,.loc-countries{grid-template-columns:1fr}
+  .loc-countries{grid-template-columns:1fr}
+  .mode-card{padding:10px 10px}
+  .mode-card .m-top{flex-wrap:wrap;gap:4px}
   .bar .btn{font-size:14.5px;padding:0 12px}
   .rm-foot{flex-direction:column}
   .rm-foot .btn{width:100%}
+}
+@media (max-width:330px){
+  .mode-switch{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -1505,23 +1543,43 @@ function applyPhotoResult(img,res){
   };
   loader.src=res.url;
 }
+function isSlowConnection(){
+  const c=typeof navigator!=='undefined'&&(navigator.connection||navigator.mozConnection||navigator.webkitConnection);
+  return Boolean(c&&(c.saveData||/2g/i.test(c.effectiveType||'')));
+}
+function fetchPhotoForImg(img){
+  if(!img||img._pqDone||photoApiDisabled||hidePhotos||isSlowConnection()) return;
+  const q=(img.dataset.pq||'').trim();
+  if(!q) return;
+  img._pqDone=true;
+  const k=q.toLowerCase();
+  if(PHOTO_MEM[k]){applyPhotoResult(img,PHOTO_MEM[k]); return;}
+  fetch('/api/photo?q='+encodeURIComponent(q)).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d) return;
+    if(d.configured===false){photoApiDisabled=true; return;}
+    if(d.url){PHOTO_MEM[k]=d; savePhotoMem(); applyPhotoResult(img,d);}
+  }).catch(()=>{});
+}
+let photoIO=null;
 function hydratePhotos(root){
-  if(photoApiDisabled||hidePhotos||!root) return;
-  const imgs=[...root.querySelectorAll('img[data-pq]')].filter(img=>!img.closest('.drawer'));
-  let budget=6;
-  imgs.forEach(img=>{
-    const q=(img.dataset.pq||'').trim();
-    if(!q) return;
-    const k=q.toLowerCase();
-    if(PHOTO_MEM[k]){applyPhotoResult(img,PHOTO_MEM[k]); return;}
-    if(budget<=0) return;
-    budget--;
-    fetch('/api/photo?q='+encodeURIComponent(q)).then(r=>r.ok?r.json():null).then(d=>{
-      if(!d) return;
-      if(d.configured===false){photoApiDisabled=true; return;}
-      if(d.url){PHOTO_MEM[k]=d; savePhotoMem(); applyPhotoResult(img,d);}
-    }).catch(()=>{});
-  });
+  if(photoApiDisabled||hidePhotos||!root||isSlowConnection()) return;
+  const imgs=[...root.querySelectorAll('img[data-pq]')].filter(img=>!img._pqDone&&!img.closest('.drawer:not(.open)'));
+  if(!imgs.length) return;
+  if(typeof IntersectionObserver==='function'){
+    if(!photoIO){
+      photoIO=new IntersectionObserver(entries=>{
+        entries.forEach(en=>{
+          if(en.isIntersecting){
+            photoIO.unobserve(en.target);
+            fetchPhotoForImg(en.target);
+          }
+        });
+      },{rootMargin:'140px 0px'});
+    }
+    imgs.slice(0,14).forEach(img=>photoIO.observe(img));
+    return;
+  }
+  imgs.slice(0,4).forEach(fetchPhotoForImg);
 }
 function dishPhotoInfo(r){
   const pick=(f,exact=true)=>({src:DISH_BASE+f+'.webp',exact});
@@ -1602,7 +1660,7 @@ function dishPhotoInfo(r){
 }
 function dishImgAttr(r,allowApi=true){
   const info=dishPhotoInfo(r);
-  return `src="${info.src}"${allowApi&&r?` data-pq="${photoQueryOf(r).replace(/"/g,'')}"`:''}`;
+  return `src="${info.src}" decoding="async" fetchpriority="low"${allowApi&&r?` data-pq="${photoQueryOf(r).replace(/"/g,'')}"`:''}`;
 }
 
 /* ---------- Structure des groupes de goûts, exclusions et rayons ---------- */
@@ -1653,9 +1711,13 @@ const initDetected=CADDIE_COUNTRIES.detectInitialLocale((typeof navigator!=='und
 const initCtry=CADDIE_COUNTRIES.getCountry(initDetected.country);
 const defaults={
   lang:initDetected.lang,
+  langManual:false,
   country:initCtry.code,
   countryManual:false,
   units:initCtry.defaultUnits||'metric',
+  unitsManual:false,
+  budgetManual:false,
+  storeManual:false,
   mode:'semaine',
   people:2,
   meals:6,
@@ -1672,7 +1734,7 @@ const sigNow=()=>JSON.stringify({
   meals:S.prefs.meals,budget:S.prefs.budget,store:S.prefs.store,
   tastes:S.prefs.tastes,avoid:S.prefs.avoid,equip:S.prefs.equip,note:S.prefs.note
 });
-let S={prefs:{...defaults},sel:[],pool:[],sig:'',checked:{},step:'intro',extra:[],prices:null};
+let S={prefs:{...defaults},sel:[],pool:[],sig:'',checked:{},step:'intro',extra:[],prices:null,manualPrices:{}};
 try{
   const raw=localStorage.getItem(KEY);
   if(raw){
@@ -1689,11 +1751,16 @@ try{
       prefs:{
         ...defaults,...op,
         lang:migratedLang,
+        langManual:Boolean(op.langManual),
         country:migratedCountry,
         countryManual:Boolean(op.countryManual),
+        unitsManual:Boolean(op.unitsManual),
+        budgetManual:Boolean(op.budgetManual),
+        storeManual:Boolean(op.storeManual),
         store:migratedStore,
         units:migratedUnits
-      }
+      },
+      manualPrices:(o&&o.manualPrices&&typeof o.manualPrices==='object')?o.manualPrices:{}
     };
     (S.extra||[]).forEach(registerRecipe);
     S.sel=(S.sel||[]).filter(id=>REC_BY[id]);
@@ -1795,17 +1862,108 @@ function peopleWord(n,fete){
   return n>1?T('personPlural'):T('personSingular');
 }
 
-/* ---------- Analytics Umami Cloud + Détection Automatique du Pays par IP & Pop-up 5 secondes ---------- */
+/* ---------- Analytics Umami (Entonnoir de Conversion, Dimensions Anonymes, Dédoublonnage & Confidentialité) ---------- */
 const _trackQueue=[];
-let geoPopTimer=null, isBootRender=true, _engagedFlag=false;
-function track(name,data){
+const _recentEvents=new Map();
+const _sessionOnce=new Set();
+try{
+  const prevOnce=JSON.parse(sessionStorage.getItem('caddie-ev-once')||'[]');
+  if(Array.isArray(prevOnce)) prevOnce.forEach(k=>_sessionOnce.add(String(k)));
+}catch(_){}
+let geoPopTimer=null, isBootRender=true, _engagedFlag=false, _lastShopViewSig='';
+
+function isPrivacyOptOut(){
+  if(typeof navigator==='undefined') return false;
+  if(navigator.globalPrivacyControl===true) return true;
+  const dnt=navigator.doNotTrack||((typeof window!=='undefined')&&window.doNotTrack)||navigator.msDoNotTrack;
+  return dnt==='1'||dnt==='yes';
+}
+function detectBrowserEnv(){
+  const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
+  const ref=(typeof document!=='undefined'&&document.referrer)||'';
+  if(/com\.google\.ios\.youtube|com\.google\.android\.youtube|\bYouTube\b|YTWebView/i.test(ua)||((/; wv\)|\bVersion\/\d.*Mobile.*Safari/i.test(ua))&&/youtube\.com|youtu\.be/i.test(ref))) return 'youtube';
+  if(/Instagram/i.test(ua)) return 'instagram';
+  if(/Musical_ly|BytedanceWebview|TikTok/i.test(ua)) return 'tiktok';
+  if(/FBAN|FBAV|FB_IAB/i.test(ua)) return 'facebook';
+  if(/Snapchat|Line\/|; wv\)/i.test(ua)) return 'other_webview';
+  return 'browser';
+}
+const isInAppBrowser=()=>detectBrowserEnv()!=='browser';
+function detectDeviceType(){
+  const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
+  const w=(typeof window!=='undefined'&&window.innerWidth)||1024;
+  if(/iPad|Tablet|PlayBook|Silk/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))||(w>=641&&w<=1024&&/Touch|Mobile/i.test(ua))) return 'tablet';
+  if(/Mobi|Android|iPhone|iPod/i.test(ua)||w<=640) return 'mobile';
+  return 'desktop';
+}
+function detectTrafficSource(){
   try{
-    if(window.umami&&typeof window.umami.track==='function'){window.umami.track(name,data||{});}
-    else if(_trackQueue.length<30){_trackQueue.push([name,data||{}]);}
+    const cached=sessionStorage.getItem('caddie-traffic-src');
+    if(cached) return cached;
+  }catch(_){}
+  let src='';
+  try{
+    const sp=new URLSearchParams((typeof location!=='undefined'&&location.search)||'');
+    const utm=(sp.get('utm_source')||sp.get('ref')||sp.get('source')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);
+    if(utm){
+      if(/yt|youtube/.test(utm)) src='youtube';
+      else if(/tt|tiktok/.test(utm)) src='tiktok';
+      else if(/ig|insta/.test(utm)) src='instagram';
+      else if(/fb|facebook|meta/.test(utm)) src='facebook';
+      else if(/google/.test(utm)) src='google';
+      else src=utm;
+    }
+  }catch(_){}
+  if(!src){
+    const ref=((typeof document!=='undefined'&&document.referrer)||'').toLowerCase();
+    const env=detectBrowserEnv();
+    if(/youtube\.com|youtu\.be/.test(ref)||env==='youtube') src='youtube';
+    else if(/tiktok\.com/.test(ref)||env==='tiktok') src='tiktok';
+    else if(/instagram\.com/.test(ref)||env==='instagram') src='instagram';
+    else if(/facebook\.com|fb\.com|m\.facebook/.test(ref)||env==='facebook') src='facebook';
+    else if(/google\./.test(ref)) src='google';
+    else if(/bing\.com/.test(ref)) src='bing';
+    else if(/t\.co|twitter\.com|x\.com/.test(ref)) src='x_twitter';
+    else if(/whatsapp\.com|wa\.me/.test(ref)) src='whatsapp';
+    else if(ref&&typeof location!=='undefined'&&!ref.includes(location.hostname||'')) src='referral';
+    else src='direct';
+  }
+  try{sessionStorage.setItem('caddie-traffic-src',src);}catch(_){}
+  return src;
+}
+function baseTrackProps(){
+  return {
+    country:C().code,
+    currency:C().currency,
+    lang:L(),
+    mode:S.prefs.mode,
+    device_type:detectDeviceType(),
+    browser_env:detectBrowserEnv(),
+    traffic_source:detectTrafficSource()
+  };
+}
+function track(name,data,opts){
+  if(isPrivacyOptOut()) return;
+  try{
+    const o=opts||{};
+    if(o.oncePerSession){
+      const sk=o.dedupKey||name;
+      if(_sessionOnce.has(sk)) return;
+      _sessionOnce.add(sk);
+      try{sessionStorage.setItem('caddie-ev-once',JSON.stringify([..._sessionOnce].slice(-30)));}catch(_){}
+    }
+    const payload={...baseTrackProps(),...(data||{})};
+    const dk=o.dedupKey||`${name}:${payload.step||''}:${payload.to_country||''}:${payload.origin||''}`;
+    const now=Date.now(), prev=_recentEvents.get(dk)||0;
+    if(!o.allowRapid&&now-prev<(o.windowMs||1400)) return;
+    _recentEvents.set(dk,now);
+    if(_recentEvents.size>80) _recentEvents.clear();
+    if(window.umami&&typeof window.umami.track==='function'){window.umami.track(name,payload);}
+    else if(_trackQueue.length<40){_trackQueue.push([name,payload]);}
   }catch(e){}
 }
 function flushTrack(){
-  if(!window.umami||typeof window.umami.track!=='function') return;
+  if(isPrivacyOptOut()||!window.umami||typeof window.umami.track!=='function') return;
   while(_trackQueue.length){const [n,d]=_trackQueue.shift(); try{window.umami.track(n,d);}catch(e){}}
 }
 function dismissGeoPopup(){
@@ -1833,19 +1991,24 @@ function showGeoPopup(cc){
   geoPopTimer=setTimeout(dismissGeoPopup,5000);
 }
 async function resolveIpCountryFallback(){
-  try{
-    const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),2500);
-    const r=await fetch('https://api.country.is/',{signal:ctrl.signal});
-    clearTimeout(t);
-    if(!r.ok) return '';
-    const d=await r.json();
-    return String((d&&d.country)||'').trim().toUpperCase();
-  }catch(_){return '';}
+  const urls=['https://api.country.is/','https://get.geojs.io/v1/ip/country.json'];
+  for(const u of urls){
+    try{
+      const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),2400);
+      const r=await fetch(u,{signal:ctrl.signal});
+      clearTimeout(t);
+      if(!r.ok) continue;
+      const d=await r.json();
+      const cc=String((d&&d.country)||'').trim().toUpperCase();
+      if(/^[A-Z]{2}$/.test(cc)&&cc!=='XX') return cc;
+    }catch(_){}
+  }
+  return '';
 }
-(function initConfigAndGeo(){
+function scheduleConfigAndGeo(){
   if(location.protocol==='file:') return;
   fetch('/api/config',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(async cfg=>{
-    if(cfg&&cfg.umamiId){
+    if(cfg&&cfg.umamiId&&!isPrivacyOptOut()){
       const sc=document.createElement('script');
       sc.defer=true; sc.src=cfg.umamiSrc||'https://cloud.umami.is/script.js';
       sc.setAttribute('data-website-id',cfg.umamiId);
@@ -1853,16 +2016,35 @@ async function resolveIpCountryFallback(){
       document.head.appendChild(sc);
     }
     let ipCC=String((cfg&&cfg.ipCountry)||'').trim().toUpperCase();
-    if(!ipCC) ipCC=await resolveIpCountryFallback();
+    let method=ipCC?'ip':'';
+    if(!ipCC){
+      ipCC=await resolveIpCountryFallback();
+      if(ipCC) method='ip_fallback';
+    }
     const tzCC=CADDIE_COUNTRIES.countryFromTimezone?CADDIE_COUNTRIES.countryFromTimezone(INIT_TZ):'';
-    const detected=(ipCC&&CADDIE_COUNTRIES.COUNTRIES[ipCC])?ipCC:((tzCC&&CADDIE_COUNTRIES.COUNTRIES[tzCC])?tzCC:'');
-    if(!detected||S.prefs.countryManual) return;
-    const hasActiveMenu=Array.isArray(S.sel)&&S.sel.length>0&&S.step!=='intro';
-    const switched=(S.prefs.country!==detected)&&!hasActiveMenu;
+    let detected='';
+    let supported=false;
+    if(ipCC&&CADDIE_COUNTRIES.COUNTRIES[ipCC]){
+      detected=ipCC; supported=true;
+    }else if(tzCC&&CADDIE_COUNTRIES.COUNTRIES[tzCC]){
+      detected=tzCC; supported=true; method=method?method+'_tz_fallback':'timezone';
+    }else{
+      detected=initCtry.code; supported=!ipCC; method=ipCC?'unsupported_ip_fallback':(initDetected.method||'default_fallback');
+    }
+    const userLocked=Boolean(S.prefs.countryManual||S.prefs.storeManual||S.prefs.budgetManual);
+    const hasActiveSession=(Array.isArray(S.sel)&&S.sel.length>0)||S.step!=='intro';
+    const switched=(!userLocked&&!hasActiveSession&&Boolean(detected)&&S.prefs.country!==detected);
     if(switched){
       applyCountryChange(detected,false);
-      track('geo_auto_detected',{country:detected,source:ipCC?'ip':'tz',lang:L()});
     }
+    track('country_detected',{
+      detected_country:ipCC||detected,
+      active_country:S.prefs.country,
+      method,
+      supported,
+      auto_applied:switched||(!userLocked&&S.prefs.country===detected)
+    },{oncePerSession:true,dedupKey:'session:country_detected'});
+    if(userLocked) return;
     let seen='';
     try{seen=sessionStorage.getItem('caddie-geopop-v1')||'';}catch(_){}
     if((switched||!seen)&&S.prefs.country===detected){
@@ -1870,24 +2052,55 @@ async function resolveIpCountryFallback(){
       showGeoPopup(detected);
     }
   });
-  // Mesure fidèle de la durée de lecture active sur Umami (uniquement si l'utilisateur interagit et garde l'onglet visible)
   const markEngaged=()=>{_engagedFlag=true;};
   ['pointerdown','touchstart','scroll','keydown'].forEach(ev=>window.addEventListener(ev,markEngaged,{once:true,passive:true}));
-  setTimeout(()=>{if(_engagedFlag&&document.visibilityState==='visible') track('engaged_15s',{step:S.step,country:C().code,lang:L()});},15000);
-  setTimeout(()=>{if(_engagedFlag&&document.visibilityState==='visible') track('engaged_45s',{step:S.step,country:C().code,lang:L()});},45000);
-})();
+  setTimeout(()=>{if(_engagedFlag&&document.visibilityState==='visible') track('engaged_15s',{step:S.step},{oncePerSession:true,dedupKey:'session:eng15'});},15000);
+  setTimeout(()=>{if(_engagedFlag&&document.visibilityState==='visible') track('engaged_45s',{step:S.step},{oncePerSession:true,dedupKey:'session:eng45'});},45000);
+}
 
-/* ---------- Moteur de Tarification 6 Niveaux & Budget 3 Paliers ---------- */
+/* ---------- Moteur de Tarification 6 Niveaux + Saisie Manuelle Sans Prix Nul ---------- */
 const round2=x=>Math.round(x*100)/100;
 const priceKey=()=>{const pl=S.prefs.place; return `${C().code}|${C().currency}|${store().id}|${pl?pl.lat+','+pl.lon:''}`;};
+const manualScopeKey=()=>`${C().code}|${C().currency}`;
+
+function getManualPriceEntry(ingId){
+  const scope=S.manualPrices&&S.manualPrices[manualScopeKey()];
+  const e=scope&&scope[ingId];
+  return (e&&Number(e.p)>0)?e:null;
+}
+function setManualPrice(ingId,rawVal,skipRefresh=false){
+  if(!ING[ingId]) return false;
+  if(!S.manualPrices||typeof S.manualPrices!=='object') S.manualPrices={};
+  const sk=manualScopeKey();
+  if(!S.manualPrices[sk]||typeof S.manualPrices[sk]!=='object') S.manualPrices[sk]={};
+  const cleanStr=String(rawVal===undefined||rawVal===null?'':rawVal).replace(',','.').trim();
+  const num=cleanStr===''?NaN:Number(cleanStr);
+  if(!Number.isFinite(num)||num<=0){
+    delete S.manualPrices[sk][ingId];
+  }else{
+    const maxP=C().currency==='DZD'?100000:C().currency==='MAD'?10000:2000;
+    S.manualPrices[sk][ingId]={p:round2(Math.min(maxP,num)),d:new Date().toISOString().slice(0,10)};
+  }
+  save();
+  if(!skipRefresh) refresh();
+  return true;
+}
 
 /* Renvoie l'objet prix vérifié pour l'ingrédient dans le pays actif :
-   - Niveaux 1–3 : kind='live' (Open Prices / Kroger local)
-   - Niveau 4    : kind='avg'  (Statistique publique officielle du pays : StatCan, BLS, ONS, CSO)
-   - Niveau 5    : kind='est'  (Estimation locale documentée UNIQUEMENT en France EUR)
-   - Niveau 6    : null        (Prix indisponible — jamais inventé ni converti d'une autre devise) */
+   - Saisie utilisateur : kind='user' (Prix renseigné manuellement par l'utilisateur dans son magasin)
+   - Niveaux 1–3        : kind='live' (Relevé en magasin Open Prices / Kroger local)
+   - Niveau 4           : kind='avg'  (Statistique publique officielle du pays : WFP/HDX, StatCan, BLS, ONS, CSO)
+   - Niveau 5           : kind='est'  (Estimation locale documentée UNIQUEMENT en France EUR)
+   - Niveau 6           : null        (Prix indisponible — JAMAIS considéré comme 0, jamais inventé) */
 function priceInfo(g){
   if(!g) return null;
+  const man=getManualPriceEntry(g.id);
+  if(man){
+    const p=round2(man.p);
+    const unitBase=g.unit==='ml'?'L':g.unit==='pc'?'pc':'kg';
+    const unitP=g.unit==='pc'?round2(p/Math.max(1,g.pack)):round2(p/(g.pack/1000));
+    return {p,unitP,unitBase,kind:'user',tier:5,src:'manuel_utilisateur',n:1,d:man.d};
+  }
   const x=S.prices&&S.prices.key===priceKey()&&S.prices.items&&S.prices.items[g.id];
   if(x&&x.p>0) return x;
   if(C().hasLocalBaseline){
@@ -1906,7 +2119,10 @@ function recipePriceStats(r){
     if(pi&&pi.p>0){sum+=(q/g.pack)*pi.p; pricedCount++;}
     else naCount++;
   });
-  return {cost:pricedCount?sum:null,numCost:sum,pricedCount,naCount,complete:naCount===0};
+  const totalIng=pricedCount+naCount;
+  const complete=(totalIng>0&&naCount===0);
+  const coveragePct=totalIng?Math.round((pricedCount/totalIng)*100):0;
+  return {cost:complete?sum:null,knownCost:sum,numCost:sum,pricedCount,naCount,totalIng,coveragePct,complete};
 }
 const cost=r=>recipePriceStats(r).cost;
 const baseCost=r=>r.ing.reduce((a,[g,q])=>a+q/g.pack*g.price,0);
@@ -1983,14 +2199,21 @@ function basket(ids,people){
     const pInfo=priceInfo(g);
     const kind=pInfo?pInfo.kind:'na';
     const c=pInfo?round2(packs*pInfo.p):null;
-    return {ing:g,need:n,packs,cost:c,numCost:c||0,pInfo,kind,priced:!!pInfo,left:packs*g.pack-n,recipes:from[id]};
+    return {ing:g,need:n,packs,cost:c,numCost:c!==null?c:null,pInfo,kind,priced:!!pInfo,left:packs*g.pack-n,recipes:from[id]};
   }).sort((a,b)=>RAYON_KEYS.indexOf(a.ing.rayon)-RAYON_KEYS.indexOf(b.ing.rayon)||ingName(a.ing).localeCompare(ingName(b.ing),L()));
-  const counts={live:0,avg:0,est:0,na:0};
+  const counts={live:0,avg:0,est:0,user:0,na:0};
   lines.forEach(l=>{counts[l.kind]=(counts[l.kind]||0)+1;});
   const pricedCount=lines.length-counts.na;
+  const complete=(lines.length>0&&counts.na===0);
+  const coveragePct=lines.length?Math.round((pricedCount/lines.length)*100):0;
+  const knownSubtotal=round2(lines.reduce((a,l)=>a+(l.priced?l.cost:0),0));
   return {
     lines,
-    total:round2(lines.reduce((a,l)=>a+l.numCost,0)),
+    // Ne jamais assimiler un prix indisponible à 0 : total vaut null tant que le panier est incomplet
+    total:complete?knownSubtotal:null,
+    knownSubtotal,
+    complete,
+    coveragePct,
     count:lines.length,
     pricedCount,
     naCount:counts.na,
@@ -2016,29 +2239,30 @@ function evalSelection(pick,p,tier){
   const maxB=Math.max(2,Math.ceil(pick.length/3)); let pen=0;
   Object.keys(cnt).forEach(k=>{if(k!=='autre'&&cnt[k]>maxB) pen+=(cnt[k]-maxB)*5});
   const hasAnyLocalPrices=!!(S.prices&&S.prices.key===priceKey()&&Object.keys(S.prices.items||{}).length);
-  const naPen=hasAnyLocalPrices?(b.naCount*(p.budget*0.18+3.5)):0;
+  const naPen=hasAnyLocalPrices?(b.naCount*(p.budget*0.24+4)):0;
   if(b.pricedCount===0){
-    // Aucun prix local encore chargé : sélection purement par adéquation palier/goûts/variété sans inventer de prix
     const gourmetBonus=tier==='gourmet'?pick.filter(r=>r.tier==='gourmet').length*2.8:0;
     const ecoBonus=tier==='eco'?pick.filter(r=>r.tier==='eco').length*2.2 - b.count*0.35:0;
     return -taste*0.9 - gourmetBonus - ecoBonus + pen;
   }
-  const over=Math.max(0,b.total-p.budget);
+  // Pour l'optimiseur interne uniquement (jamais affiché comme prix), projeter proportionnellement les articles manquants pour ne jamais les compter à 0
+  const fitTotal=b.complete?b.knownSubtotal:(b.knownSubtotal*(b.count/Math.max(1,b.pricedCount)));
+  const over=Math.max(0,fitTotal-p.budget);
   const overW=noel?11:(tier==='eco'?7.5:5.5);
   const aiBonus=noel?pick.filter(r=>r.ai).length*1.2:0;
   if(tier==='eco'){
-    const underEco=Math.max(0,p.budget*0.58-b.total);
-    return over*overW + underEco*1.1 + b.total*0.18 + b.count*0.42 + naPen - taste*0.7 - aiBonus + pen;
+    const underEco=Math.max(0,p.budget*0.58-fitTotal);
+    return over*overW + underEco*1.1 + fitTotal*0.18 + b.count*0.42 + naPen - taste*0.7 - aiBonus + pen;
   }
   if(tier==='gourmet'){
     const target=p.budget*0.92;
-    const under=Math.max(0,p.budget*0.80-b.total);
+    const under=Math.max(0,p.budget*0.80-fitTotal);
     const gourmetBonus=pick.filter(r=>r.tier==='gourmet'||baseCost(r)>=3.0).length*3.0;
-    return over*overW + Math.abs(b.total-target)*0.50 + under*(noel?2.8:1.8) + naPen - taste*0.8 - gourmetBonus - aiBonus + pen;
+    return over*overW + Math.abs(fitTotal-target)*0.50 + under*(noel?2.8:1.8) + naPen - taste*0.8 - gourmetBonus - aiBonus + pen;
   }
   const target=p.budget*0.88;
-  const under=Math.max(0,p.budget*0.72-b.total);
-  return over*overW + Math.abs(b.total-target)*0.45 + under*(noel?2.5:1.4) + naPen - taste*0.85 - aiBonus + pen;
+  const under=Math.max(0,p.budget*0.72-fitTotal);
+  return over*overW + Math.abs(fitTotal-target)*0.45 + under*(noel?2.5:1.4) + naPen - taste*0.85 - aiBonus + pen;
 }
 
 function chooseSet(cand,n){
@@ -2126,7 +2350,7 @@ function syncSeasonAndSnow(){
   if(noel) document.documentElement.setAttribute('data-season','fete');
   else document.documentElement.removeAttribute('data-season');
   const el=$('#snow');
-  const showSnow=noel&&snowEnabled&&!reduced;
+  const showSnow=noel&&snowEnabled&&!reduced&&!isSlowConnection();
   if(showSnow) buildSnow();
   if(el) el.classList.toggle('on',showSnow);
   document.querySelectorAll('[data-act="snow"]').forEach(b=>{
@@ -2276,18 +2500,24 @@ function renderLocaleModal(){
     </div>`;
   bindSheetSwipe(m);
 }
+function openModalDialog(m){
+  if(!m) return;
+  m.classList.remove('closing'); m.style.transform=''; m.style.transition='';
+  try{if(typeof m.showModal==='function'){if(!m.open) m.showModal();}else m.setAttribute('open','');}
+  catch(_){m.setAttribute('open','');}
+}
 function openLocaleModal(){
   haptic(9);
   const m=$('#rmodal');
-  m.classList.remove('closing'); m.style.transform=''; m.style.transition='';
   renderLocaleModal();
-  if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
+  openModalDialog(m);
   const body=m.querySelector('.rm-body'); if(body) body.scrollTop=0;
 }
-function applyLanguageChange(newLang){
+function applyLanguageChange(newLang,manual=true){
   const lo=CADDIE_COUNTRIES.getLang(newLang);
-  if(S.prefs.lang===lo.code) return;
-  haptic(8);
+  if(manual) S.prefs.langManual=true;
+  if(S.prefs.lang===lo.code){if(manual) save(); return;}
+  if(manual) haptic(8);
   S.prefs.lang=lo.code;
   noelCardTitle='';
   // Si des recettes IA générées dans une autre langue sont affichées, basculer immédiatement sur un menu 100 % traduit dans la nouvelle langue
@@ -2300,7 +2530,7 @@ function applyLanguageChange(newLang){
   refresh();
   if($('#rmodal').open) renderLocaleModal();
   if($('#geopop')&&!$('#geopop').hidden) showGeoPopup(S.prefs.country);
-  track('lang_changed',{lang:lo.code,country:S.prefs.country});
+  if(manual) track('lang_changed',{to_lang:lo.code});
 }
 function applyCountryChange(newCountry,manual=true){
   const prevCfg=C();
@@ -2314,14 +2544,14 @@ function applyCountryChange(newCountry,manual=true){
   S.prefs.country=nextCfg.code;
   S.prefs.store=nextCfg.stores[0].id;
   S.prefs.place=null;
-  S.prefs.units=nextCfg.defaultUnits||'metric';
+  if(!S.prefs.unitsManual) S.prefs.units=nextCfg.defaultUnits||'metric';
   if(nextCfg.code==='DZ'||nextCfg.code==='MA'){
     if(!isNoel()&&S.prefs.people===2&&!S.sel.length) S.prefs.people=4;
   }
-  // Adapter le budget au barème local du nouveau pays (ex. 40 EUR -> 4500 DZD / 55 USD / 300 MAD / 70 CHF)
+  // Adapter le budget au barème local du nouveau pays
   S.prefs.budget=isNoel()?nextCfg.budget.feteDefault:nextCfg.budget.weekDefault;
+  if(!manual){S.prefs.budgetManual=false; S.prefs.storeManual=false;}
   S.prices=null;
-  // Si on est en Algérie ou au Maroc et qu'une recette sélectionnée contient porc/alcool, régénérer la sélection locale proprement
   if((S.step==='menu'||S.step==='courses')&&S.sel.some(id=>REC_BY[id]&&excluded(REC_BY[id]))){
     generate();
   }
@@ -2330,11 +2560,12 @@ function applyCountryChange(newCountry,manual=true){
   renderTopBar();
   refresh();
   if($('#rmodal').open) renderLocaleModal();
-  if(manual) track('country_changed',{country:nextCfg.code,currency:nextCfg.currency,lang:S.prefs.lang});
+  if(manual) track('country_changed',{from_country:prevCfg.code,to_country:nextCfg.code,currency:nextCfg.currency});
 }
 function applyUnitsChange(u){
   const val=u==='imperial'?'imperial':'metric';
-  if(S.prefs.units===val) return;
+  S.prefs.unitsManual=true;
+  if(S.prefs.units===val){save(); return;}
   haptic(7);
   S.prefs.units=val;
   save();
@@ -2361,8 +2592,8 @@ function eqLabels(r){
 function fmtRecipeCostPill(r,mult=1){
   const ps=recipePriceStats(r);
   if(ps.pricedCount===0) return T('priceBadgeNa');
-  const val=E(ps.numCost*mult);
-  return ps.complete?val:`≈ ${val}*`;
+  const val=E(ps.knownCost*mult);
+  return ps.complete?val:`≥ ${val} (${T('recipePartialSub',{priced:ps.pricedCount,total:ps.totalIng})})`;
 }
 function recipeDetail(r,head=true){
   const people=S.prefs.people, cook=Math.max(0,r.t-(r.p||0)), d=D();
@@ -2480,7 +2711,6 @@ function drawNoelCardCanvas(canvas,title){
   ctx.fillText(T('cardFooterCredit'),W/2,H-108);
 }
 
-const isInAppBrowser=()=>/Instagram|FBAN|FBAV|FB_IAB|Musical_ly|BytedanceWebview|TikTok|Snapchat|Line\//i.test(navigator.userAgent||'');
 function noelMenuText(){
   const d=D();
   const ordered=COURSES_ORDER.map(c=>S.sel.map(id=>REC_BY[id]).find(r=>r&&r.course===c)).filter(Boolean);
@@ -2525,7 +2755,7 @@ function openNoelCardModal(){
       <button class="btn gold" data-act="sharecard">${ICON.share}${T('shareBtn')}</button>
       <button class="btn primary" data-act="dlcard">${T('cardSavePngBtn')}</button>
     </div>`;
-  if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
+  openModalDialog(m);
   syncNoelCardImg();
   const inp=$('#cardtitle');
   if(inp) inp.addEventListener('input',()=>{noelCardTitle=inp.value; syncNoelCardImg();});
@@ -2573,7 +2803,7 @@ async function exportNoelCard(share){
   flash(T('cardDownloadedToast'));
 }
 
-/* ---------- Badges & Provenance des 4 États de Prix ---------- */
+/* ---------- Badges, Provenance & Saisie Manuelle des Prix ---------- */
 const fmtDate=d=>{
   if(!d) return '';
   const t=Date.parse(d.length===7?d+'-01':d);
@@ -2583,7 +2813,7 @@ const fmtDate=d=>{
   }catch(e){return d;}
 };
 function priceBadgeHtml(kind){
-  const key=kind==='live'?'priceBadgeLive':kind==='avg'?'priceBadgeAvg':kind==='est'?'priceBadgeEst':'priceBadgeNa';
+  const key=kind==='live'?'priceBadgeLive':kind==='avg'?'priceBadgeAvg':kind==='est'?'priceBadgeEst':kind==='user'?'priceBadgeUser':'priceBadgeNa';
   return `<span class="pbadge p-${kind}">${T(key)}</span>`;
 }
 function unitPriceHtml(pInfo){
@@ -2593,6 +2823,7 @@ function unitPriceHtml(pInfo){
 function srcText(pInfo){
   if(!pInfo) return T('srcIndisponible');
   const stName=pInfo.st||store().n, cn=ctryName();
+  if(pInfo.src==='manuel_utilisateur'||pInfo.kind==='user') return T('srcUserManual',{date:fmtDate(pInfo.d)});
   if(pInfo.src==='magasin_local') return T('srcMagasinLocal',{store:stName,n:pInfo.n||1,date:fmtDate(pInfo.d)});
   if(pInfo.src==='magasin_pays'||pInfo.src==='magasin') return T('srcMagasinPays',{store:stName,country:cn,n:pInfo.n||1,date:fmtDate(pInfo.d)});
   if(pInfo.src==='pays'||pInfo.src==='zone') return T('srcPays',{country:cn,store:stName,n:pInfo.n||1,date:fmtDate(pInfo.d)});
@@ -2600,15 +2831,114 @@ function srcText(pInfo){
   if(pInfo.src==='estime_local'||pInfo.kind==='est') return T('srcEstimeLocal',{provider:pInfo.provider||C().baselineLabel||'Local'});
   return T('srcIndisponible');
 }
+function shortSrcText(pInfo){
+  if(!pInfo) return '';
+  const dt=fmtDate(pInfo.d);
+  if(pInfo.kind==='user') return T('srcUserManual',{date:dt});
+  if(pInfo.kind==='live'){
+    const stName=pInfo.st||store().n;
+    return [stName,dt].filter(Boolean).join(' · ');
+  }
+  if(pInfo.kind==='avg'){
+    const prov=String(pInfo.provider||'').split('(')[0].trim();
+    return [prov,dt].filter(Boolean).join(' · ');
+  }
+  if(pInfo.kind==='est'){
+    return String(pInfo.provider||C().baselineLabel||'').trim();
+  }
+  return '';
+}
+function openMissingPricesModal(focusIngId=''){
+  haptic(9);
+  const b=basket(S.sel,S.prefs.people);
+  let targetLines=b.lines.filter(l=>l.kind==='na'||l.kind==='user');
+  if(focusIngId){
+    const foc=b.lines.find(l=>l.ing.id===focusIngId);
+    if(foc&&!targetLines.some(l=>l.ing.id===focusIngId)) targetLines=[foc,...targetLines];
+    else if(foc) targetLines=[foc,...targetLines.filter(l=>l.ing.id!==focusIngId)];
+  }
+  if(!targetLines.length) targetLines=b.lines.slice(0,12);
+  const sym=curShort();
+  const stepVal=C().currency==='DZD'?'5':'0.05';
+  const m=$('#rmodal');
+  m.innerHTML=`<div class="rm-top" id="rmdrag"><span class="rm-handle" aria-hidden="true"></span><button class="rm-x" data-act="closemodal" aria-label="${T('close')}">×</button></div>
+    <div class="rm-body" tabindex="-1">
+      <div class="loc-modal">
+        <div>
+          <span class="tag" style="margin-bottom:6px">${T('mpModalTag',{country:ctryName(),cur:sym})}</span>
+          <h2>${T('mpModalTitle')}</h2>
+          <p class="muted" style="font-size:14.5px;margin-top:4px">${T('mpModalSub',{cur:sym})}</p>
+        </div>
+        <div class="mp-list">
+          ${targetLines.map(l=>{
+            const g=l.ing, man=getManualPriceEntry(g.id);
+            const packTxt=(g.unit==='pc'&&g.pack===1)?T('perUnitWord'):fmtQty(g.pack,g);
+            const curVal=man?String(man.p):(l.priced&&l.pInfo?String(l.pInfo.p):'');
+            const isFoc=focusIngId?g.id===focusIngId:(l===targetLines[0]);
+            return `<div class="mp-item ${isFoc?'focus':''}">
+              <div class="mp-item-top"><b>${ingName(g)}</b><small>${T('mpPackFor',{pack:packTxt,buy:buyText(l)})}</small></div>
+              <div class="mp-inp-row">
+                <input type="number" inputmode="decimal" min="0" step="${stepVal}" data-mp-id="${g.id}" value="${man?curVal:''}" placeholder="${l.priced&&!man?curVal:'0'}">
+                <span class="mp-cur">${sym}</span>
+                ${man?`<button type="button" class="chipbtn" data-act="clearmanualprice" data-id="${g.id}">${T('mpClearBtn')}</button>`:''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="rm-foot">
+      <button class="btn" data-act="closemodal">${T('close')}</button>
+      <button class="btn primary" data-act="savemanualprices">${T('mpSaveBtn')}</button>
+    </div>`;
+  openModalDialog(m);
+  const body=m.querySelector('.rm-body'); if(body) body.scrollTop=0;
+  const firstInp=m.querySelector(focusIngId?`input[data-mp-id="${focusIngId}"]`:'input[data-mp-id]');
+  if(firstInp) setTimeout(()=>{try{firstInp.focus();}catch(_){}},60);
+  bindSheetSwipe(m);
+}
 
 /* ---------- Vues Complètes Multilingues ---------- */
+function introExampleIds(cc,noel){
+  const isMaghreb=(cc==='DZ'||cc==='MA');
+  if(noel) return isMaghreb?['noel-veloute','noel-poulet','noel-fondant']:['noel-stjacques','noel-magret','noel-fondant'];
+  if(isMaghreb) return ['couscouspoulet','tajineolives','gratinpoulet'];
+  if(cc==='IT') return ['gnocchisburrata','risottopotimarron','patesthonolives'];
+  if(cc==='ES') return ['doradefenouil','patesthonolives','currypoulet'];
+  if(['US','CA','GB','IE'].includes(cc)) return ['currypoulet','saumon','chili'];
+  if(['DE','CH','NL'].includes(cc)) return ['poulet-creme','saumon','veloutebutternut'];
+  return ['currypoulet','magretmiel','dahlcorail'];
+}
+function renderBasketCard(b,p,noel,rightCap,rightVal){
+  const covPill=`<span class="cov-pill ${b.complete?'':'partial'}">${T('pricedPctPill',{pct:b.coveragePct,priced:b.pricedCount,total:b.count})}</span>`;
+  let totalCap=noel||S.step==='menu'?T('estBasket'):T('estTotalCap');
+  let meterCls='', meterLine='';
+  if(b.pricedCount===0){
+    meterLine=`<p class="warn-note">${T('noPricedNote',{total:b.count})}</p>${b.count?`<button type="button" class="mp-link" data-act="missingprices">${T('fillMissingBtn',{na:b.naCount})}</button>`:''}`;
+  }else if(b.complete){
+    const over=b.knownSubtotal>p.budget;
+    if(over) meterCls='over';
+    meterLine=`<p class="${over?'bad':'muted'}">${over?T('overBy',{amt:E(b.knownSubtotal-p.budget)}):T('leftOf',{left:E(p.budget-b.knownSubtotal),budget:E(p.budget)})}</p>`;
+  }else{
+    totalCap=T('knownSubtotalCap');
+    const overKnown=b.knownSubtotal>p.budget;
+    meterCls=overKnown?'over':'partial';
+    meterLine=overKnown
+      ? `<p class="bad">${T('partialOverBy',{amt:E(b.knownSubtotal-p.budget),na:b.naCount})}</p><button type="button" class="mp-link" data-act="missingprices">${T('fillMissingBtn',{na:b.naCount})}</button>`
+      : `<p class="warn-note">${T('partialUnderNote',{pct:b.coveragePct,na:b.naCount,budget:E(p.budget)})}</p><button type="button" class="mp-link" data-act="missingprices">${T('fillMissingBtn',{na:b.naCount})}</button>`;
+  }
+  const initTotalTxt=b.pricedCount===0?'–':(b.complete?E(shown):'≥ '+E(shown));
+  return `<div class="bcard">
+       <div class="bcard-total"><span class="lab">${totalCap}</span><div class="total" id="total">${initTotalTxt}</div></div>
+       <div class="bcard-meter"><div class="cov-row">${covPill}</div><div class="meter ${meterCls}"><span id="mbar" style="width:${b.pricedCount?shownPct:0}%"></span></div>${meterLine}</div>
+       <div class="bcard-stat"><span class="lab">${rightCap}</span><b class="bper-val" id="${S.step==='courses'?'chk':'bper'}" ${S.step==='courses'?`data-total="${b.count}"`:''}>${rightVal}</b></div>
+     </div>`;
+}
+
 const VIEWS={
 intro(){
-  const noel=isNoel(), d=D(), isMaghreb=(C().code==='DZ'||C().code==='MA');
-  const exIds=noel
-    ? (isMaghreb?['noel-veloute','noel-poulet','noel-fondant']:['noel-stjacques','noel-magret','noel-fondant'])
-    : (isMaghreb?['couscouspoulet','tajineolives','gratinpoulet']:['currypoulet','magretmiel','dahlcorail']);
-  const ex=exIds.map(id=>REC_BY[id]).filter(Boolean);
+  const noel=isNoel(), d=D(), cc=C().code, isMaghreb=(cc==='DZ'||cc==='MA');
+  const ex=introExampleIds(cc,noel).map(id=>REC_BY[id]).filter(Boolean);
   const demoP=noel?Math.max(4,S.prefs.people):(isMaghreb?Math.max(4,S.prefs.people):S.prefs.people);
   const demoB=noel?C().budget.feteDefault:C().budget.weekDefault;
   return `<section class="step intro">
@@ -2632,16 +2962,16 @@ intro(){
         <small>${T('modeFeteSub')}</small>
       </button>
     </div>
-    <div class="trust"><span>${T('trustFree')}</span><span>${T('trustNoAcc')}</span><span>${T('trustRealPrices')} · ${ctryName()} (${curShort()})</span></div>
     <div class="bar"><button class="btn primary big" data-act="next">${noel?T('ctaFete'):T('ctaStart')}${ICON.arrow}</button></div>
     <div class="intro-quick">
       <button class="btn-quick" data-act="quickdemo"><span class="qbolt" aria-hidden="true">⚡</span><span>${T('ctaQuickDemo',{p:demoP,b:E(demoB)})}</span></button>
       <small>${T('quickDemoHint')}</small>
     </div>
+    <div class="trust"><span>${T('trustFree')}</span><span>${T('trustNoAcc')}</span><span>${T('trustRealPrices')} · ${ctryName()} (${curShort()})</span></div>
     <span class="intro-ex-lab">${noel?T('introExFete'):T('introExWeek')}</span>
     <ul class="floaters" aria-label="${noel?T('introExFete'):T('introExWeek')}">${ex.map((r,i)=>{
       const ps=recipePriceStats(r);
-      const priceTxt=ps.pricedCount?`${fmtRecipeCostPill(r,1)} ${T('perPers')} · `:'';
+      const priceTxt=ps.pricedCount?`${ps.complete?E(ps.knownCost):'≥ '+E(ps.knownCost)} ${T('perPers')} · `:'';
       return `<li style="--i:${i}" data-act="open" data-id="${r.id}"><span class="kind k-${r.d}">${r.course?d.course[r.course]:d.kind[r.d]}</span><b>${recTitle(r)}</b><span class="fprice">${priceTxt}${r.t} ${T('minShort')}</span></li>`;
     }).join('')}</ul>
   </section>`;
@@ -2784,15 +3114,16 @@ loading(){
 menu(){
   const p=S.prefs, noel=isNoel(), d=D(), cand=activePool().filter(r=>!excluded(r));
   if(!cand.length) return step(T('noMatchTitle'),T('noMatchSub'),'',`<button class="btn primary big" data-act="fix">${T('noMatchBtn')}</button>`);
-  const b=basket(S.sel,p.people), n=S.sel.length, over=b.pricedCount>0&&b.total>p.budget;
-  const per=(n&&b.pricedCount>0)?(noel?b.total/p.people:b.total/(n*p.people)):null;
+  const b=basket(S.sel,p.people), n=S.sel.length;
+  const perKnown=(n&&b.pricedCount>0)?(noel?b.knownSubtotal/p.people:b.knownSubtotal/(n*p.people)):null;
+  const perTxt=perKnown===null?'–':(b.complete?E(perKnown):'≥ '+E(perKnown));
   const t=toneOf();
   const pool=S.pool||[], spare=cand.filter(r=>!S.sel.includes(r.id));
   const reserve=spare.filter(r=>pool.includes(r.id)), others=spare.filter(r=>!pool.includes(r.id));
   const card=(r,i,on)=>{
     const rTitle=recTitle(r), ps=recipePriceStats(r);
     const costHtml=ps.pricedCount>0
-      ? `<span class="cost">${ps.complete?E(ps.numCost):'≈ '+E(ps.numCost)+'*'}<small> ${T('perPers')}</small></span>`
+      ? `<span class="cost">${ps.complete?E(ps.knownCost):'≥ '+E(ps.knownCost)}<small> ${T('perPers')}${ps.complete?'':' · '+T('recipePartialSub',{priced:ps.pricedCount,total:ps.totalIng})}</small></span>`
       : priceBadgeHtml('na');
     return `<article class="rcard ${noel?'noel-rcard':''} ${on?'':'small'} ${fresh===r.id?'fresh':''}" data-act="open" data-id="${r.id}" style="--i:${i}">
       <div class="rcard-img"><img ${dishImgAttr(r,on)} alt="${rTitle.replace(/"/g,'&quot;')}" loading="lazy"><span class="img-cap">${T('imgCap')}</span></div>
@@ -2806,16 +3137,9 @@ menu(){
   };
   const grid=(list)=>`<div class="cards ${hidePhotos?'hide-photos':''}" style="margin-top:14px">${list.map((r,i)=>card(r,i,false)).join('')}</div>`;
   const noelCardBanner=noel&&n?`<div class="noel-banner"><div><b>${T('feteBannerTitle')}</b><small>${T('feteBannerSub')}</small></div><button class="btn gold" data-act="noelcard">${ICON.card}${T('feteBannerBtn')}</button></div>`:'';
-  const meterLine=b.pricedCount===0
-    ? `<p class="muted">${T('priceBadgeNa')} (${ctryName()})</p>`
-    : `<p class="${over?'bad':'muted'}">${over?T('overBy',{amt:E(b.total-p.budget)}):T('leftOf',{left:E(p.budget-b.total),budget:E(p.budget)})}</p>${b.naCount>0?`<p class="muted" style="font-size:12.5px;margin-top:3px">* ${T('partialBasketNote',{priced:b.pricedCount,total:b.count,na:b.naCount})}</p>`:''}`;
   return step(noel?T('menuTitleFete'):T('menuTitleWeek'),
     noel?T('menuSubFete',{p:p.people,guestsWord:peopleWord(p.people,true),badge:t.badge}):T('menuSubWeek',{n,p:p.people,peopleWord:peopleWord(p.people,false),badge:t.badge}),
-    `<div class="bcard">
-       <div class="bcard-total"><span class="lab">${T('estBasket')}</span><div class="total" id="total">${b.pricedCount?E(shown):'–'}</div></div>
-       <div class="bcard-meter"><div class="meter ${over?'over':''}"><span id="mbar" style="width:${b.pricedCount?shownPct:0}%"></span></div>${meterLine}</div>
-       <div class="bcard-stat"><span class="lab">${noel?T('perGuestCap'):T('perMealCap')}</span><b class="bper-val">${per!==null?E(per):'–'}</b></div>
-     </div>
+    `${renderBasketCard(b,p,noel,noel?T('perGuestCap'):T('perMealCap'),perTxt)}
      ${noelCardBanner}
      ${n?`<div class="photo-notice"><span>${T('photoNotice')}</span><div class="btns"><button class="chipbtn" data-act="customize">${T('customizeQuizBtn')}</button><button class="chipbtn" data-act="togglephotos">${hidePhotos?T('photoShow'):T('photoHide')}</button></div></div>`:''}
      <div class="cards stagger ${hidePhotos?'hide-photos':''}">${S.sel.map((id,i)=>card(REC_BY[id],i,true)).join('')}</div>
@@ -2826,7 +3150,7 @@ menu(){
 },
 courses(){
   if(!S.sel.length) return step(T('noListTitle'),T('noListSub'),'',`<button class="btn primary big" data-act="back">${T('backToMenuBtn')}</button>`);
-  const p=S.prefs, noel=isNoel(), d=D(), b=basket(S.sel,p.people), over=b.pricedCount>0?(b.total-p.budget):0, total=b.lines.length, done=b.lines.filter(l=>S.checked[l.ing.id]).length;
+  const p=S.prefs, noel=isNoel(), d=D(), b=basket(S.sel,p.people), total=b.lines.length, done=b.lines.filter(l=>S.checked[l.ing.id]).length;
   const tabIdx=coursesTab==='recettes'?1:0;
   const pplW=peopleWord(p.people,noel);
   const tabs=`<div class="tabs" role="tablist" data-idx="${tabIdx}"><span class="thumb" aria-hidden="true"></span><button role="tab" aria-selected="${coursesTab==='liste'}" data-act="tab" data-val="liste">${T('tabList',{n:total})}</button><button role="tab" aria-selected="${coursesTab==='recettes'}" data-act="tab" data-val="recettes">${T('tabRecipes',{n:S.sel.length})}</button></div>`;
@@ -2838,40 +3162,43 @@ courses(){
   let idx=0;
   const aisles=RAYON_KEYS.map(k=>({label:d.rayons[k],lines:b.lines.filter(l=>l.ing.rayon===k)})).filter(g=>g.lines.length).map(g=>{
     const adone=g.lines.filter(l=>S.checked[l.ing.id]).length, atot=g.lines.length, all=adone===atot;
-    const aislePriced=g.lines.some(l=>l.priced);
-    const aisleSum=g.lines.reduce((a,l)=>a+l.numCost,0);
-    return `<section class="aisle ${all?'all-done':''}" data-aisle><h2><span>${g.label}</span><span class="aisle-meta"><span class="aisle-cnt" data-acnt>${adone}/${atot}</span><span>${aislePriced?E(aisleSum):'–'}</span></span></h2><div class="rows">${g.lines.map(l=>{
+    const aislePriced=g.lines.filter(l=>l.priced).length;
+    const aisleComplete=aislePriced===atot;
+    const aisleSum=g.lines.reduce((a,l)=>a+(l.priced?l.cost:0),0);
+    const aislePriceTxt=aislePriced===0?'–':(aisleComplete?E(aisleSum):'≥ '+E(aisleSum));
+    return `<section class="aisle ${all?'all-done':''}" data-aisle><h2><span>${g.label}</span><span class="aisle-meta"><span class="aisle-cnt" data-acnt>${adone}/${atot}</span><span>${aislePriceTxt}</span></span></h2><div class="rows">${g.lines.map(l=>{
       const on=!!S.checked[l.ing.id];
       const recStr=l.recipes.length>1?T('recipeCount',{n:l.recipes.length}):l.recipes[0];
+      const provShort=shortSrcText(l.pInfo);
+      const badgeAction=l.kind==='na'
+        ? `${priceBadgeHtml('na')}<button type="button" class="pbadge-btn" data-act="editprice" data-id="${l.ing.id}">${T('setPriceBtn')}</button>`
+        : (l.kind==='user'
+          ? `${priceBadgeHtml('user')}<button type="button" class="pbadge-edit" data-act="editprice" data-id="${l.ing.id}">${T('editPriceBtn')}</button>`
+          : priceBadgeHtml(l.kind));
       return `<label class="row ${on?'done':''}" style="--i:${idx++}"><input type="checkbox" data-act="check" data-id="${l.ing.id}" ${on?'checked':''}><span class="box">${ICON.check}</span>
-        <span class="nm"><b>${ingName(l.ing)}</b><small>${recStr} · ${fmtQty(l.need,l.ing)}${l.left>1e-6?` (${T('leftoverNote',{q:fmtQty(l.left,l.ing)})})`:''}</small></span>
-        <span class="rt"><b>${buyText(l)}</b><small>${l.priced?E(l.cost):'—'}</small>${unitPriceHtml(l.pInfo)}${priceBadgeHtml(l.kind)}</span></label>`;
+        <span class="nm"><b>${ingName(l.ing)}</b><small>${recStr} · ${fmtQty(l.need,l.ing)}${l.left>1e-6?` (${T('leftoverNote',{q:fmtQty(l.left,l.ing)})})`:''}</small>${provShort?`<span class="src-sub">${provShort}</span>`:''}</span>
+        <span class="rt"><b>${buyText(l)}</b><small>${l.priced?E(l.cost):'—'}</small>${unitPriceHtml(l.pInfo)}${badgeAction}</span></label>`;
     }).join('')}</div></section>`;
   }).join('');
 
-  const pbox=`<details class="rdet pbox" style="margin-top:16px"><summary><h3>${T('pboxTitle')}</h3><span class="chev">${CHEV}</span><span class="sm">${T('pboxSummary',b.counts)}</span></summary><div class="rd">
+  const pbox=`<details class="rdet pbox" style="margin-top:16px"><summary><h3>${T('pboxTitle')}</h3><span class="chev">${CHEV}</span><span class="sm">${T('pboxSummary5',{pct:b.coveragePct,...b.counts})}</span></summary><div class="rd">
     <p class="rd-note">${T('pboxIntro')}</p>
     <ul class="rd-ings">${b.lines.map(l=>{
       const pi=l.pInfo;
       const linkHtml=pi&&pi.code?` · <a href="https://prices.openfoodfacts.org/products/${encodeURIComponent(pi.code)}" target="_blank" rel="noopener">${T('pboxSeeProof')}</a>`:(pi&&pi.url?` · <a href="${pi.url}" target="_blank" rel="noopener">${T('pboxSeeStat')}</a>`:'');
-      return `<li><span>${ingName(l.ing)}<small>${srcText(pi)}${linkHtml}</small></span><span class="qty"><b>${pi?E(pi.p):'—'}</b><small>${l.ing.unit==='pc'&&l.ing.pack===1?T('perUnitWord'):T('packWord',{q:fmtQty(l.ing.pack,l.ing)})}</small>${unitPriceHtml(pi)}${priceBadgeHtml(l.kind)}</span></li>`;
+      const actBtn=(l.kind==='na'||l.kind==='user')?`<button type="button" class="pbadge-edit" data-act="editprice" data-id="${l.ing.id}">${l.kind==='na'?T('setPriceBtn'):T('editPriceBtn')}</button>`:'';
+      return `<li><span>${ingName(l.ing)}<small>${srcText(pi)}${linkHtml}</small></span><span class="qty"><b>${pi?E(pi.p):'—'}</b><small>${l.ing.unit==='pc'&&l.ing.pack===1?T('perUnitWord'):T('packWord',{q:fmtQty(l.ing.pack,l.ing)})}</small>${unitPriceHtml(pi)}${priceBadgeHtml(l.kind)}${actBtn}</span></li>`;
     }).join('')}</ul>
     <p class="rd-note">${T('pboxLicense')}</p></div></details>`;
 
   const naPart=b.counts.na?T('fineNaPart',{na:b.counts.na}):'';
-  const meterLine=b.pricedCount===0
-    ? `<p class="muted">${T('priceBadgeNa')} (${ctryName()})</p>`
-    : `<p class="${over>0?'bad':'muted'}">${over>0?T('overBy',{amt:E(over)}):T('leftOf',{left:E(p.budget-b.total),budget:E(p.budget)})}</p>${b.naCount>0?`<p class="muted" style="font-size:12.5px;margin-top:3px">${T('partialBasketNote',{priced:b.pricedCount,total:b.count,na:b.naCount})}</p>`:''}`;
 
   return step(noel?T('shopTitleFete'):T('shopTitleWeek'),`${store().n} (${ctryName()}) · ${p.people} ${pplW} · ${S.sel.length} ${noel?T('courseWord'):T('mealWord')}`,
     `${tabs}
-     <div class="bcard">
-       <div class="bcard-total"><span class="lab">${T('estTotalCap')}</span><div class="total" id="total">${b.pricedCount?E(shown):'–'}</div></div>
-       <div class="bcard-meter"><div class="meter ${over>0?'over':''}"><span id="mbar" style="width:${b.pricedCount?shownPct:0}%"></span></div>${meterLine}</div>
-       <div class="bcard-stat"><span class="lab">${T('cartCap')}</span><b class="bper-val" id="chk" data-total="${total}">${done} / ${total}</b></div>
-     </div>
+     ${renderBasketCard(b,p,noel,T('cartCap'),`${done} / ${total}`)}
      <div class="shop-tools">
        <button class="chipbtn solid" data-act="drive">${ICON.cart.replace('<svg','<svg width="15" height="15"')}${T('driveBtn')}</button>
+       ${b.naCount>0?`<button class="chipbtn" data-act="missingprices">${T('fillMissingBtn',{na:b.naCount})}</button>`:''}
        <button class="chipbtn" data-act="hidedone" aria-pressed="${hideChecked}">${T('hideCheckedBtn')}</button>
        <button class="chipbtn" id="uncheckbtn" data-act="uncheckall" ${done?'':'hidden'}>${T('uncheckAllBtn')}</button>
        ${noel?`<button class="chipbtn" data-act="noelcard">${ICON.card}${T('guestCardShort')}</button>`:''}
@@ -2989,17 +3316,24 @@ function afterRender(isRefresh=false){
   applyTheme();
   const s=S.step;
   if(s==='menu'||s==='courses'){
-    const p=S.prefs, b=basket(S.sel,p.people), pct=b.pricedCount?Math.min(100,p.budget?b.total/p.budget*100:100):0;
-    if(b.pricedCount){countUp($('#total'),b.total,shown); shown=b.total;} else shown=0;
+    const p=S.prefs, b=basket(S.sel,p.people), pct=b.pricedCount?Math.min(100,p.budget?b.knownSubtotal/p.budget*100:100):0;
+    const fmtTot=b.complete?E:(x=>'≥ '+E(x));
+    if(b.pricedCount){countUp($('#total'),b.knownSubtotal,shown,fmtTot); shown=b.knownSubtotal;} else shown=0;
     const bar=$('#mbar'); if(bar) requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width=pct+'%'}));
     shownPct=pct;
     if(s==='menu') hydratePhotos($('#screen'));
+    if(s==='courses'&&coursesTab==='liste'&&!isRefresh&&!isBootRender&&S.sel.length){
+      const shopSig=`${S.sel.join(',')}|${p.people}|${C().code}`;
+      if(_lastShopViewSig!==shopSig){
+        _lastShopViewSig=shopSig;
+        track('shopping_list_viewed',{items_count:b.count,priced_pct:b.coveragePct,complete_prices:b.complete,known_subtotal:b.knownSubtotal,budget:p.budget},{dedupKey:'shop_view:'+shopSig});
+      }
+    }
   }
   bindAccordions();
   fresh=null;
   if(s==='loading'){startTipCycle(); runLoading();}
   if(!isRefresh){
-    if(!isBootRender) track('step_view',{step:s,mode:S.prefs.mode,lang:L(),country:C().code});
     const h=$('.q'); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}
   }
 }
@@ -3031,14 +3365,28 @@ function go(to,dir=1){
   setTimeout(done,155);
 }
 function next(){
+  if(busy) return;
   haptic(8);
   const s=S.step;
-  if(s==='budget') track('budget_tier',{tier:budgetTier(),budget:S.prefs.budget,currency:C().currency,people:S.prefs.people,mode:S.prefs.mode,country:C().code});
-  if(s==='store') track('store_selected',{store:S.prefs.store,country:C().code,has_cp:!!S.prefs.place});
+  if(s==='intro'){
+    track('start_clicked',{people:S.prefs.people,budget:S.prefs.budget},{dedupKey:'start_clicked'});
+    ensurePrices();
+    return go(nextStepOf(s),1);
+  }
+  const seq=seqNow(), idx=seq.indexOf(s);
+  if([...EDITABLE,'recap'].includes(s)){
+    track('questionnaire_step_completed',{
+      step:s,
+      step_index:idx+1,
+      total_steps:seq.length-2,
+      editing:!!editing,
+      ...(s==='budget'?{tier:budgetTier(),budget:S.prefs.budget}:{}),
+      ...(s==='store'?{store:S.prefs.store,has_cp:!!S.prefs.place}:{})
+    },{dedupKey:`qstep:${s}:${editing?'edit':'flow'}`});
+  }
   if(editing&&EDITABLE.includes(s)){editing=false; return go('recap',1);}
   if(s==='recap') return begin();
-  if(s==='menu'){coursesTab='liste'; fallbackText='';}
-  if(s==='intro') ensurePrices();
+  if(s==='menu'){coursesTab='liste'; fallbackText=''; _lastShopViewSig='';}
   go(nextStepOf(s),1);
 }
 function back(){
@@ -3127,7 +3475,8 @@ async function getMenus(){
             }
           });
           const bAI=basket(picked,S.prefs.people);
-          if(bAI.pricedCount>0&&(bAI.total>S.prefs.budget*1.04||bAI.total<S.prefs.budget*0.65)&&localFallback.length){
+          const bAIFit=bAI.pricedCount>0?(bAI.complete?bAI.knownSubtotal:bAI.knownSubtotal*(bAI.count/bAI.pricedCount)):0;
+          if(bAI.pricedCount>0&&(bAIFit>S.prefs.budget*1.04||bAIFit<S.prefs.budget*0.65)&&localFallback.length){
             const mixed=chooseNoelSet([...candAI,...localFallback]);
             if(mixed.length===3&&evalSelection(mixed.map(id=>REC_BY[id]),S.prefs,budgetTier())<evalSelection(picked.map(id=>REC_BY[id]),S.prefs,budgetTier())) picked=mixed;
           }
@@ -3138,7 +3487,8 @@ async function getMenus(){
           const localFallback=activePool().filter(r=>!excluded(r)&&!ids.includes(r.id));
           let picked=ids.length>meals?chooseSet(candAI,meals):ids.slice();
           const bAI=basket(picked,S.prefs.people);
-          if(bAI.pricedCount>0&&bAI.total>S.prefs.budget*1.05&&localFallback.length){
+          const bAIFit=bAI.pricedCount>0?(bAI.complete?bAI.knownSubtotal:bAI.knownSubtotal*(bAI.count/bAI.pricedCount)):0;
+          if(bAI.pricedCount>0&&bAIFit>S.prefs.budget*1.05&&localFallback.length){
             const mixed=chooseSet([...candAI,...localFallback],meals);
             if(mixed.length===meals&&evalSelection(mixed.map(id=>REC_BY[id]),S.prefs,budgetTier())<evalSelection(picked.map(id=>REC_BY[id]),S.prefs,budgetTier())) picked=mixed;
           }
@@ -3151,14 +3501,20 @@ async function getMenus(){
         S.extra=[...(S.extra||[]).filter(x=>!kept.some(k=>k.id===x.id)),...kept].slice(-80);
         S.sig=sigNow(); S.checked={}; save();
         const b=basket(S.sel,S.prefs.people);
-        track('menu_generated',{source:'ia',model:data.model||'',cached:!!data.cached,mode:S.prefs.mode,lang:L(),country:C().code,currency:C().currency,tier:budgetTier(),store:S.prefs.store,people:S.prefs.people,budget:S.prefs.budget,total:b.total,priced:b.pricedCount,na:b.naCount,ms:Math.round(performance.now()-t0)});
+        track('menu_generated',{origin:'ai',model:data.model||'',cached:!!data.cached,tier:budgetTier(),store:S.prefs.store,people:S.prefs.people,meals_count:S.sel.length,budget:S.prefs.budget,known_subtotal:b.knownSubtotal,priced_pct:b.coveragePct,complete_prices:b.complete,na_count:b.naCount,ms:Math.round(performance.now()-t0)},{dedupKey:'menu_gen:'+S.sig});
         return;
       }
-    }catch(e){console.warn('Caddie : génération IA indisponible, recettes locales utilisées.',e&&e.message?e.message:e);}
+      track('generation_error',{reason:'empty_valid_recipes',fallback_used:'local_recipes'});
+    }catch(e){
+      const msg=String(e&&e.message||e||'error');
+      const reason=e&&e.name==='AbortError'?'timeout':(/^http \d+/.test(msg)?msg.replace(' ','_'):'network_error');
+      track('generation_error',{reason,fallback_used:'local_recipes'});
+      console.warn('Caddie : génération IA indisponible, recettes locales utilisées.',msg);
+    }
   }
   generate();
   const b=basket(S.sel,S.prefs.people);
-  track('menu_generated',{source:'local',mode:S.prefs.mode,lang:L(),country:C().code,currency:C().currency,tier:budgetTier(),store:S.prefs.store,people:S.prefs.people,budget:S.prefs.budget,total:b.total});
+  track('menu_generated',{origin:'local_fallback',tier:budgetTier(),store:S.prefs.store,people:S.prefs.people,meals_count:S.sel.length,budget:S.prefs.budget,known_subtotal:b.knownSubtotal,priced_pct:b.coveragePct,complete_prices:b.complete,na_count:b.naCount},{dedupKey:'menu_gen:'+S.sig});
 }
 async function runLoading(){
   const t0=performance.now();
@@ -3277,13 +3633,12 @@ function updateEquipUI(){
 function openRecipe(id){
   const r=REC_BY[id]; if(!r) return;
   haptic(8);
-  track('recipe_opened',{id:r.id,ai:!!r.ai,course:r.course||'semaine',lang:L(),country:C().code});
+  track('recipe_opened',{id:r.id,ai:!!r.ai,course:r.course||'semaine'});
   const m=$('#rmodal'), inMenu=S.sel.includes(id);
-  m.classList.remove('closing'); m.style.transform=''; m.style.transition='';
   m.innerHTML=`<div class="rm-top" id="rmdrag"><span class="rm-handle" aria-hidden="true"></span><button class="rm-x" data-act="closemodal" aria-label="${T('close')}">×</button></div>
     <div class="rm-body" tabindex="-1">${recipeDetail(r,true)}</div>
     <div class="rm-foot">${inMenu?'':`<button class="btn primary" data-act="addclose" data-id="${id}">${T('addToMenuBtn')}</button>`}<button class="btn" data-act="closemodal">${T('close')}</button></div>`;
-  if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
+  openModalDialog(m);
   const body=m.querySelector('.rm-body'); body.scrollTop=0; body.focus({preventScroll:true});
   hydratePhotos(m);
   bindSheetSwipe(m);
@@ -3394,9 +3749,8 @@ function openDriveAssistant(tab){
   driveFocusId='';
   track('drive_assistant_opened',{store:S.prefs.store,country:C().code,mode:S.prefs.mode});
   const m=$('#rmodal');
-  m.classList.remove('closing'); m.style.transform=''; m.style.transition='';
   renderDriveModal();
-  if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
+  openModalDialog(m);
   const body=m.querySelector('.rm-body'); if(body) body.scrollTop=0;
 }
 
@@ -3406,7 +3760,6 @@ function openRegenModal(){
   const noel=isNoel();
   const reasons=noel?D().regenReasonsFete:D().regenReasonsWeek;
   const m=$('#rmodal');
-  m.classList.remove('closing'); m.style.transform=''; m.style.transition='';
   m.innerHTML=`<div class="rm-top" id="rmdrag"><span class="rm-handle" aria-hidden="true"></span><button class="rm-x" data-act="closemodal" aria-label="${T('close')}">×</button></div>
     <div class="rm-body" tabindex="-1">
       <div class="regen-box">
@@ -3423,7 +3776,7 @@ function openRegenModal(){
       <button class="btn" data-act="regennow" data-val="plain">${T('regenPlainBtn')}</button>
       <button class="btn primary" data-act="regennow" data-val="feedback">${T('regenBtn')}${ICON.arrow}</button>
     </div>`;
-  if(typeof m.showModal==='function') m.showModal(); else m.setAttribute('open','');
+  openModalDialog(m);
   const body=m.querySelector('.rm-body'); body.scrollTop=0;
   bindSheetSwipe(m);
 }
@@ -3441,18 +3794,46 @@ function bindSheetSwipe(m){
   drag.addEventListener('touchend',()=>{if(!active) return; active=false; if(dy>85) closeRecipe(); else{m.style.transition='transform .28s cubic-bezier(.34,1.56,.64,1)'; m.style.transform='translateY(0)';}});
 }
 
+function legacyCopyFallback(text){
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text;
+    ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    if(typeof ta.setSelectionRange==='function') ta.setSelectionRange(0,text.length);
+    const ok=typeof document.execCommand==='function'&&document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  }catch(_){return false;}
+}
 async function shareOrCopy(title,text,okMsg,evName){
   haptic(10);
   if(navigator.share){
-    try{await navigator.share({title,text}); track(evName+'_shared',{mode:S.prefs.mode,lang:L(),country:C().code}); return;}
-    catch(e){if(e&&e.name==='AbortError') return;}
+    try{
+      await navigator.share({title,text});
+      if(evName==='list') track('shopping_list_shared',{items_count:basket(S.sel,S.prefs.people).count});
+      else if(evName) track(evName+'_shared');
+      return;
+    }catch(e){if(e&&e.name==='AbortError') return;}
   }
   copyText(text,okMsg,evName);
 }
 async function copyText(text,okMsg,evName){
   haptic(10);
-  try{await navigator.clipboard.writeText(text); fallbackText=''; flash(okMsg); if(evName) track(evName+'_copied',{mode:S.prefs.mode,lang:L(),country:C().code});}
-  catch(e){fallbackText=text; refresh(); const box=$('#copybox'); if(box){box.focus(); box.select(); box.scrollIntoView({block:'center'});} flash(T('toastSelectCopy'));}
+  let copied=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text); copied=true;}}catch(_){}
+  if(!copied) copied=legacyCopyFallback(text);
+  if(copied){
+    fallbackText=''; flash(okMsg);
+    if(evName==='list'||evName==='drive_list') track('shopping_list_copied',{via:evName==='drive_list'?'drive_assistant':'list_bar'});
+    else if(evName) track(evName+'_copied');
+    return;
+  }
+  fallbackText=text; refresh();
+  const box=$('#copybox'); if(box){box.focus(); box.select(); box.scrollIntoView({block:'center'});}
+  flash(T('toastSelectCopy'));
 }
 
 function leaveCard(id,cb){
@@ -3484,7 +3865,12 @@ function listText(){
   const head=(isNoel()?T('txtListHeadFete',{store:store().n,country:ctryName(),p:p.people,word:w}):T('txtListHeadWeek',{store:store().n,country:ctryName(),p:p.people,word:w,m:S.sel.length}))+'\n';
   const body=RAYON_KEYS.map(k=>({label:d.rayons[k],lines:b.lines.filter(l=>l.ing.rayon===k)})).filter(g=>g.lines.length)
     .map(g=>g.label+'\n'+g.lines.map(l=>`- ${ingName(l.ing)} : ${buyText(l)} (${l.priced?E(l.cost):T('priceBadgeNa')})`).join('\n')).join('\n\n');
-  return head+'\n'+body+`\n\n${T('estTotalCap')} : ${b.pricedCount?E(b.total):T('priceBadgeNa')}`;
+  const totalFoot=b.pricedCount===0
+    ? `${T('estTotalCap')} : ${T('priceBadgeNa')}`
+    : (b.complete
+      ? `${T('estTotalCap')} : ${E(b.knownSubtotal)} (${T('pricedPctPill',{pct:100,priced:b.pricedCount,total:b.count})})`
+      : `${T('knownSubtotalCap')} (${T('pricedPctPill',{pct:b.coveragePct,priced:b.pricedCount,total:b.count})}) : ≥ ${E(b.knownSubtotal)}`);
+  return head+'\n'+body+'\n\n'+totalFoot;
 }
 
 /* ---------- Événements ---------- */
@@ -3492,26 +3878,50 @@ document.addEventListener('click',e=>{
   if(e.target.id==='rmodal') return closeRecipe();
   const el=e.target.closest('[data-act]'); if(!el||el.disabled) return;
   const {act,key,val,id}=el.dataset, p=S.prefs;
+  if(act==='editprice'||act==='missingprices'){e.preventDefault(); e.stopPropagation();}
   switch(act){
     case 'locale': return openLocaleModal();
     case 'geopopchange': dismissGeoPopup(); return openLocaleModal();
     case 'geopopclose': haptic(5); return dismissGeoPopup();
+    case 'missingprices': return openMissingPricesModal('');
+    case 'editprice': return openMissingPricesModal(id||'');
+    case 'clearmanualprice': {
+      haptic(7);
+      setManualPrice(id,'',false);
+      const b=basket(S.sel,p.people);
+      if(b.naCount>0||Object.keys((S.manualPrices&&S.manualPrices[manualScopeKey()])||{}).length>0) openMissingPricesModal('');
+      else closeRecipe();
+      flash(T('mpSavedToast'));
+      return;
+    }
+    case 'savemanualprices': {
+      haptic(10);
+      document.querySelectorAll('#rmodal input[data-mp-id]').forEach(inp=>{
+        setManualPrice(inp.dataset.mpId,inp.value,true);
+      });
+      closeRecipe();
+      refresh();
+      flash(T('mpSavedToast'));
+      return;
+    }
     case 'quickdemo': {
       haptic(10);
       const noel=isNoel(), isMaghreb=(C().code==='DZ'||C().code==='MA');
       S.prefs.people=noel?Math.max(4,S.prefs.people):(isMaghreb?Math.max(4,S.prefs.people):S.prefs.people);
       if(!noel) S.prefs.meals=5;
-      S.prefs.budget=noel?C().budget.feteDefault:C().budget.weekDefault;
+      if(!S.prefs.budgetManual) S.prefs.budget=noel?C().budget.feteDefault:C().budget.weekDefault;
       ensurePrices();
       generate();
-      track('quick_demo_opened',{mode:S.prefs.mode,country:C().code,currency:C().currency,lang:L(),people:S.prefs.people,budget:S.prefs.budget});
+      const b=basket(S.sel,S.prefs.people);
+      track('express_menu_clicked',{people:S.prefs.people,budget:S.prefs.budget},{dedupKey:'express_menu_clicked'});
+      track('menu_generated',{origin:'express',tier:budgetTier(),store:S.prefs.store,people:S.prefs.people,meals_count:S.sel.length,budget:S.prefs.budget,known_subtotal:b.knownSubtotal,priced_pct:b.coveragePct,complete_prices:b.complete,na_count:b.naCount},{dedupKey:'menu_gen:express:'+S.sig});
       go('menu',1);
       setTimeout(()=>flash(T('quickDemoToast')),240);
       return;
     }
     case 'customize': haptic(8); editing=false; return go('people',1);
-    case 'setlang': return applyLanguageChange(val);
-    case 'setcountry': return applyCountryChange(val);
+    case 'setlang': return applyLanguageChange(val,true);
+    case 'setcountry': return applyCountryChange(val,true);
     case 'setunits': return applyUnitsChange(val);
     case 'theme': return toggleTheme();
     case 'snow': return toggleSnow();
@@ -3527,8 +3937,8 @@ document.addEventListener('click',e=>{
     }
     case 'setmeals': return setCount('meals',+val,+val>p.meals);
     case 'setpeople': return setCount('people',+val,+val>p.people);
-    case 'budget': {haptic(8); p.budget=+val; save(); const i=$('#budget'); if(i){i.value=val; i.style.setProperty('--len',String(val).length);} restart(el,'pop'); updateBudgetUI(); return;}
-    case 'store': {haptic(9); p.store=val; save(); ensurePrices(); document.querySelectorAll('[data-act="store"]').forEach(b=>b.setAttribute('aria-pressed',String(b===el))); restart(el,'pop'); return;}
+    case 'budget': {haptic(8); p.budget=+val; p.budgetManual=true; save(); const i=$('#budget'); if(i){i.value=val; i.style.setProperty('--len',String(val).length);} restart(el,'pop'); updateBudgetUI(); return;}
+    case 'store': {haptic(9); p.store=val; p.storeManual=true; save(); ensurePrices(); document.querySelectorAll('[data-act="store"]').forEach(b=>b.setAttribute('aria-pressed',String(b===el))); restart(el,'pop'); return;}
     case 'toggle': {haptic(8); const a=p[key], i=a.indexOf(val); if(i>-1) a.splice(i,1); else a.push(val); save();
       el.setAttribute('aria-pressed',String(i===-1)); restart(el,'pop');
       if(key==='avoid') updateAvoidUI(); else if(key==='equip') updateEquipUI(); else updateTasteUI();
@@ -3635,19 +4045,32 @@ document.addEventListener('click',e=>{
     case 'open': return openRecipe(id);
     case 'closemodal': return closeRecipe();
     case 'addclose': closeRecipe(); if(!S.sel.includes(id)){S.sel.push(id); save(); fresh=id;} refresh(); flash(T('toastAdded')); return;
-    case 'tab': if(coursesTab!==val){haptic(7); coursesTab=val; fallbackText=''; track('courses_tab',{tab:val}); refresh();} return;
+    case 'tab': {
+      if(coursesTab!==val){
+        haptic(7); coursesTab=val; fallbackText=''; refresh();
+        if(val==='liste'&&S.sel.length){
+          const b=basket(S.sel,p.people);
+          const shopSig=`${S.sel.join(',')}|${p.people}|${C().code}`;
+          if(_lastShopViewSig!==shopSig){
+            _lastShopViewSig=shopSig;
+            track('shopping_list_viewed',{items_count:b.count,priced_pct:b.coveragePct,complete_prices:b.complete,known_subtotal:b.knownSubtotal,budget:p.budget},{dedupKey:'shop_view:'+shopSig});
+          }
+        }
+      }
+      return;
+    }
     case 'toggleall': {haptic(7); const ds=[...document.querySelectorAll('details.rdet')], open=ds.some(d=>!d.open); ds.forEach(d=>{d.open=open}); el.textContent=open?T('collapseAll'):T('expandAll'); return;}
     case 'restart': haptic(8); editing=false; return go('intro',-1);
   }
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='budget'){
-    S.prefs.budget=Math.max(0,parseFloat(e.target.value)||0); save();
+    S.prefs.budget=Math.max(0,parseFloat(e.target.value)||0); S.prefs.budgetManual=true; save();
     e.target.style.setProperty('--len',String(e.target.value||'0').length||1);
     updateBudgetUI(false);
   }else if(e.target.id==='bslider'){
     const v=Number(e.target.value)||C().budget.weekDefault;
-    S.prefs.budget=v; save();
+    S.prefs.budget=v; S.prefs.budgetManual=true; save();
     const inp=$('#budget'); if(inp){inp.value=v; inp.style.setProperty('--len',String(v).length);}
     updateBudgetUI(true);
   }else if(e.target.id==='freenote'){
@@ -3659,13 +4082,19 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#rmodal').open){e.preventDefault(); closeRecipe(); return;}
+  if(e.key==='Enter'&&e.target&&e.target.dataset&&e.target.dataset.mpId){
+    e.preventDefault();
+    const sb=document.querySelector('#rmodal [data-act="savemanualprices"]');
+    if(sb) sb.click();
+    return;
+  }
   if(e.key==='Enter'&&e.target.id==='cp'){e.preventDefault(); setPlace(); return;}
-  if(e.key==='Enter'&&!e.target.closest('button,a,textarea,select,label,dialog')){
+  if(e.key==='Enter'&&!e.target.closest('button,a,textarea,select,label,dialog,input')){
     const n=$('[data-act="next"]'); if(n&&!n.disabled){e.preventDefault(); n.click();}
   }
 });
 
-/* ---------- Démarrage ---------- */
+/* ---------- Démarrage Non Bloquant ---------- */
 if((C().code==='DZ'||C().code==='MA')&&!S.sel.length&&!localStorage.getItem(KEY)) S.prefs.people=4;
 syncLocaleDOM();
 renderTopBar();
@@ -3675,6 +4104,7 @@ if(!VIEWS[S.step]||S.step==='loading') S.step=(S.sel.length&&S.sig)?'recap':'int
 if(S.step==='menu'||S.step==='courses'){ if(!S.sel.length) S.step='recap'; }
 renderScreen(1);
 isBootRender=false;
+setTimeout(scheduleConfigAndGeo,0);
 setTimeout(ensurePrices,S.step==='intro'?350:0);
 </script>
 </body>

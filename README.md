@@ -78,7 +78,18 @@ Le pays de l'utilisateur est **détecté automatiquement** dès l'arrivée (fuse
    - **Royaume-Uni (`GB`, `GBP`)** : Office for National Statistics (ONS) — séries `MM23` (*Consumer Price Inflation Average Prices*).
    - **Irlande (`IE`, `EUR`)** : Central Statistics Office (CSO) — cube PxStat `CPM12` (*National Average Prices*).
 5. **Estimation locale documentée (`estime_local` → *Prix estimé*)** : uniquement lorsqu'une base de référence locale documentée existe pour le pays (`FR` : référence E.Leclerc France 2026 en `EUR`).
-6. **Prix indisponible (`indisponible` → *Prix indisponible*)** : affiché en toute transparence lorsqu'aucune donnée locale fiable n'existe dans le pays sélectionné.
+6. **Prix indisponible & saisie manuelle (`indisponible` → *Prix indisponible* / *Prix saisi*)** : un prix manquant n'est **jamais considéré comme égal à zéro** et aucune économie certaine n'est annoncée sur un panier incomplet (affichage du `% d'articles tarifés` et du `Sous-total connu ≥ ...`). L'utilisateur peut renseigner ou modifier manuellement le prix en magasin de n'importe quel article (isolé par pays et devise sur son appareil).
+
+---
+
+## Suivi statistique sans cookies (Umami Cloud)
+
+Respecte `Global Privacy Control (GPC)` et `Do Not Track`, dédoublonne les événements et enrichit anonymement chaque étape de l'entonnoir avec `country`, `currency`, `lang`, `mode`, `device_type` (`mobile` / `tablet` / `desktop`), `browser_env` (`youtube`, `tiktok`, `instagram`, `facebook`, `browser`) et `traffic_source` :
+
+- `country_detected`, `country_changed`
+- `start_clicked`, `express_menu_clicked`
+- `questionnaire_step_completed`, `menu_generated`, `generation_error`
+- `shopping_list_viewed`, `shopping_list_copied`, `shopping_list_shared`
 
 ---
 
