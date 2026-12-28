@@ -10,20 +10,20 @@ Application web internationale (page unique ultra-rapide + fonctions serverless 
 ## Architecture du projet
 
 ```
-index.html                     Interface complète (SPA légère, mobile-first, RTL arabe, carte PNG invités)
-lib/countries.js               Configuration centralisée : 7 langues, 12 pays, 6 devises, enseignes & Drive
+index.html                     Interface complète (SPA légère, mobile-first, RTL arabe, pop-up GeoIP 5 s, menu express 1 clic)
+lib/countries.js               Configuration centralisée : 7 langues, 13 pays, 7 devises, enseignes, Drive & fuseaux horaires
 lib/catalogue.js               Catalogue de référence des 294 ingrédients (unités, rayons, allergènes, paliers)
 lib/openprices.js              Connecteur Open Prices (Open Food Facts, ODbL) isolé par pays, devise, enseigne & zone
-lib/providers/public_stats.js  Connecteurs statistiques publics officiels (Statistique Canada, US BLS, UK ONS, CSO Ireland)
+lib/providers/public_stats.js  Connecteurs statistiques publics officiels (WFP/HDX Algérie, StatCan, US BLS, UK ONS, CSO Ireland)
 lib/providers/kroger.js        Connecteur optionnel Kroger Public API (prix par magasin aux États-Unis)
 i18n/ui.js                     Traductions centralisées de l'interface & des 40 unités en 7 langues
 i18n/ingredients.js            Traductions complètes des 294 ingrédients en 7 langues
-i18n/recipes.js                Traductions complètes des 58 recettes intégrées (titres, étapes, astuces)
+i18n/recipes.js                Traductions complètes des 62 recettes intégrées (titres, étapes, astuces)
 api/prix.js                    Moteur intelligent de tarification à 6 niveaux de priorité + statistiques de couverture
-api/geo.js                     Géocodage international (codes postaux & villes des 12 pays, coordonnées arrondies à 0,15°)
+api/geo.js                     Géocodage international (codes postaux, wilayas DZ & villes des 13 pays, pas de 0,15°)
 api/menus.js                   Génération IA multilingue & locale (Gemini -> secours Groq/xAI) avec validation stricte
 api/photo.js                   Illustrations culinaires HD (Unsplash / Pixabay / Pexels + 51 photos WebP locales)
-api/config.js                  Configuration publique d'analytics sans cookies (Umami Cloud)
+api/config.js                  Analytics sans cookies (Umami Cloud) + détection automatique du pays par IP Edge Vercel
 ```
 
 ---
@@ -42,11 +42,15 @@ La langue d'affichage et le pays de courses sont **totalement indépendants** vi
 
 ---
 
-## Pays, devises et enseignes (12 pays)
+## Pays, devises et enseignes (13 pays)
+
+Le pays de l'utilisateur est **détecté automatiquement** dès l'arrivée (fuseau horaire instantané + en-tête IP Edge Vercel `x-vercel-ip-country` / secours `api.country.is`, avec une notification discrète de **5 secondes** permettant de changer en 1 clic).
 
 | Pays | Code | Devise | Enseignes configurées (+ « Autre magasin ») |
 |---|---|---|---|
 | France | `FR` | `EUR` | E.Leclerc, Carrefour, Intermarché, Auchan, Super U, Lidl, Aldi |
+| Algérie | `DZ` | `DZD` (`DA` / `د.ج`) | Uno, Ardis, Family Shop, Carrefour, Four Weeks, Supérette & Marché, Yassir Market |
+| Maroc | `MA` | `MAD` | Marjane, Carrefour, BIM, Aswak Assalam, Atacadao |
 | Belgique | `BE` | `EUR` | Colruyt, Delhaize, Carrefour, Lidl, Aldi |
 | Suisse | `CH` | `CHF` | Migros, Coop, Denner, Lidl, Aldi |
 | Canada | `CA` | `CAD` | Metro, IGA, Maxi, Super C, Walmart, Provigo |
@@ -56,7 +60,6 @@ La langue d'affichage et le pays de courses sont **totalement indépendants** vi
 | Allemagne | `DE` | `EUR` | Edeka, REWE, Aldi, Lidl, Kaufland |
 | Espagne | `ES` | `EUR` | Mercadona, Carrefour, Lidl, Dia, Eroski, Alcampo |
 | Pays-Bas | `NL` | `EUR` | Albert Heijn, Jumbo, Lidl, PLUS, Aldi |
-| Maroc | `MA` | `MAD` | Marjane, Carrefour, BIM, Aswak Assalam, Atacadao |
 | Italie | `IT` | `EUR` | Conad, Coop, Esselunga, Eurospin, Lidl |
 
 **Isolation stricte :** deux pays partageant l'euro (`FR`, `BE`, `DE`, `ES`, `IT`, `NL`, `IE`) ne mélangent jamais leurs prix, aucune conversion de taux de change n'est utilisée comme substitut à un prix local, et l'IA n'invente jamais de tarif.
@@ -69,6 +72,7 @@ La langue d'affichage et le pays de courses sont **totalement indépendants** vi
 2. **Prix enseigne national (`magasin_pays` → *Prix relevé*)** : relevé de la même enseigne dans le même pays (Open Prices).
 3. **Prix autres enseignes du pays (`pays` → *Prix relevé*)** : relevés vérifiés dans le même pays et la même devise (Open Prices / Kroger US).
 4. **Prix moyens statistiques publics (`stat_publique` → *Prix moyen*)** : séries officielles nationales gratuites sous licence ouverte :
+   - **Algérie (`DZ`, `DZD`)** : UN World Food Programme / HDX — *Algeria Food Prices* (`wfp_food_prices_dza.csv`, prix de détail vérifiés en dinars algériens).
    - **Canada (`CA`, `CAD`)** : Statistique Canada WDS — Table `18-10-0245-01` (prix de détail mensuels par province).
    - **États-Unis (`US`, `USD`)** : U.S. Bureau of Labor Statistics (BLS) — séries `APU00007...` (*Average Retail Food Prices*).
    - **Royaume-Uni (`GB`, `GBP`)** : Office for National Statistics (ONS) — séries `MM23` (*Consumer Price Inflation Average Prices*).
@@ -101,6 +105,7 @@ Toutes les clés restent exclusivement côté serveur dans **Vercel → Settings
 ## Licences des données de prix
 
 - **Open Prices** : © Open Food Facts et contributeurs — [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
+- **UN World Food Programme / HDX (Algérie)** : *Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO)*.
 - **Statistique Canada** : Licence du gouvernement ouvert – Canada (*Statistics Canada Open Licence*).
 - **U.S. Bureau of Labor Statistics (BLS)** : Domaine public fédéral américain.
 - **UK Office for National Statistics (ONS)** : *Open Government Licence v3.0*.

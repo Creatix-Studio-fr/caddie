@@ -53,7 +53,7 @@ const DEFAULT_EQUIP = ['plaques', 'four', 'micro'];
 const MAX_RECIPES = 28;
 const COURSES = ['entree', 'plat', 'dessert'];
 
-const CURRENCY_SCALE = { EUR: 1, GBP: 0.88, USD: 1.15, CAD: 1.55, CHF: 1.35, MAD: 10.5 };
+const CURRENCY_SCALE = { EUR: 1, GBP: 0.88, USD: 1.15, CAD: 1.55, CHF: 1.35, MAD: 10.5, DZD: 135 };
 
 const TASTE_LABELS = {
   rapide: 'quick (25 min max)', eco: 'low cost / budget-friendly', leger: 'light & fresh', confort: 'comfort food', cremeux: 'creamy',
@@ -118,7 +118,8 @@ const COUNTRY_RARE = {
   CA: new Set(['pintade', 'boudinblanc', 'boudinnoir', 'paupiette', 'saucissefumee', 'flageolets', 'saintnectaire', 'cantal']),
   GB: new Set(['pintade', 'boudinblanc', 'paupiette', 'saucissefumee', 'rillettes', 'flageolets', 'saintnectaire', 'cantal', 'pdtpersillade']),
   IE: new Set(['pintade', 'boudinblanc', 'paupiette', 'saucissefumee', 'rillettes', 'flageolets', 'saintnectaire', 'cantal', 'pdtpersillade']),
-  MA: new Set(['lardons', 'jambon', 'jamboncru', 'bacon', 'poitrinefumee', 'filetmignon', 'coteporc', 'echineporc', 'rotiporc', 'saucisses', 'chipolatas', 'saucissefumee', 'boudinblanc', 'boudinnoir', 'pancetta', 'rillettes', 'viandehacheeporc', 'chorizo', 'vinblanc', 'vinrouge', 'cidre', 'foiegras', 'reblochon', 'saintnectaire', 'cantal'])
+  MA: new Set(['lardons', 'jambon', 'jamboncru', 'bacon', 'poitrinefumee', 'filetmignon', 'coteporc', 'echineporc', 'rotiporc', 'saucisses', 'chipolatas', 'saucissefumee', 'boudinblanc', 'boudinnoir', 'pancetta', 'rillettes', 'viandehacheeporc', 'chorizo', 'vinblanc', 'vinrouge', 'cidre', 'foiegras', 'reblochon', 'saintnectaire', 'cantal']),
+  DZ: new Set(['lardons', 'jambon', 'jamboncru', 'bacon', 'poitrinefumee', 'filetmignon', 'coteporc', 'echineporc', 'rotiporc', 'saucisses', 'chipolatas', 'saucissefumee', 'boudinblanc', 'boudinnoir', 'pancetta', 'rillettes', 'viandehacheeporc', 'chorizo', 'vinblanc', 'vinrouge', 'cidre', 'foiegras', 'huitres', 'oeufstruite', 'pintade', 'reblochon', 'saintnectaire', 'cantal'])
 };
 
 function ingForbidden(id, avoid) {
@@ -149,8 +150,8 @@ function allowedIngredientIds(p, tier, dealsSet) {
   const filtered = base.filter(id => {
     const g = INGREDIENTS[id];
     if (rareSet && rareSet.has(id) && p.prices[id] == null) {
-      // In Morocco, strictly skip pork & cooking alcohol by default unless user explicitly asks in note
-      if (countryCfg.code === 'MA') return false;
+      // In Morocco and Algeria, strictly skip pork & cooking alcohol by default unless user explicitly asks in note
+      if (countryCfg.code === 'MA' || countryCfg.code === 'DZ') return false;
       return false;
     }
     if (dealsSet && dealsSet.has(id)) return true;
@@ -185,7 +186,7 @@ function cleanPrefs(p) {
   const countryCfg = getCountry(p.country || 'FR');
   const langCfg = getLang(p.lang || countryCfg.defaultLang || 'fr');
   const storeCfg = getStore(countryCfg.code, p.store);
-  const maxBudget = countryCfg.currency === 'MAD' ? 15000 : 3000;
+  const maxBudget = countryCfg.currency === 'DZD' ? 250000 : countryCfg.currency === 'MAD' ? 15000 : 3000;
   const defBudget = mode === 'fete' ? countryCfg.budget.feteDefault : countryCfg.budget.weekDefault;
   const avoid = (Array.isArray(p.avoid) ? p.avoid : []).filter(x => AVOID_TEST[x]).slice(0, 15);
   return {

@@ -798,6 +798,82 @@
         ar: ['اخفق البيض مع جبن الماسكاربوني (وملعقة سكر حسب الرغبة) حتى تتكون كريمة ناعمة.', 'كسّر بسكويت السبيكولوس في قاع الكؤوس وضع طبقة من التوت الأحمر.', 'غطِّ الوجه بكريمة الماسكاربوني بسخاء، زيّن بفتات البسكويت وبرّدها قبل التقديم.'],
         it: ['Monta le uova con il mascarpone (e un cucchiaio di zucchero a piacere) fino a ottenere una crema liscia.', 'Sbriciola gli speculoos sul fondo delle coppe e aggiungi i frutti di bosco scongelati.', 'Copri con la crema al mascarpone, completa con briciole di biscotto e fai riposare in frigo.']
       }
+    },
+    couscouspoulet: {
+      n: ['Chicken Couscous with Chickpeas & Tender Vegetables', 'Hähnchen-Couscous mit Kichererbsen und zartem Gemüse', 'Cuscús de pollo con garbanzos y verduras tiernas', 'Kipcouscous met kikkererwten en zachte groenten', 'كسكس بالدجاج والحمص والخضار المشكّلة', 'Couscous di pollo con ceci e verdure morbide'],
+      tip: [
+        'Fluff the warm semolina with a drizzle of olive oil or a knob of butter using a fork for airy grains.',
+        'Den warmen Couscous mit etwas Olivenöl oder Butter und einer Gabel locker auflockern.',
+        'Suelta la sémola caliente con un hilo de aceite de oliva o mantequilla usando un tenedor.',
+        'Maak de warme couscous luchtig los met een vork en een scheutje olijfolie of klontje boter.',
+        'افرك السميد الدافئ بقليل من زيت الزيتون أو الزبدة بواسطة شوكة للحصول على حبات خفيفة ومتفرقة.',
+        'Sgrana la semola calda con una forchetta e un filo d’olio d’oliva o una noce di burro.'
+      ],
+      s: {
+        en: ['Brown chicken legs 6 min in a pot with sliced onion and spices from your pantry, then cover with water.', 'Add peeled carrots and turnips cut into chunks; simmer covered for 20 min.', 'Add zucchini chunks and drained chickpeas and cook 12–15 min more. Fluff couscous with equal boiling broth/water for 5 min and serve together.'],
+        de: ['Hähnchenschenkel mit Zwiebeln und Gewürzen 6 Min. im Topf anbraten, dann mit Wasser bedecken.', 'Geschälte Karotten und Rüben in Stücken zugeben und 20 Min. zugedeckt schmoren.', 'Zucchini und abgetropfte Kichererbsen zugeben und weitere 12–15 Min. garen. Couscous 5 Min. in kochendem Wasser/Brühe quellen lassen und anrichten.'],
+        es: ['Dora los muslos de pollo 6 min en una olla con cebolla y especias, y cubre con agua.', 'Añade zanahorias y nabos pelados en trozos; cuece tapado 20 min.', 'Incorpora calabacín y garbanzos escurridos 12–15 min más. Hidrata la sémola 5 min con caldo o agua hirviendo y sirve.'],
+        nl: ['Braad de kippenbouten 6 min aan met ui en specerijen in een pan en schenk er water bij.', 'Voeg stukken wortel en raap toe en laat 20 min afgedekt sudderen.', 'Voeg courgette en kikkererwten toe en kook nog 12–15 min. Wel de couscous 5 min in kokend water of bouillon en serveer.'],
+        ar: ['حمّر أفخاذ الدجاج مع البصل المفروم والتوابل لمدة ٦ دقائق في قدر، ثم اغمُرها بالماء.', 'أضف الجزر واللفت المقطعين واترك المرق يطهى مغطى لمدة ٢٠ دقيقة.', 'أضف الكوسا والحمص واتركها ١٢ إلى ١٥ دقيقة إضافية. حضّر الكسكس بالماء الساخن أو المرق ٥ دقائق وقدّمه ساخناً.'],
+        it: ['Rosola le cosce di pollo per 6 min in pentola con cipolla e spezie, poi copri con acqua.', 'Aggiungi carote e rape a pezzi e cuoci coperto per 20 min.', 'Unisci zucchine e ceci scolati per altri 12–15 min. Fai rinvenire il couscous 5 min con acqua o brodo bollente e servi.']
+      }
+    },
+    tajineolives: {
+      n: ['Chicken Tagine with Green Olives, Lemon & Potatoes (Tajine Zitoune)', 'Hähnchen-Tajine mit grünen Oliven, Zitrone und Kartoffeln', 'Tajín de pollo con aceitunas verdes, limón y patatas', 'Kiptajine met groene olijven, citroen en aardappelen', 'طاجين الزيتون بالدجاج والبطاطس والليمون', 'Tajine di pollo alle olive verdi, limone e patate'],
+      tip: [
+        'Blanch green olives 5 minutes in boiling water first to soften excess salt while keeping all their aroma.',
+        'Grüne Oliven vorab 5 Minuten in kochendem Wasser blanchieren, um überschüssiges Salz zu mildern.',
+        'Escalda las aceitunas verdes 5 minutos en agua hirviendo para suavizar el exceso de sal.',
+        'Kook de groene olijven eerst 5 minuten in water om overtollig zout te verzachten.',
+        'اسلق الزيتون الأخضر ٥ دقائق في ماء مغلي أولاً للتخلص من الملوحة الزائدة مع الحفاظ على نكهته.',
+        'Sbollenta le olive verdi 5 minuti in acqua bollente per attenuare il sale in eccesso.'
+      ],
+      s: {
+        en: ['Blanch green olives 5 min in boiling water and drain. Slice onion, carrots, and potatoes.', 'Golden the chicken pieces with onion 5 min in a pot, add carrots, potatoes, and a glass of water; simmer covered 20 min.', 'Add blanched olives and lemon juice for 8 min until the sauce is glossy, then finish with fresh parsley.'],
+        de: ['Grüne Oliven 5 Min. in kochendem Wasser blanchieren und abgießen. Zwiebel, Karotten und Kartoffeln schneiden.', 'Hähnchenstücke mit Zwiebel 5 Min. anbraten, Karotten, Kartoffeln und ein Glas Wasser zugeben und 20 Min. schmoren.', 'Oliven und Zitronensaft 8 Min. mitköcheln lassen und mit frischer Petersilie bestreuen.'],
+        es: ['Escalda las aceitunas 5 min y escurre. Corta cebolla, zanahorias y patatas.', 'Dora el pollo con la cebolla 5 min, añade zanahorias, patatas y un vaso de agua; cuece tapado 20 min.', 'Añade las aceitunas y zumo de limón 8 min más y termina con perejil fresco.'],
+        nl: ['Blancheer de groene olijven 5 min en giet af. Snijd ui, wortels en aardappelen.', 'Bak de kip met ui 5 min goudbruin, voeg wortel, aardappel en een glas water toe en stoof 20 min.', 'Voeg olijven en citroensap toe, laat nog 8 min sudderen en werk af met verse peterselie.'],
+        ar: ['اسلق الزيتون الأخضر ٥ دقائق في ماء مغلي ثم صفّه. قطّع البصل والجزر والبطاطس.', 'قلّب قطع الدجاج مع البصل ٥ دقائق، أضف الجزر والبطاطس وكوب ماء واتركها تطهى ٢٠ دقيقة على نار هادئة.', 'أضف الزيتون وعصير الليمون لمدة ٨ دقائق حتى يتخثر المرق، وزيّن بالبقدونس الطازج.'],
+        it: ['Sbollenta le olive verdi per 5 min e scolale. Taglia cipolla, carote e patate.', 'Rosola il pollo con la cipolla 5 min, unisci carote, patate e un bicchiere d’acqua; cuoci coperto 20 min.', 'Aggiungi olive e succo di limone per altri 8 min e completa con prezzemolo fresco.']
+      }
+    },
+    chorbalentilles: {
+      n: ['Velvety Red Lentil, Tomato & Cilantro Chorba Soup', 'Samtige Rote-Linsen-Chorba mit Tomate und Koriander', 'Chorba cremosa de lentejas rojas, tomate y cilantro', 'Fluweelzachte rode-linzenchorba met tomaat en koriander', 'شوربة العدس الأحمر بالطماطم والكزبرة والليمون', 'Chorba vellutata di lenticchie rosse, pomodoro e coriandolo'],
+      tip: [
+        'Squeeze fresh lemon juice right into each bowl at the table to brighten the warm spices.',
+        'Einen Spritzer frischen Zitronensaft erst direkt am Tisch in die Schale geben.',
+        'Añade unas gotas de limón fresco justo al servir para realzar todos los aromas.',
+        'Knijp pas aan tafel wat vers citroensap boven de kom voor extra frisheid.',
+        'أضف عصرة ليمون طازج في كل صحن عند التقديم مباشرة لإبراز النكهة الدافئة.',
+        'Aggiungi qualche goccia di limone fresco direttamente nel piatto a tavola.'
+      ],
+      s: {
+        en: ['Rinse red lentils. Sauté diced onion, carrots, and potatoes 4 min in a pot with a drizzle of oil and pantry spices.', 'Add crushed tomatoes, red lentils, and cover generously with water; simmer 18 min until tender.', 'Blend lightly or leave rustic, then serve piping hot topped with chopped cilantro and lemon wedges.'],
+        de: ['Rote Linsen abspülen. Gewürfelte Zwiebel, Karotten und Kartoffeln 4 Min. mit etwas Öl und Gewürzen anschwitzen.', 'Gehackte Tomaten und Linsen zugeben, reichlich mit Wasser bedecken und 18 Min. weich kochen.', 'Nach Wunsch kurz anpürieren und heiß mit frischem Koriander und Zitrone servieren.'],
+        es: ['Lava las lentejas rojas. Rehoga cebolla, zanahoria y patata en dados 4 min con aceite y especias.', 'Añade el tomate triturado, las lentejas y cubre con agua; cuece 18 min a fuego suave.', 'Tritura ligeramente si prefieres textura cremosa y sirve con cilantro fresco y limón.'],
+        nl: ['Spoel de rode linzen af. Fruit ui, wortel en aardappel in blokjes 4 min met olie en kruiden.', 'Voeg tomatenblokjes en linzen toe, schenk er ruim water bij en kook 18 min zachtjes gaar.', 'Pureer kort of laat rustiek en serveer warm met verse koriander en citroen.'],
+        ar: ['اغسل العدس الأحمر جيداً. شوّح البصل والجزر والبطاطس المقطعة ٤ دقائق مع قليل من الزيت والتوابل.', 'أضف الطماطم والعدس الأحمر واغمُر المكونات بالماء، واتركها تطهى ١٨ دقيقة على نار هادئة.', 'اطحن الشوربة خفيفاً أو اتركها بقوامها، وقدّمها ساخنة مع الكزبرة الطازجة وعصرة ليمون.'],
+        it: ['Sciacqua le lenticchie rosse. Rosola cipolla, carote e patate a dadini per 4 min con olio e spezie.', 'Unisci la polpa di pomodoro, le lenticchie e copri con acqua; cuoci 18 min a fuoco dolce.', 'Frulla leggermente per una consistenza vellutata e servi con coriandolo fresco e limone.']
+      }
+    },
+    gratinpoulet: {
+      n: ['Golden Chicken, Potato & Melting Cheese Gratin', 'Goldbrauner Hähnchen-Kartoffel-Käse-Auflauf', 'Gratinado fundente de patatas, pollo y queso', 'Romige aardappel-kipgratin met gesmolten kaas', 'غراتان الدجاج والبطاطس بالجبن الذائب في الفرن', 'Gratin filante di patate, pollo e formaggio'],
+      tip: [
+        'Dice the potatoes fairly small so they cook evenly and soak up the creamy chicken juices.',
+        'Die Kartoffeln in eher kleine Würfel schneiden, damit sie gleichmäßig garen und saftig werden.',
+        'Corta las patatas en dados medianos para que queden tiernas y absorban toda la salsa.',
+        'Snijd de aardappelen in niet te grote blokjes zodat ze gelijkmatig garen.',
+        'قطّع البطاطس إلى مكعبات متوسطة حتى تنضج سريعاً وتتشرب الصلصة الكريمية اللذيذة.',
+        'Taglia le patate a dadini regolari così cuoceranno in modo uniforme restando morbidissime.'
+      ],
+      s: {
+        en: ['Boil or steam diced potatoes 12 min in salted water, then drain. Preheat oven to 190 °C (375 °F).', 'Sauté sliced chicken with onion and minced garlic 6–7 min in a skillet; season well.', 'Toss potatoes and chicken in a baking dish, pour whisked egg and cream on top, scatter grated cheese, and bake 18–20 min until bubbling golden.'],
+        de: ['Kartoffelwürfel 12 Min. in Salzwasser vorkochen und abgießen. Ofen auf 190 °C vorheizen.', 'Geschnittenes Hähnchen mit Zwiebel und Knoblauch 6–7 Min. in der Pfanne braten und würzen.', 'Alles in eine Auflaufform geben, verquirltes Ei mit Rahm darüberießen, mit Reibkäse bestreuen und 18–20 Min. goldbraun überbacken.'],
+        es: ['Cuece las patatas en dados 12 min en agua con sal y escurre. Precalienta el horno a 190 °C.', 'Saltea el pollo troceado con cebolla y ajo 6–7 min en la sartén y salpimienta.', 'Mezcla patatas y pollo en una fuente, vierte el huevo batido con la nata, cubre con queso rallado y gratina 18–20 min.'],
+        nl: ['Kook de aardappelblokjes 12 min voor in gezouten water en giet af. Verwarm de oven op 190 °C.', 'Bak de kipreepjes met ui en knoflook 6–7 min in een pan en breng op smaak.', 'Verdeel aardappel en kip in een ovenschaal, schenk geklopt ei met room erover, bestrooi met geraspte kaas en bak 18–20 min goudbruin.'],
+        ar: ['اسلق مكعبات البطاطس ١٢ دقيقة في ماء مملح ثم صفّها. سخّن الفرن على ١٩٠ درجة مئوية.', 'شوّح شرائح الدجاج مع البصل والثوم المفروم ٦–٧ دقائق في مقلاة وتبّلها جيداً.', 'اخلط البطاطس والدجاج في صينية فرن، اسكب خليط البيض والكريمة، غطِّ الوجه بالجبن المبشور وحمّرها ١٨–٢٠ دقيقة حتى تكتسب لوناً ذهبياً.'],
+        it: ['Lessa le patate a dadini per 12 min in acqua salata e scolale. Preriscalda il forno a 190 °C.', 'Rosola il pollo a bocconcini con cipolla e aglio per 6–7 min in padella.', 'Riunisci patate e pollo in una pirofila, versa uovo sbattuto e panna, copri di formaggio grattugiato e gratina 18–20 min.']
+      }
     }
   };
 

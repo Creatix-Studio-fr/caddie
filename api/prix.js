@@ -4,7 +4,7 @@
    1. magasin_local : Prix récent du magasin sélectionné dans la zone géographique (Open Prices / Kroger local) -> kind: 'live'
    2. magasin_pays  : Prix de la même enseigne dans le même pays (Open Prices)                                   -> kind: 'live'
    3. pays          : Prix relevés dans d'autres enseignes du même pays (Open Prices / Kroger US)                -> kind: 'live'
-   4. stat_publique : Prix moyens issus de statistiques publiques officielles du pays (StatCan, BLS, ONS, CSO)  -> kind: 'avg'
+   4. stat_publique : Prix moyens issus de statistiques publiques officielles du pays (WFP/HDX, StatCan, BLS, ONS, CSO) -> kind: 'avg'
    5. estime_local  : Estimation locale documentée, UNIQUEMENT si une référence locale existe (France EUR)       -> kind: 'est'
    6. indisponible  : Aucun prix fiable dans ce pays (jamais inventé ni converti depuis une autre devise)        -> kind: 'na' */
 

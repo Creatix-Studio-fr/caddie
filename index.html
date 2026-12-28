@@ -33,7 +33,8 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"></noscript>
 <style>
 :root{
   --bg:#F4F7F3; --bg-glass:rgba(244,247,243,.84); --surface:#FFFFFF; --surface-2:#EFF4F0;
@@ -696,13 +697,37 @@ details.rdet>.rd{padding:4px 20px 20px}
 .intro .sub{margin-bottom:18px}
 .trust{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .trust span{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--brand);background:var(--soft);padding:5px 12px;border-radius:999px}
-.intro .bar{position:static;margin-top:0;background:none;padding-block:4px 24px}
+.intro .bar{position:static;margin-top:0;background:none;padding-block:4px 10px;flex-wrap:wrap}
+.intro-quick{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:22px}
+.btn-quick{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--brand) 38%,var(--line));background:var(--surface);color:var(--ink);font-weight:600;font-size:14.5px;box-shadow:var(--shadow);transition:transform .18s var(--spring),border-color .2s,background-color .2s}
+.btn-quick:hover{border-color:var(--brand);background:var(--soft);color:var(--brand)}
+.btn-quick:active{transform:scale(.97)}
+.btn-quick .qbolt{color:var(--gold);font-size:15px;line-height:1}
+.intro-quick small{font-size:12.5px;color:var(--muted);padding-inline:6px}
 .intro-ex-lab{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:block}
 .floaters{list-style:none;margin:0;padding:4px 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.floaters li{display:grid;gap:6px;justify-items:start;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);animation:rise .55s var(--ease-out) both,float 5.4s ease-in-out infinite;animation-delay:calc(var(--i)*100ms + .2s),calc(var(--i)*-1.5s);transition:border-color .2s}
-.floaters li:hover{border-color:var(--brand)}
+.floaters li{display:grid;gap:6px;justify-items:start;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);cursor:pointer;animation:rise .55s var(--ease-out) both,float 5.4s ease-in-out infinite;animation-delay:calc(var(--i)*100ms + .2s),calc(var(--i)*-1.5s);transition:border-color .2s,transform .18s var(--spring)}
+.floaters li:hover{border-color:var(--brand);transform:translateY(-3px)}
+.floaters li:active{transform:scale(.98)}
 .floaters b{font:700 17.5px var(--f-head);line-height:1.2}
 .floaters .fprice{font-size:14px;color:var(--muted)}
+
+#geopop{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-18px) scale(.96);width:min(460px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--brand) 42%,var(--line));border-radius:18px;padding:11px 13px 14px;box-shadow:var(--shadow-lg);z-index:65;opacity:0;pointer-events:none;overflow:hidden;transition:opacity .26s var(--ease-out),transform .32s var(--spring)}
+#geopop.on{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0) scale(1)}
+.geopop-row{display:flex;align-items:center;gap:10px}
+.geopop-ico{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center}
+.geopop-txt{flex:1;min-width:0;display:grid;gap:1px}
+.geopop-txt b{font:700 14px/1.25 var(--f-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.geopop-txt small{font-size:12px;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.geopop-btn{flex:none;border:1.5px solid color-mix(in srgb,var(--brand) 38%,var(--line));background:var(--soft);color:var(--brand);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;min-height:30px;transition:transform .16s var(--spring),background-color .2s}
+.geopop-btn:hover{background:var(--brand);color:var(--brand-ink)}
+.geopop-x{flex:none;border:0;background:none;color:var(--muted);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:17px;line-height:1}
+.geopop-x:hover{background:var(--surface-2);color:var(--ink)}
+.geopop-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--surface-2);overflow:hidden}
+.geopop-bar i{display:block;width:100%;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));transform-origin:left center}
+#geopop.on .geopop-bar i{animation:geoCountdown 5s linear forwards}
+:root[dir="rtl"] .geopop-bar i{transform-origin:right center}
+@keyframes geoCountdown{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 
 #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(14px) scale(.94);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:600;font-size:14.5px;opacity:0;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 10px 28px rgba(0,0,0,.22);transition:opacity .25s var(--ease-out),transform .3s var(--spring);z-index:60}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
@@ -802,7 +827,10 @@ details.rdet>.rd{padding:4px 20px 20px}
   .mode-card small{font-size:12.5px}
   .trust{gap:6px;margin-bottom:12px}
   .trust span{font-size:12px;padding:4px 10px}
-  .intro .bar{margin-top:0;margin-inline:0;padding:2px 0 16px;background:none;backdrop-filter:none;border-top:0}
+  .intro .bar{margin-top:0;margin-inline:0;padding:2px 0 8px;background:none;backdrop-filter:none;border-top:0}
+  .intro-quick{align-items:stretch;margin-bottom:16px}
+  .btn-quick{width:100%;min-height:44px;font-size:13.8px}
+  .intro-quick small{text-align:center}
   .floaters{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-inline:-14px;padding:4px 14px 10px;scrollbar-width:none;-ms-overflow-style:none}
   .floaters::-webkit-scrollbar{display:none}
   .floaters li{flex:0 0 76%;scroll-snap-align:start;animation:rise .5s var(--ease-out) both}
@@ -884,6 +912,7 @@ details.rdet>.rd{padding:4px 20px 20px}
   <main id="screen" class="screen"><noscript><section class="step"><h1 class="q">Des menus qui tiennent dans ton budget.</h1><p class="sub">Caddie t’aide à préparer tes menus de la semaine ou de fête et ta liste de courses selon ton budget. Active JavaScript pour utiliser l’application gratuite, sans compte.</p></section></noscript></main>
 </div>
 <dialog class="rmodal" id="rmodal" aria-label="Détail"></dialog>
+<div id="geopop" role="status" aria-live="polite" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="/lib/countries.js"></script>
@@ -1253,7 +1282,11 @@ const REC=[
  {id:'noel-fondant',noel:true,course:'dessert',n:'Fondant au chocolat noir, beurre doux et cerneaux de noix',t:25,d:'vegetarien',b:'autre',c:['oeuf','lactose'],g:['francais','four','confort','festif','gastro','chocolat'],tier:'gourmet',i:{chocolat:55,beurre:35,oeufs:1,noix:20,creme:25}},
  {id:'noel-foiegras',noel:true,course:'entree',n:'Foie gras sur pain d’épices grillé, confit de figues et mâche',t:10,d:'viande',b:'autre',c:['gluten'],g:['francais','festif','gastro','tradition','simple','foiegras'],tier:'gourmet',i:{foiegras:50,painepices:40,confitfigue:20,mache:30}},
  {id:'noel-pintade',noel:true,course:'plat',n:'Suprêmes de pintade aux champignons forestiers et pommes noisettes',t:40,d:'viande',b:'pdt',c:['lactose'],g:['francais','cremeux','festif','gastro','tradition','volaille','champignons_marrons'],tier:'gourmet',i:{pintade:160,champiforest:100,echalote:25,vinblanc:50,creme:45,pommesnoisettes:180}},
- {id:'noel-tiramisu',noel:true,course:'dessert',n:'Verrine tiramisu festif aux spéculoos, mascarpone et fruits rouges',t:15,d:'vegetarien',b:'autre',c:['gluten','lactose','oeuf'],g:['italien','cremeux','festif','original','simple','fruits','epices_noel'],tier:'std',i:{speculoos:45,mascarpone:65,oeufs:0.5,fruitsrouges:75}}
+ {id:'noel-tiramisu',noel:true,course:'dessert',n:'Verrine tiramisu festif aux spéculoos, mascarpone et fruits rouges',t:15,d:'vegetarien',b:'autre',c:['gluten','lactose','oeuf'],g:['italien','cremeux','festif','original','simple','fruits','epices_noel'],tier:'std',i:{speculoos:45,mascarpone:65,oeufs:0.5,fruitsrouges:75}},
+ {id:'couscouspoulet',n:'Couscous au poulet, pois chiches et légumes fondants',t:45,d:'viande',b:'autre',c:['gluten'],g:['poulet','mediterraneen','confort','festif','tradition'],tier:'eco',i:{cuisses:250,semoule:90,poischiches:0.35,carottes:90,courgettes:90,navet:60,oignons:40}},
+ {id:'tajineolives',n:'Tajine de poulet aux olives vertes, citron et pommes de terre',t:40,d:'viande',b:'pdt',c:[],g:['poulet','mediterraneen','confort','tradition'],tier:'std',i:{poulet:150,olivesvertes:45,pdt:200,carottes:80,oignons:40,citron:0.25,persil:0.2}},
+ {id:'chorbalentilles',n:'Chorba veloutée aux lentilles corail, tomate et coriandre',t:25,d:'vegetarien',b:'autre',c:[],g:['legumineuses','mediterraneen','confort','leger','epice'],tier:'eco',i:{lentcorail:80,tomconc:0.4,carottes:70,pdt:80,oignons:35,coriandre:0.25,citron:0.25}},
+ {id:'gratinpoulet',n:'Gratin fondant pommes de terre, poulet émincé et fromage',t:40,d:'viande',b:'pdt',c:['oeuf','lactose'],g:['poulet','four','cremeux','confort'],tier:'eco',i:{pdt:250,poulet:130,oeufs:1,creme:40,gruyere:30,oignons:35,ail:1}}
 ];
 
 const EXTRA={
@@ -1277,6 +1310,8 @@ const EQ={
   'noel-cabillaud':[['plaques','four']], 'noel-veloute':[['plaques','cocotte','robot']],
   veloutebutternut:[['plaques','cocotte','robot']], doradefenouil:[['four','airfryer']],
   blanquetteveau:[['plaques','cocotte','mijoteuse','robot']], filetmignoncidre:[['plaques','cocotte','robot']],
+  couscouspoulet:[['plaques','cocotte','mijoteuse','robot']], tajineolives:[['plaques','cocotte','mijoteuse','robot']],
+  chorbalentilles:[['plaques','cocotte','robot']], gratinpoulet:['plaques',['four','airfryer']],
   'noel-foiegras':[], 'noel-tiramisu':[], 'noel-pintade':['plaques',['four','airfryer']]
 };
 const PREP={
@@ -1286,6 +1321,7 @@ const PREP={
   dahlcorail:5,choulardons:10,polentasard:5,magretmiel:10,bavettechamp:10,risottocrev:10,stjacquesriz:8,bolsaumonavo:10,pateschevre:5,
   veloutebutternut:10,wokudon:10,patesthonolives:5,gnocchisburrata:5,saladehalloumi:10,curryvertcrev:10,
   filetmignoncidre:10,doradefenouil:10,blanquetteveau:15,risottopotimarron:10,
+  couscouspoulet:15,tajineolives:10,chorbalentilles:10,gratinpoulet:15,
   'noel-veloute':10,'noel-feuillete':10,'noel-tartare':15,'noel-stjacques':10,'noel-poulet':15,'noel-cabillaud':12,
   'noel-vege':15,'noel-magret':15,'noel-poires':8,'noel-verrine':15,'noel-tarte':10,'noel-fondant':10,
   'noel-foiegras':10,'noel-pintade':12,'noel-tiramisu':15
@@ -1348,7 +1384,11 @@ const STEPS={
  risottopotimarron:['Coupe le potimarron en petits dés et cisèle l’échalote. Fais-les revenir 5 min dans un filet d’huile.','Ajoute le riz arborio 2 min, déglace au vin blanc puis ajoute de l’eau chaude louche par louche pendant 18 à 20 min.','Hors du feu, incorpore le parmesan râpé et parsème de noisettes concassées et torréfiées.'],
  'noel-foiegras':['Fais légèrement griller les tranches de pain d’épices au grille-pain ou à sec dans une poêle.','Coupe des tranches nettes de foie gras bien frais avec une lame passée sous l’eau chaude.','Dresse sur assiette avec le confit de figues et une petite poignée de mâche assaisonnée.'],
  'noel-pintade':['Fais cuire les pommes noisettes au four à 200 °C (ou 14 min à l’air fryer).','Saisis les suprêmes de pintade 6 min côté peau puis 4 min côté chair dans une poêle chaude, puis réserve au chaud.','Fais revenir échalote ciselée et champignons forestiers 6 min, déglace au vin blanc, ajoute la crème 4 min et nappe la pintade.'],
- 'noel-tiramisu':['Fouette les œufs avec le mascarpone (et un peu de sucre du placard si souhaité) jusqu’à obtenir une crème lisse.','Concasse les spéculoos au fond des verrines et dépose une couche de fruits rouges décongelés.','Recouvre généreusement de crème mascarpone, ajoute quelques brisures de spéculoos et réserve au frais avant de servir.']
+ 'noel-tiramisu':['Fouette les œufs avec le mascarpone (et un peu de sucre du placard si souhaité) jusqu’à obtenir une crème lisse.','Concasse les spéculoos au fond des verrines et dépose une couche de fruits rouges décongelés.','Recouvre généreusement de crème mascarpone, ajoute quelques brisures de spéculoos et réserve au frais avant de servir.'],
+ couscouspoulet:['Fais dorer les cuisses de poulet 6 min dans un faitout avec l’oignon émincé et les épices du placard, puis couvre d’eau chaude.','Ajoute les carottes et les navets épluchés en morceaux et laisse mijoter 20 minutes à couvert.','Ajoute les courgettes en tronçons et les pois chiches égouttés 12 à 15 min. Fais gonfler la semoule 5 min avec un volume égal d’eau bouillante ou de bouillon, égrène-la et sers bien chaud.'],
+ tajineolives:['Plonge les olives vertes 5 min dans l’eau bouillante puis égoutte-les pour adoucir le sel. Émince l’oignon, coupe carottes et pommes de terre.','Fais dorer le poulet en morceaux avec l’oignon 5 min dans une cocotte, ajoute carottes, pommes de terre et un grand verre d’eau ; couvre et mijote 20 min.','Ajoute les olives et le jus de citron 8 min à feu doux jusqu’à obtenir une sauce onctueuse, puis parsème de persil frais.'],
+ chorbalentilles:['Rince les lentilles corail. Fais revenir l’oignon, les carottes et les pommes de terre coupés en petits dés 4 min avec un filet d’huile et les épices du placard.','Ajoute les tomates concassées, les lentilles corail et couvre largement d’eau chaude ; laisse mijoter 18 minutes à feu doux.','Mixe légèrement (ou garde une texture rustique) et sers bien chaud parsemé de coriandre fraîche avec un quartier de citron.'],
+ gratinpoulet:['Cuis les pommes de terre coupées en dés 12 min à l’eau bouillante salée puis égoutte. Préchauffe le four à 190 °C (ou air fryer 180 °C).','Fais sauter le poulet émincé avec l’oignon et l’ail haché 6 à 7 minutes à la poêle, sale et poivre.','Réunis pommes de terre et poulet dans un plat, verse l’œuf battu avec la crème fraîche, couvre de gruyère râpé et gratine 18 à 20 minutes.']
 };
 const TIPS={
   carbonara:'Hors du feu impératif au moment d’ajouter les œufs, sinon ils brouillent au lieu de former une crème.',
@@ -1369,7 +1409,11 @@ const TIPS={
   'noel-fondant':'Respecte bien 10 à 12 min de cuisson : le centre doit rester légèrement tremblotant en sortant du four.',
   'noel-foiegras':'Sors le foie gras 10 minutes avant de servir et passe la lame du couteau sous l’eau chaude entre chaque tranche.',
   'noel-pintade':'Arrose les suprêmes de sauce forestière juste avant de servir pour préserver le croustillant de la peau.',
-  'noel-tiramisu':'Idéal à préparer le matin même : 4 heures au frais rendent la crème mascarpone ferme et onctueuse.'
+  'noel-tiramisu':'Idéal à préparer le matin même : 4 heures au frais rendent la crème mascarpone ferme et onctueuse.',
+  couscouspoulet:'Égrène la semoule chaude à la fourchette avec un filet d’huile d’olive ou une noisette de beurre pour des grains légers.',
+  tajineolives:'Blanchir les olives vertes 5 minutes à l’eau bouillante adoucit l’excès de sel tout en gardant leur parfum.',
+  chorbalentilles:'Presse un filet de citron frais directement dans chaque bol à table pour réveiller toutes les épices.',
+  gratinpoulet:'Coupe les pommes de terre en dés moyens : elles cuisent vite et absorbent toute la sauce crémeuse au poulet.'
 };
 
 const REC_BY={};
@@ -1433,7 +1477,9 @@ const PHOTO_Q={
   'noel-poires':'poached pears warm dark chocolate', 'noel-verrine':'pear gingerbread cream verrine dessert',
   'noel-tarte':'pear walnut puff pastry tart', 'noel-fondant':'molten dark chocolate lava cake',
   'noel-foiegras':'foie gras toast fig chutney', 'noel-pintade':'roast guinea fowl forest mushrooms',
-  'noel-tiramisu':'berry mascarpone speculoos tiramisu'
+  'noel-tiramisu':'berry mascarpone speculoos tiramisu',
+  couscouspoulet:'chicken couscous chickpeas vegetables', tajineolives:'chicken green olives tagine potatoes',
+  chorbalentilles:'red lentil tomato soup cilantro lemon', gratinpoulet:'chicken potato cheese gratin bake'
 };
 const PHOTO_MEM={};
 let photoApiDisabled=(location.protocol==='file:');
@@ -1602,11 +1648,13 @@ const AVOID_TEST={
 
 /* ---------- État & Migration fluide localStorage['caddie-v2'] ---------- */
 const KEY='caddie-v2';
-const initDetected=CADDIE_COUNTRIES.detectInitialLocale((typeof navigator!=='undefined'&&(navigator.languages||[navigator.language]))||['fr-FR']);
+const INIT_TZ=(typeof Intl!=='undefined'&&Intl.DateTimeFormat&&Intl.DateTimeFormat().resolvedOptions().timeZone)||'';
+const initDetected=CADDIE_COUNTRIES.detectInitialLocale((typeof navigator!=='undefined'&&(navigator.languages||[navigator.language]))||['fr-FR'],INIT_TZ);
 const initCtry=CADDIE_COUNTRIES.getCountry(initDetected.country);
 const defaults={
   lang:initDetected.lang,
   country:initCtry.code,
+  countryManual:false,
   units:initCtry.defaultUnits||'metric',
   mode:'semaine',
   people:2,
@@ -1642,6 +1690,7 @@ try{
         ...defaults,...op,
         lang:migratedLang,
         country:migratedCountry,
+        countryManual:Boolean(op.countryManual),
         store:migratedStore,
         units:migratedUnits
       }
@@ -1721,14 +1770,17 @@ function getNumFmt(){
 }
 function getCurFmt(){
   const cur=C().currency;
-  const loc=L()==='ar'?'ar-MA':C().numLocale;
-  try{return new Intl.NumberFormat(loc,{style:'currency',currency:cur});}
-  catch(e){return new Intl.NumberFormat('en-US',{style:'currency',currency:cur});}
+  const loc=L()==='ar'?(C().code==='DZ'?'ar-DZ':'ar-MA'):C().numLocale;
+  const opts=cur==='DZD'?{style:'currency',currency:cur,minimumFractionDigits:0,maximumFractionDigits:0}:{style:'currency',currency:cur};
+  try{return new Intl.NumberFormat(loc,opts);}
+  catch(e){return new Intl.NumberFormat('en-US',opts);}
 }
 const E=n=>(n===null||n===undefined||!Number.isFinite(n))?T('priceBadgeNa'):getCurFmt().format(n);
 function curShort(currencyCode){
   const cur=currencyCode||C().currency;
-  const map={EUR:'€',GBP:'£',USD:'$',CAD:'CA$',CHF:'CHF',MAD:'MAD'};
+  if(cur==='DZD') return L()==='ar'?'د.ج':'DA';
+  if(cur==='MAD') return L()==='ar'?'د.م':'MAD';
+  const map={EUR:'€',GBP:'£',USD:'$',CAD:'CA$',CHF:'CHF'};
   return map[cur]||cur;
 }
 function fmtQty(n,ing){
@@ -1743,8 +1795,9 @@ function peopleWord(n,fete){
   return n>1?T('personPlural'):T('personSingular');
 }
 
-/* ---------- Analytics Umami Cloud (100 % gratuit, sans cookies) ---------- */
+/* ---------- Analytics Umami Cloud + Détection Automatique du Pays par IP & Pop-up 5 secondes ---------- */
 const _trackQueue=[];
+let geoPopTimer=null, isBootRender=true, _engagedFlag=false;
 function track(name,data){
   try{
     if(window.umami&&typeof window.umami.track==='function'){window.umami.track(name,data||{});}
@@ -1755,16 +1808,73 @@ function flushTrack(){
   if(!window.umami||typeof window.umami.track!=='function') return;
   while(_trackQueue.length){const [n,d]=_trackQueue.shift(); try{window.umami.track(n,d);}catch(e){}}
 }
-(function initUmami(){
+function dismissGeoPopup(){
+  clearTimeout(geoPopTimer); geoPopTimer=null;
+  const box=$('#geopop'); if(!box) return;
+  box.classList.remove('on');
+  setTimeout(()=>{if(!box.classList.contains('on')) box.hidden=true;},260);
+}
+function showGeoPopup(cc){
+  const box=$('#geopop'); if(!box) return;
+  const cfg=CADDIE_COUNTRIES.getCountry(cc||C().code);
+  clearTimeout(geoPopTimer);
+  box.classList.remove('on');
+  box.innerHTML=`<div class="geopop-row">
+    <span class="geopop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.6 12h18.8M12 2.5c2.6 2.6 4 5.9 4 9.5s-1.4 6.9-4 9.5c-2.6-2.6-4-5.9-4-9.5s1.4-6.9 4-9.5z"/></svg></span>
+    <div class="geopop-txt">
+      <b>${T('geoPopTitle',{country:ctryName(cfg.code),cur:curShort(cfg.currency)})}</b>
+      <small>${T('geoPopSub')}</small>
+    </div>
+    <button class="geopop-btn" data-act="geopopchange">${T('geoPopChange')}</button>
+    <button class="geopop-x" data-act="geopopclose" aria-label="${T('close')}">×</button>
+  </div><span class="geopop-bar" aria-hidden="true"><i></i></span>`;
+  box.hidden=false;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('on')));
+  geoPopTimer=setTimeout(dismissGeoPopup,5000);
+}
+async function resolveIpCountryFallback(){
+  try{
+    const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),2500);
+    const r=await fetch('https://api.country.is/',{signal:ctrl.signal});
+    clearTimeout(t);
+    if(!r.ok) return '';
+    const d=await r.json();
+    return String((d&&d.country)||'').trim().toUpperCase();
+  }catch(_){return '';}
+}
+(function initConfigAndGeo(){
   if(location.protocol==='file:') return;
-  fetch('/api/config').then(r=>r.ok?r.json():null).then(cfg=>{
-    if(!cfg||!cfg.umamiId) return;
-    const sc=document.createElement('script');
-    sc.defer=true; sc.src=cfg.umamiSrc||'https://cloud.umami.is/script.js';
-    sc.setAttribute('data-website-id',cfg.umamiId);
-    sc.onload=flushTrack;
-    document.head.appendChild(sc);
-  }).catch(()=>{});
+  fetch('/api/config',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(async cfg=>{
+    if(cfg&&cfg.umamiId){
+      const sc=document.createElement('script');
+      sc.defer=true; sc.src=cfg.umamiSrc||'https://cloud.umami.is/script.js';
+      sc.setAttribute('data-website-id',cfg.umamiId);
+      sc.onload=flushTrack;
+      document.head.appendChild(sc);
+    }
+    let ipCC=String((cfg&&cfg.ipCountry)||'').trim().toUpperCase();
+    if(!ipCC) ipCC=await resolveIpCountryFallback();
+    const tzCC=CADDIE_COUNTRIES.countryFromTimezone?CADDIE_COUNTRIES.countryFromTimezone(INIT_TZ):'';
+    const detected=(ipCC&&CADDIE_COUNTRIES.COUNTRIES[ipCC])?ipCC:((tzCC&&CADDIE_COUNTRIES.COUNTRIES[tzCC])?tzCC:'');
+    if(!detected||S.prefs.countryManual) return;
+    const hasActiveMenu=Array.isArray(S.sel)&&S.sel.length>0&&S.step!=='intro';
+    const switched=(S.prefs.country!==detected)&&!hasActiveMenu;
+    if(switched){
+      applyCountryChange(detected,false);
+      track('geo_auto_detected',{country:detected,source:ipCC?'ip':'tz',lang:L()});
+    }
+    let seen='';
+    try{seen=sessionStorage.getItem('caddie-geopop-v1')||'';}catch(_){}
+    if(switched||!seen){
+      try{sessionStorage.setItem('caddie-geopop-v1',detected);}catch(_){}
+      showGeoPopup(S.prefs.country);
+    }
+  });
+  // Mesure fidèle de la durée de lecture active sur Umami (uniquement si l'utilisateur interagit et garde l'onglet visible)
+  const markEngaged=()=>{_engagedFlag=true;};
+  ['pointerdown','touchstart','scroll','keydown'].forEach(ev=>window.addEventListener(ev,markEngaged,{once:true,passive:true}));
+  setTimeout(()=>{if(_engagedFlag&&document.visibilityState==='visible') track('engaged_15s',{step:S.step,country:C().code,lang:L()});},15000);
+  setTimeout(()=>{if(_engagedFlag&&document.visibilityState==='visible') track('engaged_45s',{step:S.step,country:C().code,lang:L()});},45000);
 })();
 
 /* ---------- Moteur de Tarification 6 Niveaux & Budget 3 Paliers ---------- */
@@ -1804,8 +1914,8 @@ const tagsOf=r=>new Set([r.d,r.b,...r.g,...(r.t<=25?['rapide']:[]),...(baseCost(
 
 function avoided(r){
   if(S.prefs.avoid.some(a=>AVOID_TEST[a]&&AVOID_TEST[a](r))) return true;
-  // Au Maroc, éviter par défaut les recettes intégrées au porc ou au vin de cuisine
-  if(C().code==='MA'&&(r.c.includes('porc')||AVOID_TEST.alcool(r)||AVOID_TEST.foiegras(r))) return true;
+  // En Algérie et au Maroc, éviter par défaut les recettes intégrées au porc, à l'alcool de cuisine ou au foie gras
+  if((C().code==='MA'||C().code==='DZ')&&(r.c.includes('porc')||AVOID_TEST.alcool(r)||AVOID_TEST.foiegras(r))) return true;
   return false;
 }
 function eqOk(r){
@@ -2189,21 +2299,29 @@ function applyLanguageChange(newLang){
   renderTopBar();
   refresh();
   if($('#rmodal').open) renderLocaleModal();
+  if($('#geopop')&&!$('#geopop').hidden) showGeoPopup(S.prefs.country);
   track('lang_changed',{lang:lo.code,country:S.prefs.country});
 }
-function applyCountryChange(newCountry){
+function applyCountryChange(newCountry,manual=true){
   const prevCfg=C();
   const nextCfg=CADDIE_COUNTRIES.getCountry(newCountry);
-  if(prevCfg.code===nextCfg.code) return;
-  haptic(10);
+  if(manual){
+    S.prefs.countryManual=true;
+    dismissGeoPopup();
+  }
+  if(prevCfg.code===nextCfg.code){if(manual) save(); return;}
+  if(manual) haptic(10);
   S.prefs.country=nextCfg.code;
   S.prefs.store=nextCfg.stores[0].id;
   S.prefs.place=null;
   S.prefs.units=nextCfg.defaultUnits||'metric';
-  // Adapter le budget au barème local du nouveau pays (ex. 40 EUR -> 55 USD / 300 MAD / 70 CHF)
+  if(nextCfg.code==='DZ'||nextCfg.code==='MA'){
+    if(!isNoel()&&S.prefs.people===2&&!S.sel.length) S.prefs.people=4;
+  }
+  // Adapter le budget au barème local du nouveau pays (ex. 40 EUR -> 4500 DZD / 55 USD / 300 MAD / 70 CHF)
   S.prefs.budget=isNoel()?nextCfg.budget.feteDefault:nextCfg.budget.weekDefault;
   S.prices=null;
-  // Si on est au Maroc et qu'une recette sélectionnée contient porc/alcool, régénérer la sélection locale proprement
+  // Si on est en Algérie ou au Maroc et qu'une recette sélectionnée contient porc/alcool, régénérer la sélection locale proprement
   if((S.step==='menu'||S.step==='courses')&&S.sel.some(id=>REC_BY[id]&&excluded(REC_BY[id]))){
     generate();
   }
@@ -2212,7 +2330,7 @@ function applyCountryChange(newCountry){
   renderTopBar();
   refresh();
   if($('#rmodal').open) renderLocaleModal();
-  track('country_changed',{country:nextCfg.code,currency:nextCfg.currency,lang:S.prefs.lang});
+  if(manual) track('country_changed',{country:nextCfg.code,currency:nextCfg.currency,lang:S.prefs.lang});
 }
 function applyUnitsChange(u){
   const val=u==='imperial'?'imperial':'metric';
@@ -2486,11 +2604,13 @@ function srcText(pInfo){
 /* ---------- Vues Complètes Multilingues ---------- */
 const VIEWS={
 intro(){
-  const noel=isNoel(), d=D();
+  const noel=isNoel(), d=D(), isMaghreb=(C().code==='DZ'||C().code==='MA');
   const exIds=noel
-    ? (C().code==='MA'?['noel-veloute','noel-poulet','noel-poires']:['noel-stjacques','noel-magret','noel-fondant'])
-    : (C().code==='MA'?['currypoulet','doradefenouil','dahlcorail']:['currypoulet','magretmiel','dahlcorail']);
+    ? (isMaghreb?['noel-veloute','noel-poulet','noel-fondant']:['noel-stjacques','noel-magret','noel-fondant'])
+    : (isMaghreb?['couscouspoulet','tajineolives','gratinpoulet']:['currypoulet','magretmiel','dahlcorail']);
   const ex=exIds.map(id=>REC_BY[id]).filter(Boolean);
+  const demoP=noel?Math.max(4,S.prefs.people):(isMaghreb?Math.max(4,S.prefs.people):S.prefs.people);
+  const demoB=noel?C().budget.feteDefault:C().budget.weekDefault;
   return `<section class="step intro">
     <div class="intro-head">
       <div class="logo">${ICON.hat}${ICON.cart.replace('<svg','<svg width="32" height="32"')}caddie</div>
@@ -2512,13 +2632,17 @@ intro(){
         <small>${T('modeFeteSub')}</small>
       </button>
     </div>
-    <div class="trust"><span>${T('trustFree')}</span><span>${T('trustNoAcc')}</span><span>${T('trustRealPrices')} · ${ctryName()} (${C().currency})</span></div>
+    <div class="trust"><span>${T('trustFree')}</span><span>${T('trustNoAcc')}</span><span>${T('trustRealPrices')} · ${ctryName()} (${curShort()})</span></div>
     <div class="bar"><button class="btn primary big" data-act="next">${noel?T('ctaFete'):T('ctaStart')}${ICON.arrow}</button></div>
+    <div class="intro-quick">
+      <button class="btn-quick" data-act="quickdemo"><span class="qbolt" aria-hidden="true">⚡</span><span>${T('ctaQuickDemo',{p:demoP,b:E(demoB)})}</span></button>
+      <small>${T('quickDemoHint')}</small>
+    </div>
     <span class="intro-ex-lab">${noel?T('introExFete'):T('introExWeek')}</span>
     <ul class="floaters" aria-label="${noel?T('introExFete'):T('introExWeek')}">${ex.map((r,i)=>{
       const ps=recipePriceStats(r);
       const priceTxt=ps.pricedCount?`${fmtRecipeCostPill(r,1)} ${T('perPers')} · `:'';
-      return `<li style="--i:${i}"><span class="kind k-${r.d}">${r.course?d.course[r.course]:d.kind[r.d]}</span><b>${recTitle(r)}</b><span class="fprice">${priceTxt}${r.t} ${T('minShort')}</span></li>`;
+      return `<li style="--i:${i}" data-act="open" data-id="${r.id}"><span class="kind k-${r.d}">${r.course?d.course[r.course]:d.kind[r.d]}</span><b>${recTitle(r)}</b><span class="fprice">${priceTxt}${r.t} ${T('minShort')}</span></li>`;
     }).join('')}</ul>
   </section>`;
 },
@@ -2693,7 +2817,7 @@ menu(){
        <div class="bcard-stat"><span class="lab">${noel?T('perGuestCap'):T('perMealCap')}</span><b class="bper-val">${per!==null?E(per):'–'}</b></div>
      </div>
      ${noelCardBanner}
-     ${n?`<div class="photo-notice"><span>${T('photoNotice')}</span><button class="chipbtn" data-act="togglephotos">${hidePhotos?T('photoShow'):T('photoHide')}</button></div>`:''}
+     ${n?`<div class="photo-notice"><span>${T('photoNotice')}</span><div class="btns"><button class="chipbtn" data-act="customize">${T('customizeQuizBtn')}</button><button class="chipbtn" data-act="togglephotos">${hidePhotos?T('photoShow'):T('photoHide')}</button></div></div>`:''}
      <div class="cards stagger ${hidePhotos?'hide-photos':''}">${S.sel.map((id,i)=>card(REC_BY[id],i,true)).join('')}</div>
      ${n?'':`<p class="muted" style="margin-bottom:14px">${T('emptyMenu')}</p>`}
      ${spare.length?`<button class="btn ghost addbtn" data-act="more" aria-expanded="${drawerOpen}" aria-controls="drawer"><span class="pl">+</span> <span id="morelabel">${drawerOpen?T('moreHide'):T('moreShow')}</span></button>
@@ -2875,7 +2999,7 @@ function afterRender(isRefresh=false){
   fresh=null;
   if(s==='loading'){startTipCycle(); runLoading();}
   if(!isRefresh){
-    track('step_view',{step:s,mode:S.prefs.mode,lang:L(),country:C().code});
+    if(!isBootRender) track('step_view',{step:s,mode:S.prefs.mode,lang:L(),country:C().code});
     const h=$('.q'); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}
   }
 }
@@ -2963,7 +3087,7 @@ async function geocodePlace(query){
   const r=await fetch(`/api/geo?country=${encodeURIComponent(C().code)}&q=${encodeURIComponent(query)}`);
   if(!r.ok) throw new Error('geo '+r.status);
   const d=await r.json();
-  if(!d||!d.found||!Number.isFinite(d.lat)||!Number.isFinite(d.lon)) return null;
+  if(!d||!Number.isFinite(d.lat)||!Number.isFinite(d.lon)) return null;
   return {label:String(d.label||query),lat:d.lat,lon:d.lon,country:C().code};
 }
 async function setPlace(){
@@ -3370,6 +3494,22 @@ document.addEventListener('click',e=>{
   const {act,key,val,id}=el.dataset, p=S.prefs;
   switch(act){
     case 'locale': return openLocaleModal();
+    case 'geopopchange': dismissGeoPopup(); return openLocaleModal();
+    case 'geopopclose': haptic(5); return dismissGeoPopup();
+    case 'quickdemo': {
+      haptic(10);
+      const noel=isNoel(), isMaghreb=(C().code==='DZ'||C().code==='MA');
+      S.prefs.people=noel?Math.max(4,S.prefs.people):(isMaghreb?Math.max(4,S.prefs.people):S.prefs.people);
+      if(!noel) S.prefs.meals=5;
+      S.prefs.budget=noel?C().budget.feteDefault:C().budget.weekDefault;
+      ensurePrices();
+      generate();
+      track('quick_demo_opened',{mode:S.prefs.mode,country:C().code,currency:C().currency,lang:L(),people:S.prefs.people,budget:S.prefs.budget});
+      go('menu',1);
+      setTimeout(()=>flash(T('quickDemoToast')),240);
+      return;
+    }
+    case 'customize': haptic(8); editing=false; return go('people',1);
     case 'setlang': return applyLanguageChange(val);
     case 'setcountry': return applyCountryChange(val);
     case 'setunits': return applyUnitsChange(val);
@@ -3526,14 +3666,16 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- Démarrage ---------- */
+if((C().code==='DZ'||C().code==='MA')&&!S.sel.length&&!localStorage.getItem(KEY)) S.prefs.people=4;
 syncLocaleDOM();
 renderTopBar();
 applyTheme();
 syncSeasonAndSnow();
-ensurePrices();
 if(!VIEWS[S.step]||S.step==='loading') S.step=(S.sel.length&&S.sig)?'recap':'intro';
 if(S.step==='menu'||S.step==='courses'){ if(!S.sel.length) S.step='recap'; }
 renderScreen(1);
+isBootRender=false;
+setTimeout(ensurePrices,S.step==='intro'?350:0);
 </script>
 </body>
 </html>
