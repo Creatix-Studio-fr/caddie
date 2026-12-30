@@ -1467,6 +1467,31 @@ REC.forEach(r=>{
   REC_BY[r.id]=r;
 });
 const EXT_TAGS=['poulet','boeuf','epice','four','cremeux','leger','confort','italien','francais','mexicain','curry','mediterraneen','oeufs','legumineuses','festif','tradition','gastro','original','simple','volaille','vianderouge','mer','foiegras','champignons_marrons','fromage','chocolat','fruits','epices_noel'];
+const WEEKLY_DESSERT_IDS_CLIENT=new Set(['chocolat','chocolatlait','chocolatblanc','cacao','speculoos','boudoirs','patesablee','painepices','cremeanglaise','crememarrons','compote','fruitsrouges','fraises','framboises','myrtilles','bananes','poires','kiwi','floconsavoine','sirop_erable','mascarpone']);
+const SWEET_FRUITS_CLIENT=new Set(['pommes','poires','bananes','orange','clementine','fraises','framboises','myrtilles','raisin','figues','kiwi','grenade','mangue','ananas','fruitsrouges','manguesurg','compote','raisinssecs','cranberries','cocorapee']);
+const AROMATICS_CLIENT=new Set(['oignons','oignonrouge','echalote','cebette','ail','citron','citronvert','persil','coriandre','basilic','ciboulette','menthe','thym','romarin','gingembre','pimentfrais']);
+const SAVORY_CORE_CLIENT=new Set(['gruyere','parmesan','mozza','chevre','brie','feta','comte','emmental','burrata','roquefort','bleu','camembert','reblochon','raclette','cantal','cheddar','halloumi','pecorino','gorgonzola','saintnectaire','ailfinesherbes','pates','tagliatelles','gnocchis','lasagnes','nouillesriz','udon','ramen','rizarborio','quinoa','boulgour','ble','polenta','lentilles','lentcorail','lentbeluga','poischiches','harirouges','hariblancs','flageolets','poiscasses','mais','chataignes','tortilla','painburger','painpita','naan','patepizza','bricks','tofu','tofufume','tempeh','houmous','tomconc','passata','concentretom','tomsechees','pesto','pestorosso','tapenade','olivesnoires','olivesvertes','capres','cornichons','artichauts','cepessecs','saucesoja','teriyaki','nuocmam','sriracha','harissa','curry','curryrouge','curryvert','miso','tahini','moutardeanc','balsamique','confitoignon']);
+const DESSERT_NAME_CLIENT_RE=/\b(dessert|tiramisu|brownies?|cookies?|muffins?|cupcakes?|cheesecakes?|carrot\s*cake|lava\s*cake|yule\s*log|panna\s*cotta|creme\s*brulee|crema\s*catalana|natillas|pavlova|meringues?|macarons?|profiteroles?|eclairs?|clafoutis|far\s*breton|kouign\s*amann|galette\s*des\s*rois|frangipane|strudel|apfelstrudel|apfelkuchen|kaiserschmarrn|cannoli|crostata|tarte\s*tatin|fondant\s*au\s*chocolat|moelleux\s*au\s*chocolat|mousse\s*au\s*chocolat|chocolate\s*(cake|lava|mousse|tart|pie|fondant)|gateaux?\s*(au\s*(chocolat|yaourt|citron|fromage\s*blanc|miel)|aux\s*(pommes|poires|fruits|carottes|noix|amandes|fraises|framboises)|de\s*(riz|semoule))|riz\s*au\s*lait|rice\s*pudding|milchreis|arroz\s*con\s*leche|rijstepap|semoule\s*au\s*lait|pain\s*perdu|brioche\s*perdue|french\s*toast|arme\s*ritter|torrijas|wentelteefjes|porridge|granola|oatmeal|bircher|smoothies?|milkshakes?|salade\s*de\s*fruits|fruit\s*salad|obstsalat|macedonia|fruitsalade|(apple|pear|fruit|berry|pumpkin|sweet\s*potato)\s*(pie|tart|crumble|crisp|cake|cobbler)|crumble\s*(aux?|de)\s*(pommes?|poires?|fruits?|rouges?|framboises?|myrtilles?|fraises?)|chaussons?\s*aux\s*pommes|tarte\s*aux\s*(pommes|poires|fraises|framboises|myrtilles|fruits|citron|noix|amandes|figues|prunes|abricots)|tarte\s*(au\s*(chocolat|citron|sucre|fromage\s*blanc)|bourdaloue|normande|sucree)|tarta\s*de\s*(manzana|pera|queso|chocolate|frutas)|appeltaart|torta\s*(di\s*mele|al\s*cioccolato|dolce)|pancakes?|sweet\s*crepes?|crepes?\s*(sucrees?|suzette|chocolat|confiture|miel|pommes?)|gaufres?\s*sucrees?|poffertjes|churros?|donuts?|beignets?\s*(sucres?|aux\s*pommes)|baklava|makrout|makroud|basbousa|qalb\s*el\s*louz|kalb\s*el\s*louz|baghrir|zlabia|zalabia|chebakia|sfenj|tamina|griwech|kunafa|knafeh|mahalabia|umm\s*ali|pudding|custard|sorbet|ice\s*cream|gelato|flan\s*(patissier|vanille|coco|caramel|sucre)|compote|verrines?\s*(sucrees?|poires?|fruits?|chocolat|speculoos))\b|تيراميسو|حلوى|تحلية|بسبوسة|بقلاوة|مقروط|قلب\s*اللوز|بغرير|زلابية|شباكية|سفنج|طمينة|كنافة|مهلبية|أم\s*علي|قطايف|أرز\s*بالحليب|سلطة\s*فواكه|كيك|كعكة|كرومبل|بان\s*كيك/i;
+
+function isWeeklyDessertClient(name,pq,tags,ingMap,rawCourse){
+  if(rawCourse==='dessert') return true;
+  const ids=Object.keys(ingMap||{});
+  if(ids.some(k=>WEEKLY_DESSERT_IDS_CLIENT.has(k))) return true;
+  const hasSavory=ids.some(k=>{
+    const g=ING[k]; if(!g) return false;
+    const isMeatFish=g.rayon==='viande'||['cabillaud','colinsurg','crevettessurg','calamarssurg','stjacques','thon','sardines','maquereauxboite','anchois','crabe'].includes(k);
+    if(isMeatFish||SAVORY_CORE_CLIENT.has(k)) return true;
+    if(g.rayon==='legumes'&&!SWEET_FRUITS_CLIENT.has(k)&&!AROMATICS_CLIENT.has(k)) return true;
+    if(g.rayon==='surgeles'&&!SWEET_FRUITS_CLIENT.has(k)) return true;
+    return false;
+  });
+  if(!hasSavory) return true;
+  if(Array.isArray(tags)&&tags.some(t=>t==='chocolat'||t==='epices_noel')) return true;
+  const rawTxt=`${name||''} ${pq||''}`;
+  const norm=rawTxt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  return DESSERT_NAME_CLIENT_RE.test(norm)||DESSERT_NAME_CLIENT_RE.test(rawTxt);
+}
+
 function registerRecipe(o){
   if(!o||typeof o!=='object') return null;
   const id=String(o.id||'').replace(/[^a-z0-9-]/gi,'').slice(0,40);
@@ -1475,15 +1500,18 @@ function registerRecipe(o){
   const i={};
   for(const [k,q] of Object.entries(o.i||{})){ if(!ING[k]||!(+q>0)||+q>600) return null; i[k]=+q; }
   if(!Object.keys(i).length||!['viande','poisson','vegetarien'].includes(o.d)||!['pates','riz','pdt','autre'].includes(o.b)) return null;
+  const isFestCourse=['entree','plat','dessert'].includes(o.course);
+  const pqRaw=String(o.pq||o.photoQuery||'').replace(/[<>]/g,'').trim().slice(0,70);
+  if(!isFestCourse&&isWeeklyDessertClient(o.n,pqRaw,o.g,i,o.course)) return null;
   const r={id,n:String(o.n||'Recette').slice(0,90),t:Math.min(180,Math.max(5,+o.t||30)),d:o.d,b:o.b,
     c:(Array.isArray(o.c)?o.c:[]).filter(x=>['porc','gluten','oeuf','lactose'].includes(x)),
     g:(Array.isArray(o.g)?o.g:[]).filter(x=>EXT_TAGS.includes(x)).slice(0,8),i,ai:true,lang:o.lang||''};
-  if(['entree','plat','dessert'].includes(o.course)){r.course=o.course; r.noel=true;}
+  if(isFestCourse){r.course=o.course; r.noel=true;}
   r.p=Math.min(r.t,Math.max(0,Math.round(+o.p)||Math.min(10,r.t)));
   r.eq=(Array.isArray(o.eq)?o.eq:[]).filter(x=>ALL_EQUIP_IDS.includes(x)).slice(0,8);
   r.s=(Array.isArray(o.s)?o.s:[]).map(x=>String(x||'').replace(/[<>]/g,'').trim().slice(0,460)).filter(x=>x.length>=4).slice(0,10);
   if(o.tip){const tp=String(o.tip).replace(/[<>]/g,'').trim().slice(0,260); if(tp.length>=5) r.tip=tp;}
-  if(o.pq||o.photoQuery){const pq=String(o.pq||o.photoQuery).replace(/[<>]/g,'').trim().slice(0,70); if(pq.length>=3) r.pq=pq;}
+  if(pqRaw.length>=3) r.pq=pqRaw;
   r.ing=Object.entries(i).map(([k,q])=>[ING[k],q]);
   REC.push(r); REC_BY[id]=r; return id;
 }
@@ -1735,6 +1763,7 @@ const sigNow=()=>JSON.stringify({
   tastes:S.prefs.tastes,avoid:S.prefs.avoid,equip:S.prefs.equip,note:S.prefs.note
 });
 let S={prefs:{...defaults},sel:[],pool:[],sig:'',checked:{},step:'intro',extra:[],prices:null,manualPrices:{}};
+let _purgedWeeklySlots=0;
 try{
   const raw=localStorage.getItem(KEY);
   if(raw){
@@ -1762,13 +1791,16 @@ try{
       },
       manualPrices:(o&&o.manualPrices&&typeof o.manualPrices==='object')?o.manualPrices:{}
     };
+    const prevSelLen=Array.isArray(S.sel)?S.sel.length:0;
     (S.extra||[]).forEach(registerRecipe);
+    S.extra=(S.extra||[]).filter(x=>x&&REC_BY[x.id]);
     S.sel=(S.sel||[]).filter(id=>REC_BY[id]);
     S.pool=(S.pool||[]).filter(id=>REC_BY[id]);
     const hadEquip=Array.isArray(op.equip);
     S.prefs.equip=(hadEquip?op.equip:defaults.equip).filter(x=>ALL_EQUIP_IDS.includes(x));
     if(S.prefs.mode==='noel') S.prefs.mode='fete';
     if(S.prefs.mode!=='fete') S.prefs.mode='semaine';
+    if(S.prefs.mode==='semaine'&&prevSelLen>S.sel.length) _purgedWeeklySlots=prevSelLen-S.sel.length;
     if((!hadEquip||!op.country)&&S.sig&&S.sel.length) S.sig=sigNow();
   }
 }catch(e){}
@@ -4095,6 +4127,11 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- Démarrage Non Bloquant ---------- */
+if(_purgedWeeklySlots>0&&!isNoel()){
+  const replacements=activePool().filter(r=>!excluded(r)&&!S.sel.includes(r.id)).slice(0,_purgedWeeklySlots).map(r=>r.id);
+  S.sel=[...S.sel,...replacements];
+  save();
+}
 if((C().code==='DZ'||C().code==='MA')&&!S.sel.length&&!localStorage.getItem(KEY)) S.prefs.people=4;
 syncLocaleDOM();
 renderTopBar();

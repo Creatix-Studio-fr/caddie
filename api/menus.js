@@ -111,6 +111,14 @@ const BASE_RIZ = ['riz', 'rizbasmati', 'rizarborio', 'rizcomplet'];
 const BASE_PDT = ['pdt', 'pdtgrenaille', 'pommesnoisettes', 'frites', 'pdtpersillade'];
 const NOEL_CASUAL_SKIP = new Set(['surimi', 'merguez', 'painburger', 'frites', 'ramen', 'chipolatas', 'rillettes', 'maquereauxboite', 'sardines', 'cornichons', 'painmie', 'beurrecacahuete']);
 const SEMAINE_NOEL_ONLY = new Set(['foiegras', 'huitres', 'oeufstruite', 'chapondinde', 'pintade', 'sourisagneau', 'boudinblanc', 'painepices', 'crememarrons', 'confitoignon', 'confitfigue', 'blinis', 'cremeanglaise', 'chocolatblanc']);
+/* Strictly banned in Weekly Mode (savory lunch/dinner meals only — never desserts or sweet breakfasts) */
+const WEEKLY_DESSERT_IDS = new Set([
+  'chocolat', 'chocolatlait', 'chocolatblanc', 'cacao',
+  'speculoos', 'boudoirs', 'patesablee', 'painepices',
+  'cremeanglaise', 'crememarrons', 'compote',
+  'fruitsrouges', 'fraises', 'framboises', 'myrtilles',
+  'bananes', 'poires', 'kiwi', 'floconsavoine', 'sirop_erable', 'mascarpone'
+]);
 
 /* Country-specific uncommon specialty items to deprioritize unless locally priced */
 const COUNTRY_RARE = {
@@ -146,9 +154,10 @@ function allowedIngredientIds(p, tier, dealsSet) {
   const bCfg = countryCfg.budget;
   const perGuest = p.budget / Math.max(1, p.people);
   const rareSet = COUNTRY_RARE[countryCfg.code] || null;
-  const base = IDS.filter(id => !ingForbidden(id, p.avoid));
+  const base = IDS.filter(id => !ingForbidden(id, p.avoid) && (isNoel || !WEEKLY_DESSERT_IDS.has(id)));
   const filtered = base.filter(id => {
     const g = INGREDIENTS[id];
+    if (!isNoel && WEEKLY_DESSERT_IDS.has(id)) return false;
     if (rareSet && rareSet.has(id) && p.prices[id] == null) {
       // In Morocco and Algeria, strictly skip pork & cooking alcohol by default unless user explicitly asks in note
       if (countryCfg.code === 'MA' || countryCfg.code === 'DZ') return false;
@@ -163,7 +172,7 @@ function allowedIngredientIds(p, tier, dealsSet) {
     }
     if (tier === 'eco') return (g.tier === 'eco' || g.tier === 'std') && !SEMAINE_NOEL_ONLY.has(id);
     if (tier === 'equilibre') return !SEMAINE_NOEL_ONLY.has(id);
-    return !['foiegras', 'huitres', 'oeufstruite', 'chapondinde', 'painepices'].includes(id);
+    return !['foiegras', 'huitres', 'oeufstruite', 'chapondinde', 'painepices', 'blinis'].includes(id);
   });
   return filtered.length >= 35 ? filtered : base;
 }
@@ -290,7 +299,7 @@ function buildPrompt(p) {
 
   const sc = CURRENCY_SCALE[cur] || 1;
   const ratio = id => p.prices[id] / (INGREDIENTS[id].price * sc * (storeCfg.k || 1));
-  const live = Object.keys(p.prices).filter(id => !ingForbidden(id, p.avoid));
+  const live = Object.keys(p.prices).filter(id => !ingForbidden(id, p.avoid) && (isNoel || !WEEKLY_DESSERT_IDS.has(id)));
   const deals = live.filter(id => ratio(id) <= 0.85).sort((a, b) => ratio(a) - ratio(b)).slice(0, 8);
   const dear = live.filter(id => ratio(id) >= 1.28).sort((a, b) => ratio(b) - ratio(a)).slice(0, 6);
   const allowedIds = allowedIngredientIds(p, tier, new Set(deals));
@@ -338,23 +347,31 @@ function buildPrompt(p) {
     ? `- VERIFIED LOCAL PRICES PRIORITY: ${live.length} ingredients in the list have a real verified local price in ${cur} (shown at the top of the list), while others are marked "unpriced". Strongly prioritize ingredients that have a verified ${cur} price (aim for at least 85%–100% priced ingredients in every recipe) so the user's basket total is accurate. NEVER invent or output prices.`
     : '- NEVER output or invent any prices: prices are calculated independently on the client from verified local data.';
 
+  const allowedTags = isNoel
+    ? AI_TAGS
+    : AI_TAGS.filter(t => !['chocolat', 'fruits', 'epices_noel', 'foiegras'].includes(t));
+
   const system = [
     isNoel
       ? `You are an expert home-dining chef creating festive 3-course menus (Starter, Main Course, Dessert) tailored to shoppers in ${cName} (${storeCfg.n}, currency: ${cur}). Do not add "Christmas" / "de Noël" to dish titles unless explicitly requested.`
-      : `You are an expert home cook creating varied, budget-smart weekly recipes tailored to shoppers in ${cName} (${storeCfg.n}, currency: ${cur}).`,
+      : `You are an expert home cook creating varied, budget-smart SAVORY weekly lunch and dinner main-course meals tailored to shoppers in ${cName} (${storeCfg.n}, currency: ${cur}).`,
     `MANDATORY OUTPUT LANGUAGE: Write ALL recipe "name", "steps", and "tip" fields 100% in natural, idiomatic ${langCfg.aiName} (ISO code: "${p.lang}"). Never mix another language into "name", "steps", or "tip". (Exception: "photoQuery" MUST always be 2–3 simple English words).`,
     `LOCAL CULINARY CONTEXT (${cName}): ${countryCfg.culinaryHint}`,
     'Strict rules:',
     '- Use ONLY ingredients from the provided list, with their exact "id".',
-    '- CRITICAL QUANTITY RULE: every "qty" is STRICTLY FOR 1 SINGLE PERSON (1 individual serving), NEVER for the whole table! Examples for 1 person: main meat/fish = 150–180 g; starter scallops/salmon/shrimp = 70–100 g; vegetables/side = 150–220 g; chocolate = 35–55 g; cream/mascarpone = 35–65 g/ml; butter = 15–30 g; eggs = 0.5 or 1. NEVER exceed 250 g for a single ingredient.',
-    '- COMPLETE MAIN DISH STRUCTURE (both Weekly meals AND Festive "plat"): a main dish MUST NEVER be just a meat/fish + a sauce! Every main dish MUST include: (1) a main protein/element (meat, fish, eggs, cheese, tofu, or legumes) + (2) AT LEAST ONE substantial side (starch and/or vegetable: potatoes, sweet potato, rice, pasta, gnocchi, polenta, quinoa, couscous, chestnuts, green beans, leeks, carrots, fennel, mushrooms, gratin…) + (3) a sauce or aromatic finish.',
+    isNoel
+      ? '- CRITICAL QUANTITY RULE: every "qty" is STRICTLY FOR 1 SINGLE PERSON (1 individual serving), NEVER for the whole table! Examples for 1 person: main meat/fish = 150–180 g; starter scallops/salmon/shrimp = 70–100 g; vegetables/side = 150–220 g; chocolate = 35–55 g; cream/mascarpone = 35–65 g/ml; butter = 15–30 g; eggs = 0.5 or 1. NEVER exceed 250 g for a single ingredient.'
+      : '- STRICTLY SAVORY MAIN MEALS ONLY (NO DESSERTS, NO SWEET DISHES): NEVER generate desserts, cakes, sweet tarts, crumbles, cookies, mousses, tiramisu, sweet crepes, pancakes, French toast, rice pudding, porridge, fruit salads, or sweet breakfasts! Every single recipe MUST be a savory lunch or dinner main course.\n- CRITICAL QUANTITY RULE: every "qty" is STRICTLY FOR 1 SINGLE PERSON (1 individual serving), NEVER for the whole table! Examples for 1 person: meat/fish = 130–180 g; dry pasta/rice/grains = 75–100 g; potatoes/vegetables = 180–250 g; cream = 35–55 ml; cheese = 25–50 g; butter = 10–20 g; eggs = 1 or 2. NEVER exceed 250 g for a single ingredient.',
+    '- COMPLETE MAIN DISH STRUCTURE (both Weekly meals AND Festive "plat"): a main dish MUST NEVER be just a meat/fish + a sauce! Every main dish MUST include: (1) a main savory protein/element (meat, fish, eggs, savory cheese, tofu, or legumes) + (2) AT LEAST ONE substantial savory side (starch and/or vegetable: potatoes, sweet potato, rice, pasta, gnocchi, polenta, quinoa, couscous, green beans, leeks, carrots, zucchini, broccoli, fennel, mushrooms, gratin…) + (3) a sauce or aromatic finish.',
     '- Each recipe uses 4 to 7 ingredients. Assume basic pantry staples (salt, pepper, cooking oil, sugar, flour, basic dried spices) are already at home — never list them as ingredients.',
     isNoel
       ? `- Generate EXACTLY 9 recipes: 3 starters ("course":"entree"), 3 festive main courses ("course":"plat"), and 3 festive desserts ("course":"dessert"), ALL with quantities FOR 1 SINGLE PERSON. Target per-person split: Starter ~${Math.round(perGuest * 0.25 * 10) / 10} ${cur}, Main ~${Math.round(perGuest * 0.50 * 10) / 10} ${cur}, Dessert ~${Math.round(perGuest * 0.20 * 10) / 10} ${cur}.`
-      : `- Recipes doable in 15 to 60 minutes, all distinct, with at most two dishes sharing the same starch base (pasta, rice, or potatoes).`,
+      : `- Recipes doable in 15 to 60 minutes, all distinct savory main meals, with at most two dishes sharing the same starch base (pasta, rice, or potatoes).`,
     '- Use ONLY the kitchen equipment available to the user.',
     `- Each recipe has 5 to 7 clear, detailed cooking steps in ${langCfg.aiName} (1–2 sentences per step, 15–45 words): specify cuts, heat level or oven temperature, exact minutes, visual doneness cues, and seasoning. Refer to ingredients by their ${langCfg.aiName} name, NEVER by internal id.`,
-    `- Include "tip" (1 concise chef tip in ${langCfg.aiName}, max 25 words) and "photoQuery": EXACTLY 2 to 3 simple ENGLISH words describing ONLY the finished dish (e.g. "baked salmon", "roast duck breast", "seared scallops", "chocolate lava cake", "mushroom risotto").`,
+    isNoel
+      ? `- Include "tip" (1 concise chef tip in ${langCfg.aiName}, max 25 words) and "photoQuery": EXACTLY 2 to 3 simple ENGLISH words describing ONLY the finished dish (e.g. "baked salmon", "roast duck breast", "seared scallops", "chocolate lava cake", "mushroom risotto").`
+      : `- Include "tip" (1 concise chef tip in ${langCfg.aiName}, max 25 words) and "photoQuery": EXACTLY 2 to 3 simple ENGLISH words describing ONLY the finished savory dish (e.g. "baked salmon rice", "roast chicken potatoes", "lentil coconut curry", "mushroom pasta", "beef vegetable stew").`,
     '- "prep" = prep minutes, "cook" = cook minutes. "equipment" lists only the used equipment IDs.',
     '- Strictly respect all excluded foods and any user free-text note.',
     tierGuidance,
@@ -362,14 +379,14 @@ function buildPrompt(p) {
     isNoel
       ? '- Respond ONLY with valid JSON: {"recipes":[{"name":"...","course":"entree|plat|dessert","prep":15,"cook":20,"equipment":["four"],"tags":["festif"],"tip":"...","photoQuery":"...","ingredients":[{"id":"...","qty":80}],"steps":["..."]}]}'
       : '- Respond ONLY with valid JSON: {"recipes":[{"name":"...","prep":10,"cook":20,"equipment":["plaques"],"tags":["..."],"tip":"...","photoQuery":"...","ingredients":[{"id":"...","qty":100}],"steps":["..."]}]}',
-    `- Allowed tags: ${AI_TAGS.join(', ')}.`
+    `- Allowed tags: ${allowedTags.join(', ')}.`
   ].join('\n');
 
   const user = [
     `Output language: ${langCfg.aiName} (${p.lang}). Country: ${cName} (${p.country}), Store: ${storeCfg.n}, Currency: ${cur}.`,
     isNoel
       ? 'Compose a 3-course festive menu selection (quantities STRICTLY FOR 1 SINGLE PERSON): EXACTLY 3 starters (course="entree"), 3 mains (course="plat"), and 3 desserts (course="dessert") = 9 distinct recipes.'
-      : `Compose exactly ${p.want} distinct recipes (twice the ${p.meals} requested meals), with quantities FOR 1 SINGLE PERSON.`,
+      : `Compose exactly ${p.want} distinct SAVORY lunch/dinner main-course recipes (ZERO desserts, ZERO sweet dishes — twice the ${p.meals} requested meals), with quantities FOR 1 SINGLE PERSON.`,
     `Available kitchen equipment: ${p.equip.length ? p.equip.map(e => `${e} (${EQUIP_LABELS[e]})`).join(', ') : 'no cooking appliance, cold no-cook dishes only'}.`,
     isNoel
       ? `Target cost per guest (Starter + Main + Dessert combined): between ${minGuest} ${cur} and ${maxGuest} ${cur} per guest (tier: ${tier}).`
@@ -531,15 +548,44 @@ function extractJson(text) {
 
 const GARNISH_PROTEINS = new Set(['lardons', 'poitrinefumee', 'bacon', 'jamboncru', 'jambon', 'pancetta', 'chorizo', 'anchois', 'oeufstruite', 'foiegras', 'saumonfume', 'truitefumee', 'surimi', 'rillettes', 'nuocmam']);
 const AROMATICS_ONLY = new Set(['oignons', 'oignonrouge', 'echalote', 'cebette', 'ail', 'citron', 'citronvert', 'persil', 'coriandre', 'basilic', 'ciboulette', 'menthe', 'thym', 'romarin', 'gingembre', 'pimentfrais']);
-const STARCH_SIDES = new Set(['pates', 'tagliatelles', 'gnocchis', 'lasagnes', 'nouillesriz', 'udon', 'ramen', 'riz', 'rizbasmati', 'rizarborio', 'rizcomplet', 'quinoa', 'boulgour', 'ble', 'semoule', 'polenta', 'floconsavoine', 'lentilles', 'lentcorail', 'lentbeluga', 'poischiches', 'harirouges', 'hariblancs', 'flageolets', 'poiscasses', 'mais', 'chataignes', 'tortilla', 'painburger', 'painpita', 'naan', 'painmie', 'baguette', 'patefeuil', 'patebrisee', 'patepizza', 'bricks', 'blinis', 'artichauts', 'cepessecs']);
+const SWEET_FRUITS = new Set([
+  'pommes', 'poires', 'bananes', 'orange', 'clementine', 'fraises', 'framboises',
+  'myrtilles', 'raisin', 'figues', 'kiwi', 'grenade', 'mangue', 'ananas',
+  'fruitsrouges', 'manguesurg', 'compote', 'raisinssecs', 'cranberries', 'cocorapee'
+]);
+const STARCH_SIDES = new Set(['pates', 'tagliatelles', 'gnocchis', 'lasagnes', 'nouillesriz', 'udon', 'ramen', 'riz', 'rizbasmati', 'rizarborio', 'rizcomplet', 'quinoa', 'boulgour', 'ble', 'semoule', 'polenta', 'lentilles', 'lentcorail', 'lentbeluga', 'poischiches', 'harirouges', 'hariblancs', 'flageolets', 'poiscasses', 'mais', 'chataignes', 'tortilla', 'painburger', 'painpita', 'naan', 'painmie', 'baguette', 'patefeuil', 'patebrisee', 'patepizza', 'bricks', 'artichauts', 'cepessecs']);
+const SAVORY_CHEESES = new Set(['gruyere', 'parmesan', 'mozza', 'chevre', 'brie', 'feta', 'comte', 'emmental', 'burrata', 'roquefort', 'bleu', 'camembert', 'reblochon', 'raclette', 'cantal', 'cheddar', 'halloumi', 'pecorino', 'gorgonzola', 'saintnectaire', 'ailfinesherbes']);
+const SAVORY_CORE_EXTRA = new Set(['pates', 'tagliatelles', 'gnocchis', 'lasagnes', 'nouillesriz', 'udon', 'ramen', 'rizarborio', 'quinoa', 'boulgour', 'ble', 'polenta', 'lentilles', 'lentcorail', 'lentbeluga', 'poischiches', 'harirouges', 'hariblancs', 'flageolets', 'poiscasses', 'mais', 'chataignes', 'tortilla', 'painburger', 'painpita', 'naan', 'patepizza', 'bricks', 'tofu', 'tofufume', 'tempeh', 'houmous', 'tomconc', 'passata', 'concentretom', 'tomsechees', 'pesto', 'pestorosso', 'tapenade', 'olivesnoires', 'olivesvertes', 'capres', 'cornichons', 'artichauts', 'cepessecs', 'saucesoja', 'teriyaki', 'nuocmam', 'sriracha', 'harissa', 'curry', 'curryrouge', 'curryvert', 'miso', 'tahini', 'moutardeanc', 'balsamique', 'confitoignon']);
+const DESSERT_NAME_RE = /\b(dessert|tiramisu|brownies?|cookies?|muffins?|cupcakes?|cheesecakes?|carrot\s*cake|lava\s*cake|yule\s*log|panna\s*cotta|creme\s*brulee|crema\s*catalana|natillas|pavlova|meringues?|macarons?|profiteroles?|eclairs?|clafoutis|far\s*breton|kouign\s*amann|galette\s*des\s*rois|frangipane|strudel|apfelstrudel|apfelkuchen|kaiserschmarrn|cannoli|crostata|tarte\s*tatin|fondant\s*au\s*chocolat|moelleux\s*au\s*chocolat|mousse\s*au\s*chocolat|chocolate\s*(cake|lava|mousse|tart|pie|fondant)|gateaux?\s*(au\s*(chocolat|yaourt|citron|fromage\s*blanc|miel)|aux\s*(pommes|poires|fruits|carottes|noix|amandes|fraises|framboises)|de\s*(riz|semoule))|riz\s*au\s*lait|rice\s*pudding|milchreis|arroz\s*con\s*leche|rijstepap|semoule\s*au\s*lait|pain\s*perdu|brioche\s*perdue|french\s*toast|arme\s*ritter|torrijas|wentelteefjes|porridge|granola|oatmeal|bircher|smoothies?|milkshakes?|salade\s*de\s*fruits|fruit\s*salad|obstsalat|macedonia|fruitsalade|(apple|pear|fruit|berry|pumpkin|sweet\s*potato)\s*(pie|tart|crumble|crisp|cake|cobbler)|crumble\s*(aux?|de)\s*(pommes?|poires?|fruits?|rouges?|framboises?|myrtilles?|fraises?)|chaussons?\s*aux\s*pommes|tarte\s*aux\s*(pommes|poires|fraises|framboises|myrtilles|fruits|citron|noix|amandes|figues|prunes|abricots)|tarte\s*(au\s*(chocolat|citron|sucre|fromage\s*blanc)|bourdaloue|normande|sucree)|tarta\s*de\s*(manzana|pera|queso|chocolate|frutas)|appeltaart|torta\s*(di\s*mele|al\s*cioccolato|dolce)|pancakes?|sweet\s*crepes?|crepes?\s*(sucrees?|suzette|chocolat|confiture|miel|pommes?)|gaufres?\s*sucrees?|poffertjes|churros?|donuts?|beignets?\s*(sucres?|aux\s*pommes)|baklava|makrout|makroud|basbousa|qalb\s*el\s*louz|kalb\s*el\s*louz|baghrir|zlabia|zalabia|chebakia|sfenj|tamina|griwech|kunafa|knafeh|mahalabia|umm\s*ali|pudding|custard|sorbet|ice\s*cream|gelato|flan\s*(patissier|vanille|coco|caramel|sucre)|compote|verrines?\s*(sucrees?|poires?|fruits?|chocolat|speculoos))\b|تيراميسو|حلوى|تحلية|بسبوسة|بقلاوة|مقروط|قلب\s*اللوز|بغرير|زلابية|شباكية|سفنج|طمينة|كنافة|مهلبية|أم\s*علي|قطايف|أرز\s*بالحليب|سلطة\s*فواكه|كيك|كعكة|كرومبل|بان\s*كيك/i;
 
 function isSubstantialSide(id) {
   const g = INGREDIENTS[id];
-  if (!g) return false;
+  if (!g || SWEET_FRUITS.has(id)) return false;
   if (STARCH_SIDES.has(id)) return true;
   if (g.rayon === 'legumes' && !AROMATICS_ONLY.has(id)) return true;
-  if (g.rayon === 'surgeles' && g.d !== 'poisson' && !['fruitsrouges', 'manguesurg'].includes(id)) return true;
+  if (g.rayon === 'surgeles' && g.d !== 'poisson') return true;
   return false;
+}
+
+function hasSavoryMealAnchor(ids) {
+  return ids.some(id => {
+    const g = INGREDIENTS[id];
+    if (!g) return false;
+    if (g.d === 'viande' || g.d === 'poisson') return true;
+    if (g.rayon === 'legumes' && !SWEET_FRUITS.has(id) && !AROMATICS_ONLY.has(id)) return true;
+    if (g.rayon === 'surgeles' && g.d !== 'poisson' && !SWEET_FRUITS.has(id)) return true;
+    if (SAVORY_CHEESES.has(id) || SAVORY_CORE_EXTRA.has(id)) return true;
+    return false;
+  });
+}
+
+function isDessertOrSweetDish(name, pq, tags, ids, rawCourse) {
+  if (rawCourse === 'dessert') return true;
+  if (ids.some(id => WEEKLY_DESSERT_IDS.has(id))) return true;
+  if (!hasSavoryMealAnchor(ids)) return true;
+  if (Array.isArray(tags) && tags.some(t => t === 'chocolat' || t === 'epices_noel')) return true;
+  const norm = `${name || ''} ${pq || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return DESSERT_NAME_RE.test(norm) || DESSERT_NAME_RE.test(`${name || ''} ${pq || ''}`);
 }
 
 function cleanStepIds(text, ids, lang) {
@@ -584,6 +630,9 @@ function convert(raw, prefs) {
   if (steps.length < 2) return null;
   const tip = clean(raw.tip || '').slice(0, 260);
   const pq = clean(raw.photoQuery || '').replace(/[^\p{L}\p{N}\s'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 70);
+  if ((!isFeteMode(prefs.mode) || course === 'plat' || course === 'entree') && isDessertOrSweetDish(name, pq, raw.tags, ids, isFeteMode(prefs.mode) ? course : raw.course)) {
+    return null;
+  }
   const equipment = [...new Set((Array.isArray(raw.equipment) ? raw.equipment : []).map(String))];
   if (equipment.some(e => !EQUIP_IDS.includes(e) || !prefs.equip.includes(e))) return null;
   const hasPC = raw.prep != null || raw.cook != null;
@@ -730,5 +779,5 @@ async function handler(req, res) {
     return res.status(502).json({ error: 'ia_indisponible' });
   }
 }
-handler._internal = { allowedIngredientIds, buildPrompt, buildSchema, convert, parseRecipes, isSufficientRecipes, getFallbackProvider, AVOID_TEST, IDS, cleanPrefs, cleanPrices, budgetTierOf, cacheKeyOf };
+handler._internal = { allowedIngredientIds, buildPrompt, buildSchema, convert, parseRecipes, isSufficientRecipes, isDessertOrSweetDish, hasSavoryMealAnchor, isSubstantialSide, WEEKLY_DESSERT_IDS, getFallbackProvider, AVOID_TEST, IDS, cleanPrefs, cleanPrices, budgetTierOf, cacheKeyOf };
 module.exports = handler;
