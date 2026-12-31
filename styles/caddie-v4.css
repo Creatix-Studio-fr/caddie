@@ -261,13 +261,14 @@ body {
 
 /* Sous-barre discrète de progression pendant les étapes du questionnaire */
 .top {
-  max-width: 740px;
-  margin: 4px auto 22px !important;
-  padding: 6px 0 !important;
+  width: 100%;
+  max-width: 820px;
+  margin: 2px auto clamp(8px, 1.5dvh, 16px) !important;
+  padding: 4px 0 !important;
 }
 
 /* ============================================================================
-   2. NAVIGATION MOBILE FIXE EN BAS (APP TAB BAR)
+   2. NAVIGATION MOBILE FIXE EN BAS (56–60 PX COMPACTE) & EN-TÊTE MOBILE (48–52 PX)
    ============================================================================ */
 .bnav {
   display: none;
@@ -277,22 +278,75 @@ body {
   :root,
   :root[data-theme="dark"],
   :root[data-theme="light"] {
-    --bnav-h: calc(66px + env(safe-area-inset-bottom, 0px));
+    --bnav-h: calc(56px + env(safe-area-inset-bottom, 0px));
   }
+  .app-shell {
+    padding-bottom: calc(var(--bnav-h) + 12px);
+  }
+  body[data-quiz="1"] .app-shell {
+    padding-bottom: calc(var(--bnav-h) + 4px);
+  }
+  .wrap {
+    padding-inline: 14px;
+  }
+
+  /* En-tête mobile ultra-compact (50 px hors safe-area : libère un maximum d'espace) */
   .cnav-inner {
-    height: 58px;
+    height: 50px;
+    padding-inline: 14px;
     grid-template-columns: 1fr auto;
+    gap: 8px;
   }
   .cnav-links {
     display: none !important;
   }
   .cnav-logo {
-    font-size: 22px;
+    font-size: 19.5px;
+    gap: 6px;
+    padding: 3px 0;
   }
   .cnav-logo svg {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
   }
+  .cnav-right {
+    gap: 6px;
+  }
+  .cnav-right .globebtn {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .cnav-right .globebtn svg {
+    width: 14px;
+    height: 14px;
+  }
+  .cnav-right .iconbtn {
+    width: 32px;
+    height: 32px;
+  }
+  .cnav-right .iconbtn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Sous-barre de progression compacte sur mobile */
+  .top {
+    margin: 0 auto 8px !important;
+    padding: 2px 0 !important;
+    gap: 6px !important;
+  }
+  .top .iconbtn {
+    width: 32px;
+    height: 32px;
+  }
+  .top .iconbtn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* Barre de navigation inférieure compacte (56 px hors safe-area, icônes 20 px, libellés 10.5 px) */
   .bnav {
     position: fixed;
     left: 0;
@@ -303,8 +357,9 @@ body {
     grid-template-columns: repeat(4, 1fr);
     align-items: center;
     height: var(--bnav-h);
+    padding-top: 2px;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    padding-inline: max(6px, env(safe-area-inset-left, 0px));
+    padding-inline: max(4px, env(safe-area-inset-left, 0px));
     background: var(--bg-glass);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
@@ -318,19 +373,21 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    height: 58px;
-    padding: 4px 2px;
-    font-size: 11.5px;
+    gap: 2px;
+    height: 50px;
+    min-height: 44px;
+    padding: 2px 2px;
+    font-size: 10.5px;
+    line-height: 1.1;
     font-weight: 600;
-    border-radius: 14px;
+    border-radius: 12px;
     transition: color 0.18s ease, transform 0.15s ease;
   }
   .bnav-btn svg {
-    width: 22px;
-    height: 22px;
-    stroke-width: 1.9;
-    transition: transform 0.18s ease;
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.95;
+    transition: transform 0.2s var(--spring);
   }
   .bnav-btn:active {
     transform: scale(0.93);
@@ -339,30 +396,30 @@ body {
     color: var(--brand);
     font-weight: 700;
   }
-  .bnav-btn[aria-current="page"] .bnav-ico {
-    background: var(--soft);
-    border-radius: 999px;
-    padding: 3px 14px;
-    display: grid;
-    place-items: center;
+  .bnav-btn[aria-current="page"] svg {
+    transform: translateY(-1px);
   }
   .bnav-ico {
-    padding: 3px 14px;
+    padding: 2px 11px;
+    border-radius: 999px;
     display: grid;
     place-items: center;
-    transition: background-color 0.2s ease;
+    transition: background-color 0.2s ease, transform 0.2s var(--spring);
+  }
+  .bnav-btn[aria-current="page"] .bnav-ico {
+    background: var(--soft);
   }
 
-  /* Remonter les barres collantes, toasts et popups au-dessus de la barre inférieure */
+  /* Remonter les barres d'actions, toasts et popups au-dessus de la barre inférieure */
   .bar {
     bottom: var(--bnav-h) !important;
-    padding-bottom: 12px !important;
+    padding-bottom: 8px !important;
   }
   #geopop {
-    bottom: calc(var(--bnav-h) + 10px) !important;
+    bottom: calc(var(--bnav-h) + 8px) !important;
   }
   #toast {
-    bottom: calc(var(--bnav-h) + 74px) !important;
+    bottom: calc(var(--bnav-h) + 64px) !important;
   }
 }
 
@@ -971,8 +1028,12 @@ body {
 }
 
 /* ============================================================================
-   4. VUES SEMAINE & FÊTE MODERNISÉES (LISTE VISUELLE + CARTES)
+   4. VUES SEMAINE, FÊTE & « TES RECETTES » — GRANDES CARTES VISUELLES RESPONSIVES
    ============================================================================ */
+.step.wide {
+  max-width: 1140px;
+}
+
 .plan-head {
   display: flex;
   align-items: flex-start;
@@ -999,7 +1060,7 @@ body {
   margin-top: 2px;
 }
 .plan-head h1 {
-  font-size: clamp(26px, 4vw, 38px);
+  font-size: clamp(24px, 3.8vw, 36px);
   line-height: 1.1;
   margin-bottom: 5px;
 }
@@ -1015,140 +1076,18 @@ body {
   flex-wrap: wrap;
 }
 
-/* Liste compacte app-mobile par jour / repas (maquettes 4 & 5) + grille riche sur desktop */
-.mrows-v4 {
+/* Grille auto-adaptative des menus générés (Semaine, Fête & Réserve) */
+.mgrid-v4 {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 14px;
-  margin-bottom: 18px;
-}
-.mrow-card {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 15px;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow);
-  cursor: pointer;
-  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
-}
-.mrow-card:hover {
-  border-color: var(--brand);
-  transform: translateY(-2px);
-}
-.mrow-thumb {
-  position: relative;
-  width: 74px;
-  height: 74px;
-  border-radius: 15px;
-  overflow: hidden;
-  background: var(--surface-2);
-  flex: none;
-  border: 1px solid var(--line);
-}
-.mrow-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.mrow-comm-dot {
-  position: absolute;
-  bottom: 4px;
-  left: 4px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: rgba(6, 24, 18, 0.88);
-  border: 1px solid var(--brand);
-  color: var(--brand);
-  display: grid;
-  place-items: center;
-}
-.mrow-info {
-  flex: 1;
-  min-width: 0;
-}
-.mrow-top {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-  margin-bottom: 3px;
-}
-.mrow-day {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--brand);
-  letter-spacing: 0.02em;
-}
-.mrow-title {
-  font-family: 'Inter', 'Space Grotesk', sans-serif;
-  font-size: 16.5px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.25;
-  margin-bottom: 4px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.mrow-sub {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 13px;
-  color: var(--muted);
-}
-.mrow-acts {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-}
-.mrow-iconbtn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-2);
-  color: var(--muted);
-  display: grid;
-  place-items: center;
-  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
-}
-.mrow-iconbtn:hover {
-  border-color: var(--brand);
-  color: var(--brand);
-  background: var(--soft);
-}
-.mrow-iconbtn.danger:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-.mrow-chev {
-  color: var(--muted);
-  display: grid;
-  place-items: center;
-}
-:root[dir="rtl"] .mrow-chev svg {
-  transform: scaleX(-1);
-}
-
-/* Cartes Fête structurées Entrée / Plat / Dessert */
-.fete-courses-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 296px), 1fr));
   gap: 18px;
   margin-bottom: 20px;
 }
-.fcourse-card {
+.mgrid-v4.is-fete-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.mcard-v4 {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: 22px;
@@ -1157,95 +1096,487 @@ body {
   border: 1px solid var(--line-strong);
   box-shadow: var(--shadow);
   cursor: pointer;
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  animation: rise 0.44s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transition: border-color 0.2s ease, transform 0.22s var(--spring), box-shadow 0.22s ease;
 }
-.fcourse-card:hover {
+.mcard-v4:hover {
   border-color: var(--brand);
   transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
 }
-.fcourse-photo {
+.mcard-v4:active {
+  transform: scale(0.988);
+}
+.mcard-v4.out {
+  animation: cardOut 0.22s var(--ease-in) forwards !important;
+  pointer-events: none;
+}
+
+/* Grande photographie pleine largeur en haut de carte */
+.mcard-photo {
   position: relative;
-  aspect-ratio: 16/10.5;
+  width: 100%;
+  aspect-ratio: 16 / 10;
   background: var(--surface-2);
   overflow: hidden;
+  flex: none;
 }
-.fcourse-photo img {
+.mcard-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.5s var(--ease-out);
 }
-.fcourse-badge {
+.mcard-v4:hover .mcard-photo img {
+  transform: scale(1.04);
+}
+.mcard-photo::after {
+  content: "";
   position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 5px 12px;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(4, 18, 13, 0.34) 0%, transparent 38%, transparent 56%, rgba(4, 18, 13, 0.72) 100%);
+  pointer-events: none;
+}
+
+.mcard-top-left {
+  position: absolute;
+  top: 11px;
+  inset-inline-start: 11px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mcard-day-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
   border-radius: 999px;
   background: rgba(6, 24, 18, 0.84);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(229, 185, 92, 0.45);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(52, 217, 155, 0.42);
+  color: #6ee7b7;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.fcourse-badge {
+  position: absolute;
+  top: 11px;
+  inset-inline-start: 11px;
+  z-index: 2;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(6, 24, 18, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(229, 185, 92, 0.48);
   color: #f6d78f;
   font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.fcourse-fav {
+.fcourse-badge.mcard-course-pill {
+  position: static;
+}
+
+/* Boutons d'actions discrets repositionnés en haut à droite sur la photo */
+.mcard-top-acts {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 10px;
+  inset-inline-end: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mcard-actbtn {
   width: 34px;
   height: 34px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(6, 24, 18, 0.72);
-  backdrop-filter: blur(6px);
+  background: rgba(6, 24, 18, 0.76);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: #f3f7f5;
+  font-size: 18px;
+  line-height: 1;
   display: grid;
   place-items: center;
+  padding: 0;
+  transition: transform 0.16s var(--spring), border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
 }
-.fcourse-fav[aria-pressed="true"] {
+.mcard-actbtn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: rgba(6, 24, 18, 0.92);
+}
+.mcard-actbtn:active {
+  transform: scale(0.9);
+}
+.mcard-actbtn.is-fav {
   color: #fb7185;
-  border-color: rgba(251, 113, 133, 0.5);
+  border-color: rgba(251, 113, 133, 0.55);
 }
-.fcourse-body {
-  padding: 16px 18px 18px;
+.mcard-actbtn.is-danger:hover {
+  border-color: #ff8561;
+  color: #ff8561;
+  background: rgba(45, 18, 12, 0.9);
+}
+
+.mcard-prov {
+  position: absolute;
+  bottom: 10px;
+  inset-inline-start: 11px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(6, 22, 17, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(243, 247, 245, 0.92);
+  font-size: 11px;
+  font-weight: 600;
+  max-width: calc(100% - 22px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mcard-prov.is-comm {
+  border-color: rgba(52, 217, 155, 0.45);
+  color: #8cebc4;
+}
+
+/* Corps équilibré de la carte recette (nom complet, jamais tronqué) */
+.mcard-body {
+  padding: 15px 17px 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
   flex: 1;
 }
-.fcourse-body h3 {
-  font-size: 19px;
-  line-height: 1.22;
+.mcard-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
 }
-.fcourse-foot {
+.mcard-day-inline {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--soft);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.mcard-time {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.mcard-title {
+  font-family: 'Inter', 'Space Grotesk', 'Noto Sans Arabic', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0;
+  white-space: normal;
+  overflow: visible;
+  display: block;
+}
+.mcard-ings {
+  font-size: 13.5px;
+  line-height: 1.42;
+  color: var(--muted);
+  margin: 0;
+}
+.mcard-noimg-acts {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.mcard-foot {
   margin-top: auto;
-  padding-top: 10px;
+  padding-top: 11px;
   border-top: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mcard-price b {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mcard-price small {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.mcard-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1px solid var(--line-mint);
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.mcard-v4:hover .mcard-cta {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
 }
 
-@media (max-width: 920px) {
-  .fete-courses-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 980px) {
+  .mgrid-v4.is-fete-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 285px), 1fr));
   }
 }
 @media (max-width: 640px) {
-  .mrows-v4 {
+  .mgrid-v4,
+  .mgrid-v4.is-fete-grid {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 14px;
   }
-  .mrow-thumb {
-    width: 62px;
-    height: 62px;
-    border-radius: 13px;
+  .mcard-actbtn {
+    width: 36px;
+    height: 36px;
   }
-  .mrow-title {
-    font-size: 15.5px;
+  .mcard-body {
+    padding: 14px 15px 15px;
+  }
+  .mcard-title {
+    font-size: 17.5px;
+  }
+}
+
+/* ============================================================================
+   4b. PAGE « TES RECETTES » MODERNISÉE (CARTES VISUELLES + DÉTAIL COHÉRENT V4)
+   ============================================================================ */
+.trec-list {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.trec-card {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  animation: rise 0.42s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transition: border-color 0.2s ease;
+}
+.trec-card:hover {
+  border-color: var(--line-mint);
+}
+.trec-hero {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+}
+.trec-photo {
+  position: relative;
+  min-height: 188px;
+  background: var(--surface-2);
+  overflow: hidden;
+  cursor: pointer;
+}
+.trec-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s var(--ease-out);
+}
+.trec-photo:hover img {
+  transform: scale(1.04);
+}
+.trec-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(4, 18, 13, 0.28) 0%, transparent 42%, rgba(4, 18, 13, 0.65) 100%);
+  pointer-events: none;
+}
+.trec-photo .mcard-day-pill,
+.trec-photo .fcourse-badge {
+  position: absolute;
+  top: 11px;
+  inset-inline-start: 11px;
+  z-index: 2;
+}
+.trec-main {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.trec-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.trec-title {
+  font-family: 'Inter', 'Space Grotesk', 'Noto Sans Arabic', sans-serif;
+  font-size: clamp(18.5px, 2.2vw, 22px);
+  font-weight: 800;
+  line-height: 1.24;
+  color: var(--ink);
+  margin: 0;
+}
+.trec-title .rlink {
+  all: unset;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+.trec-title .rlink:hover {
+  color: var(--brand);
+}
+.trec-facts {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.trec-ings-preview {
+  font-size: 13.5px;
+  line-height: 1.44;
+  color: var(--muted);
+  margin: 0;
+}
+.trec-actions {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mcard-inline-fav {
+  margin-inline-start: auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: border-color 0.18s ease, color 0.18s ease, transform 0.16s var(--spring);
+}
+.mcard-inline-fav:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.mcard-inline-fav.is-fav {
+  border-color: rgba(251, 113, 133, 0.55);
+  color: #fb7185;
+}
+
+/* Tiroir dépliable intégré à chaque carte de « Tes recettes » */
+details.rdet.trec-det {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.08);
+}
+:root[data-theme="light"] details.rdet.trec-det {
+  background: var(--surface-2);
+}
+details.rdet.trec-det > summary {
+  padding: 12px 20px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.trec-sum-txt {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.trec-sum-txt b {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand);
+}
+.trec-sum-txt .sm {
+  font-size: 13px;
+  color: var(--muted);
+}
+details.rdet.trec-det > .trec-expand-body {
+  padding: 6px 20px 20px;
+}
+.trec-split {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.35fr);
+  gap: 24px;
+  align-items: start;
+}
+.trec-split h4 {
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+@media (max-width: 820px) {
+  .trec-split {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+@media (max-width: 680px) {
+  .trec-hero {
+    grid-template-columns: 1fr;
+  }
+  .trec-photo {
+    aspect-ratio: 16 / 9.5;
+    min-height: 0;
+  }
+  .trec-main {
+    padding: 14px 15px 15px;
+  }
+  details.rdet.trec-det > summary {
+    padding: 11px 15px;
+  }
+  details.rdet.trec-det > .trec-expand-body {
+    padding: 4px 15px 16px;
   }
 }
 
@@ -2149,9 +2480,254 @@ body {
   flex-wrap: wrap;
   margin-top: 6px;
 }
-/* Correctifs Mobile Bar, Modale Pays, Wizard Padding & GeoIP Banner */
+/* ============================================================================
+   8. SUPPRESSION DE L'ENCADRÉ PARASITE AUTOUR DE « CONTINUER » (.bar)
+      & ADAPTATION DYNAMIQUE DU QUESTIONNAIRE EN HAUTEUR (dvh + clamp + Flex)
+   ============================================================================ */
+
+/* Zéro fond, zéro dégradé sombre, zéro bordure ou flou parasite derrière les boutons .bar */
+.bar,
+.step > .bar {
+  background: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  padding-top: clamp(6px, 1.2dvh, 12px) !important;
+  padding-bottom: max(4px, env(safe-area-inset-bottom, 0px)) !important;
+  pointer-events: none;
+}
+.bar > * {
+  pointer-events: auto;
+}
+
+/* Boutons secondaires flottants sur les listes longues (Menu & Courses) : lisibles sans rectangle derrière */
+.bar .btn.ghost {
+  background: var(--surface-elev);
+  border-color: var(--line-strong);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+}
+:root[data-theme="light"] .bar .btn.ghost {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  box-shadow: 0 8px 22px rgba(7, 32, 24, 0.14);
+}
+
+/* Chiffre du sélecteur de convives / repas : jamais rogné ni coupé, espacement net à 2 chiffres */
+.bignum-wrap {
+  overflow: visible !important;
+  min-width: 2.5ch;
+  padding: 4px 16px !important;
+}
+.bignum {
+  line-height: 1.1 !important;
+  letter-spacing: -0.02em;
+  padding-inline: 4px;
+}
+
+/* Chaîne Flex exacte sur 100dvh pendant le questionnaire : zéro débordement inutile, défilement libre si petit écran/zoom */
+body[data-quiz="1"] .app-shell {
+  min-height: 100dvh;
+  padding-bottom: calc(var(--bnav-h) + 4px);
+}
+body[data-quiz="1"] .app-shell > .wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+body[data-quiz="1"] .screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+body[data-quiz="1"] .step {
+  flex: 1;
+  width: 100%;
+  max-width: 820px;
+  min-height: 0 !important;
+}
+/* Sur le questionnaire, le bouton Continuer suit le flux naturel en bas d'étape (ne masque jamais une option) */
+body[data-quiz="1"] .step > .bar {
+  position: static !important;
+  bottom: auto !important;
+}
+
+body[data-quiz="1"] .step > .q {
+  font-size: clamp(21px, min(4.1vw, 4.4dvh), 38px);
+  line-height: 1.12;
+  margin-bottom: clamp(3px, 0.6dvh, 7px);
+}
+body[data-quiz="1"] .step > .sub {
+  font-size: clamp(13px, min(1.75vw, 1.95dvh), 16px);
+  line-height: 1.38;
+  margin-bottom: clamp(8px, 1.6dvh, 16px);
+}
+body[data-quiz="1"] .step > .body {
+  margin-bottom: clamp(4px, 1dvh, 12px);
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+body[data-step="recap"] .step > .body {
+  justify-content: flex-start;
+}
+
+/* Récapitulatif en grille 2 colonnes sur Desktop/Tablette pour tenir sans défiler */
+@media (min-width: 680px) {
+  body[data-step="recap"] .recap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 10px;
+  }
+}
+body[data-step="recap"] .rrow {
+  padding: clamp(9px, 1.3dvh, 13px) 14px;
+  border-radius: 15px;
+}
+body[data-step="recap"] .rrow b {
+  font-size: clamp(14px, 1.9dvh, 16px);
+}
+body[data-step="recap"] .edit {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+/* Compteur convives & repas adaptatif */
+body[data-quiz="1"] .counter {
+  gap: clamp(18px, 5vw, 42px);
+  margin: clamp(2px, 0.8dvh, 10px) 0 clamp(6px, 1.5dvh, 15px);
+}
+body[data-quiz="1"] .round {
+  width: clamp(48px, min(12vw, 7.4dvh), 64px);
+  height: clamp(48px, min(12vw, 7.4dvh), 64px);
+  font-size: clamp(25px, 3.7dvh, 32px);
+}
+body[data-quiz="1"] .bignum {
+  font-size: clamp(52px, min(14.5vw, 10.8dvh), 102px);
+}
+body[data-quiz="1"] .dots {
+  gap: 7px;
+  min-height: 13px;
+  margin-bottom: clamp(5px, 1.1dvh, 11px);
+}
+body[data-quiz="1"] .dots i {
+  width: clamp(10px, 1.5dvh, 13.5px);
+  height: clamp(10px, 1.5dvh, 13.5px);
+}
+body[data-quiz="1"] .mood-pill {
+  padding: 4px 13px;
+  font-size: clamp(12px, 1.75dvh, 13.8px);
+}
+
+/* Puces & groupes d'options rapides */
+body[data-quiz="1"] .chips {
+  gap: clamp(5px, 0.85dvh, 8px);
+}
+body[data-quiz="1"] .chip {
+  min-height: clamp(32px, 4.7dvh, 42px);
+  padding: 3px clamp(11px, 1.6vw, 17px);
+  font-size: clamp(12.5px, min(1.9vw, 1.88dvh), 15px);
+}
+body[data-quiz="1"] .grp {
+  margin-bottom: clamp(6px, 1.25dvh, 13px);
+}
+body[data-quiz="1"] .grp:last-of-type {
+  margin-bottom: 0;
+}
+body[data-quiz="1"] .grp .lab {
+  margin-bottom: clamp(3px, 0.6dvh, 6px);
+  font-size: 11px;
+}
+body[data-quiz="1"] .compat-bar {
+  margin-top: clamp(6px, 1.3dvh, 13px);
+  padding: clamp(7px, 1.15dvh, 10px) 14px;
+}
+body[data-quiz="1"] .compat b {
+  font-size: clamp(20px, 3.2dvh, 26px);
+}
+
+/* Étape Budget */
+body[data-quiz="1"] .moneybig {
+  margin: 0 0 clamp(3px, 0.8dvh, 8px);
+}
+body[data-quiz="1"] .moneybig input {
+  font-size: clamp(40px, min(12.5vw, 8.8dvh), 78px);
+  line-height: 1.08;
+}
+body[data-quiz="1"] .moneybig span {
+  font-size: clamp(22px, min(5.8vw, 4.5dvh), 40px);
+}
+body[data-quiz="1"] .slider-wrap {
+  margin: 0 auto clamp(5px, 1.15dvh, 12px);
+}
+body[data-quiz="1"] .perbox {
+  margin-top: clamp(6px, 1.35dvh, 13px);
+  padding: clamp(10px, 1.55dvh, 15px) clamp(13px, 2vw, 19px);
+  gap: clamp(5px, 0.9dvh, 8px);
+  border-radius: 18px;
+}
+body[data-quiz="1"] .perline b {
+  font-size: clamp(20px, 3.3dvh, 30px);
+}
+body[data-quiz="1"] .hint {
+  font-size: clamp(12px, 1.7dvh, 13.8px);
+  line-height: 1.36;
+}
+
+/* Étape Magasin */
+body[data-quiz="1"] .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(162px, 1fr));
+  gap: clamp(6px, 0.95dvh, 9px);
+}
+body[data-quiz="1"] .tile {
+  min-height: clamp(48px, 7dvh, 68px);
+  padding: clamp(7px, 1.15dvh, 12px) 12px;
+  border-radius: 15px;
+  gap: 2px;
+}
+body[data-quiz="1"] .tile b {
+  font-size: clamp(14px, 1.95dvh, 16.5px);
+}
+body[data-quiz="1"] .geo {
+  margin-top: clamp(6px, 1.25dvh, 13px);
+  padding: clamp(8px, 1.25dvh, 13px) 14px;
+}
+body[data-quiz="1"] .geo p {
+  margin-top: 5px;
+  font-size: 12.5px;
+}
+body[data-quiz="1"] .geo-row {
+  margin-top: 5px;
+}
+body[data-quiz="1"] .geo-row input {
+  height: clamp(36px, 5.2dvh, 42px);
+}
+
+/* Étape Note libre */
+body[data-quiz="1"] .note-ta {
+  min-height: clamp(68px, 11dvh, 102px);
+  padding: 10px 13px;
+}
+
+/* Bouton Continuer harmonisé à la hauteur de l'écran */
+body[data-quiz="1"] .bar .btn.big {
+  height: clamp(44px, 6.2dvh, 52px);
+  padding: 0 clamp(22px, 3vw, 28px);
+  font-size: clamp(15px, 2.05dvh, 16.5px);
+}
+
+@media (max-width: 768px) {
+  body[data-quiz="1"] .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .step > .body {
-  padding-bottom: 24px;
+  padding-bottom: 12px;
 }
 .geopop-txt b,
 .geopop-txt small {
@@ -2166,7 +2742,7 @@ body {
 }
 @media (max-width: 640px) {
   .bar .btn-v4-mint {
-    height: 50px !important;
+    height: 48px !important;
     padding: 0 16px !important;
     font-size: 15px !important;
     flex: 1 1 auto;
@@ -2181,10 +2757,10 @@ body {
     display: none;
   }
   .bar .btn-regen-bar {
-    width: 50px !important;
-    height: 50px !important;
+    width: 48px !important;
+    height: 48px !important;
     padding: 0 !important;
-    flex: 0 0 50px !important;
+    flex: 0 0 48px !important;
   }
   .loc-ctry {
     flex-direction: column;
