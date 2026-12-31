@@ -22,6 +22,9 @@
     },
     "api/geo.js": {
       "maxDuration": 15
+    },
+    "api/community.js": {
+      "maxDuration": 30
     }
   },
   "headers": [
@@ -39,7 +42,7 @@
       ]
     },
     {
-      "source": "/(i18n|lib)/(.*)",
+      "source": "/(i18n|lib|styles)/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=0, s-maxage=86400, must-revalidate" }
       ]

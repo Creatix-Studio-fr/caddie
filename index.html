@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr" dir="ltr">
+<html lang="fr" dir="ltr" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F4F7F3" id="meta-theme">
+<meta name="theme-color" content="#061812" id="meta-theme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Caddie">
@@ -941,22 +941,29 @@ details.rdet>.rd{padding:4px 20px 20px}
   .mode-switch{grid-template-columns:1fr}
 }
 </style>
+<link rel="stylesheet" href="/styles/caddie-v4.css?v=4.1">
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
 <div class="snow" id="snow" aria-hidden="true"></div>
-<div class="wrap">
-  <header class="top" id="top" hidden></header>
-  <main id="screen" class="screen"><noscript><section class="step"><h1 class="q">Des menus qui tiennent dans ton budget.</h1><p class="sub">Caddie t’aide à préparer tes menus de la semaine ou de fête et ta liste de courses selon ton budget. Active JavaScript pour utiliser l’application gratuite, sans compte.</p></section></noscript></main>
+<div class="app-shell">
+  <header class="cnav-bar" id="cnav"></header>
+  <div class="wrap">
+    <header class="top" id="top" hidden></header>
+    <main id="screen" class="screen"><noscript><section class="step"><h1 class="q">Des menus simples, au meilleur prix.</h1><p class="sub">Planifie tes repas, découvre des recettes adaptées à ton budget et génère ta liste de courses avec les prix de ton magasin. Active JavaScript pour utiliser l’application gratuite, sans compte.</p></section></noscript></main>
+  </div>
 </div>
+<nav class="bnav" id="bnav" aria-label="Navigation"></nav>
 <dialog class="rmodal" id="rmodal" aria-label="Détail"></dialog>
 <div id="geopop" role="status" aria-live="polite" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="/lib/countries.js?v=3.2"></script>
-<script src="/i18n/ui.js?v=3.2"></script>
-<script src="/i18n/ingredients.js?v=3.2"></script>
-<script src="/i18n/recipes.js?v=3.2"></script>
+<script src="/lib/countries.js?v=4.1"></script>
+<script src="/i18n/ui.js?v=4.1"></script>
+<script src="/i18n/ui_v4.js?v=4.1"></script>
+<script src="/i18n/ingredients.js?v=4.1"></script>
+<script src="/i18n/recipes.js?v=4.1"></script>
+<script src="/lib/recipe_sig.js?v=4.1"></script>
 <script>
 if(typeof location!=='undefined'&&location.hostname==='caddie-tan.vercel.app'){location.replace('https://caddie.creatix-studio.fr'+(location.pathname||'/')+(location.search||'')+(location.hash||''));}
 /*LOGIC*/
@@ -2409,7 +2416,7 @@ function applyTheme(mode){
   if(mode==='dark'||mode==='light') document.documentElement.setAttribute('data-theme',mode);
   const dark=isDark();
   const meta=$('#meta-theme');
-  if(meta) meta.setAttribute('content',dark?'#0A1310':'#F4F7F3');
+  if(meta) meta.setAttribute('content',dark?'#061812':'#F3F7F4');
   document.querySelectorAll('[data-act="theme"]').forEach(b=>{
     b.innerHTML=dark?ICON.sun:ICON.moon;
     b.setAttribute('aria-label',dark?T('themeLight'):T('themeDark'));
@@ -4127,22 +4134,25 @@ document.addEventListener('keydown',e=>{
 });
 
 /* ---------- Démarrage Non Bloquant ---------- */
-if(_purgedWeeklySlots>0&&!isNoel()){
-  const replacements=activePool().filter(r=>!excluded(r)&&!S.sel.includes(r.id)).slice(0,_purgedWeeklySlots).map(r=>r.id);
-  S.sel=[...S.sel,...replacements];
-  save();
+function bootCaddieApp(){
+  if(_purgedWeeklySlots>0&&!isNoel()){
+    const replacements=activePool().filter(r=>!excluded(r)&&!S.sel.includes(r.id)).slice(0,_purgedWeeklySlots).map(r=>r.id);
+    S.sel=[...S.sel,...replacements];
+    save();
+  }
+  if((C().code==='DZ'||C().code==='MA')&&!S.sel.length&&!localStorage.getItem(KEY)) S.prefs.people=4;
+  syncLocaleDOM();
+  renderTopBar();
+  applyTheme();
+  syncSeasonAndSnow();
+  if(!VIEWS[S.step]||S.step==='loading'||S.step==='recipe') S.step=(S.sel.length&&S.sig)?'menu':'intro';
+  if(S.step==='menu'||S.step==='courses'){ if(!S.sel.length) S.step='intro'; }
+  renderScreen(1);
+  isBootRender=false;
+  setTimeout(scheduleConfigAndGeo,0);
+  setTimeout(ensurePrices,S.step==='intro'?350:0);
 }
-if((C().code==='DZ'||C().code==='MA')&&!S.sel.length&&!localStorage.getItem(KEY)) S.prefs.people=4;
-syncLocaleDOM();
-renderTopBar();
-applyTheme();
-syncSeasonAndSnow();
-if(!VIEWS[S.step]||S.step==='loading') S.step=(S.sel.length&&S.sig)?'recap':'intro';
-if(S.step==='menu'||S.step==='courses'){ if(!S.sel.length) S.step='recap'; }
-renderScreen(1);
-isBootRender=false;
-setTimeout(scheduleConfigAndGeo,0);
-setTimeout(ensurePrices,S.step==='intro'?350:0);
 </script>
+<script src="/lib/app_v4.js?v=4.1"></script>
 </body>
 </html>

@@ -10,20 +10,27 @@ Application web internationale (page unique ultra-rapide + fonctions serverless 
 ## Architecture du projet
 
 ```
-index.html                     Interface complète (SPA légère, mobile-first, RTL arabe, pop-up GeoIP 5 s, menu express 1 clic)
+index.html                     Interface complète V4 (SPA légère, mobile-first avec tab-bar fixe, thème forêt sombre & clair, RTL arabe)
+styles/caddie-v4.css           Système de design V4 fidèle aux maquettes officielles (Desktop, Tablette & Mobile + safe-area)
+lib/app_v4.js                  Navigation Desktop/Mobile, carrousel empilé tactile, fiches recettes 3 zones, favoris locaux & photos communautaires
+lib/recipe_sig.js              Identification culinaire stable des recettes (indépendante de la langue) & correspondance stricte anti-faux-positifs
+lib/image_sanitize.js          Validation binaire des images & suppression serveur des métadonnées EXIF, GPS, XMP et commentaires
 lib/countries.js               Configuration centralisée : 7 langues, 13 pays, 7 devises, enseignes, Drive & fuseaux horaires
 lib/catalogue.js               Catalogue de référence des 294 ingrédients (unités, rayons, allergènes, paliers)
 lib/openprices.js              Connecteur Open Prices (Open Food Facts, ODbL) isolé par pays, devise, enseigne & zone
 lib/providers/public_stats.js  Connecteurs statistiques publics officiels (WFP/HDX Algérie, StatCan, US BLS, UK ONS, CSO Ireland)
 lib/providers/kroger.js        Connecteur optionnel Kroger Public API (prix par magasin aux États-Unis)
 i18n/ui.js                     Traductions centralisées de l'interface & des 40 unités en 7 langues
+i18n/ui_v4.js                  Traductions complètes en 7 langues des nouveautés V4 (navigation, fiches recettes, photos communautaires, modération)
 i18n/ingredients.js            Traductions complètes des 294 ingrédients en 7 langues
 i18n/recipes.js                Traductions complètes des 62 recettes intégrées (titres, étapes, astuces)
+api/community.js               API sécurisée des photos communautaires (stockage privé en attente, retrait sans compte par code, modération protégée)
 api/prix.js                    Moteur intelligent de tarification à 6 niveaux de priorité + statistiques de couverture
 api/geo.js                     Géocodage international (codes postaux, wilayas DZ & villes des 13 pays, pas de 0,15°)
 api/menus.js                   Génération IA multilingue & locale (Gemini -> secours Groq/xAI) avec validation stricte
 api/photo.js                   Illustrations culinaires HD (Unsplash / Pixabay / Pexels + 51 photos WebP locales)
 api/config.js                  Analytics sans cookies (Umami Cloud) + détection automatique du pays par IP Edge Vercel
+supabase/community_photos.sql  Schéma SQL gratuit Supabase (table RLS + buckets `community-pending` privé et `community-approved` public)
 ```
 
 ---
@@ -110,6 +117,9 @@ Toutes les clés restent exclusivement côté serveur dans **Vercel → Settings
 | `BLS_API_KEY` | Facultative | Clé d'enregistrement gratuite U.S. BLS (`https://data.bls.gov/registrationEngine/`) augmentant le quota quotidien de l'API publique américaine de 25 à 500 appels/jour (avec cache CDN 12 h + snapshot de secours intégré). |
 | `KROGER_CLIENT_ID` | Facultative | Identifiant client gratuit Kroger Developer (`https://developer.kroger.com`, OAuth2 `product.compact`) pour enrichir les prix temps réel par magasin aux États-Unis. |
 | `KROGER_CLIENT_SECRET` | Facultative | Secret client associé à `KROGER_CLIENT_ID` (conservé strictement côté serveur). |
+| `SUPABASE_URL` | Facultative | URL d'un projet gratuit Supabase (`https://xxxx.supabase.co`, Free Tier 0 €) pour activer la banque collaborative de photos communautaires (`supabase/community_photos.sql`). |
+| `SUPABASE_SERVICE_ROLE_KEY` | Facultative | Clé secrète serveur Supabase associée à `SUPABASE_URL` (strictement côté serveur dans `/api/community`, jamais exposée au navigateur). |
+| `CADDIE_ADMIN_TOKEN` | Facultative | Jeton secret choisi par l'administrateur pour accéder à l'interface protégée de modération des photos communautaires. |
 
 ---
 
